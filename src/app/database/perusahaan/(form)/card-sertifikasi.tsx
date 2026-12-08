@@ -45,8 +45,18 @@ export const WARNA_PROPER_OPTIONS: {
   { value: "Hijau", dot: "bg-green-400" },
   { value: "Biru", dot: "bg-blue-400" },
   { value: "Merah", dot: "bg-red-400" },
+  { value: "Merah Muda", dot: "bg-pink-300" },
   { value: "Hitam", dot: "bg-zinc-800" },
 ];
+
+/** "MERAH_MUDA" -> "Merah Muda". Peringkat di luar warna (DITUNDA, TUTUP…) ikut dirapikan. */
+export function labelPeringkat(peringkat: string): string {
+  return String(peringkat ?? "")
+    .toLowerCase()
+    .split("_")
+    .map((k) => k.charAt(0).toUpperCase() + k.slice(1))
+    .join(" ");
+}
 
 let localCounter = 0;
 function genId(prefix: string) {
@@ -122,27 +132,6 @@ export function SertifikasiEditor({
       isoList: form.isoList.filter((item) => item.id !== id),
     });
 
-  // ── PROPER handlers ──
-  const addProper = () =>
-    onChangeForm({
-      ...form,
-      properList: [...form.properList, emptyProperItem()],
-    });
-
-  const setProperField = (id: string, key: "tahun" | "warna", value: string) =>
-    onChangeForm({
-      ...form,
-      properList: form.properList.map((item) =>
-        item.id === id ? { ...item, [key]: value } : item,
-      ),
-    });
-
-  const removeProper = (id: string) =>
-    onChangeForm({
-      ...form,
-      properList: form.properList.filter((item) => item.id !== id),
-    });
-
   return (
     <div className="space-y-6">
       {/* ISO */}
@@ -198,77 +187,32 @@ export function SertifikasiEditor({
       </div>
 
       {/* PROPER */}
+      {/*
+        Baca saja. Riwayat PROPER adalah data tahunan resmi KLHK dari tabel
+        proper, dan tidak ada jalur untuk menyimpannya per perusahaan. Dulu
+        bagian ini punya tombol tambah/ubah/hapus yang hasilnya hilang begitu
+        halaman dimuat ulang (BUG-009).
+      */}
       <div className="space-y-2 pt-4 border-t border-zinc-100">
         <label className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wide">
           PROPER
         </label>
 
-        {form.properList.length === 0 && (
-          <p className="text-xs text-zinc-300 italic">
-            Belum ada data PROPER.
-          </p>
-        )}
-
-        <div className="space-y-2">
-          {form.properList.map((item) => {
-            const warna = WARNA_PROPER_OPTIONS.find(
-              (w) => w.value === item.warna,
-            );
-            return (
-              <div key={item.id} className="flex items-center gap-2">
-                <input
-                  value={item.tahun}
-                  onChange={(e) =>
-                    setProperField(item.id, "tahun", e.target.value)
-                  }
-                  placeholder="Tahun"
-                  disabled={locked}
-                  className={`w-24 shrink-0 ${inputClass}`}
-                />
-                <div className="flex-1 flex items-center gap-2">
-                  <select
-                    value={item.warna}
-                    onChange={(e) =>
-                      setProperField(item.id, "warna", e.target.value)
-                    }
-                    disabled={locked}
-                    className={`flex-1 bg-white ${inputClass}`}
-                  >
-                    {WARNA_PROPER_OPTIONS.map((w) => (
-                      <option key={w.value} value={w.value}>
-                        {w.value}
-                      </option>
-                    ))}
-                  </select>
-                  {warna && (
-                    <span
-                      className={`w-2.5 h-2.5 rounded-full shrink-0 ${warna.dot}`}
-                    />
-                  )}
-                </div>
-                {!locked && (
-                  <button
-                    type="button"
-                    onClick={() => removeProper(item.id)}
-                    className="p-1.5 hover:bg-red-50 text-zinc-400 hover:text-red-500 rounded-lg transition-colors shrink-0"
-                    title="Hapus PROPER"
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {!locked && (
-          <button
-            type="button"
-            onClick={addProper}
-            className="flex items-center gap-1.5 text-xs font-semibold text-emerald-600 hover:text-emerald-700 transition-colors"
-          >
-            <Plus size={13} /> Tambah PROPER
-          </button>
+        {form.properList.length === 0 ? (
+          <p className="text-xs text-zinc-300 italic">Belum ada data PROPER.</p>
+        ) : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+            {form.properList.map((item) => {
+              const warna = WARNA_PROPER_OPTIONS.find((w) => w.value === item.warna);
+              return (
+                <li key={item.id} className="flex items-center gap-2 text-xs text-zinc-700">
+                  <span className="w-10 shrink-0 font-semibold tabular-nums text-zinc-500">{item.tahun}</span>
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${warna?.dot ?? "bg-zinc-300"}`} />
+                  <span>{item.warna}</span>
+                </li>
+              );
+            })}
+          </ul>
         )}
       </div>
     </div>

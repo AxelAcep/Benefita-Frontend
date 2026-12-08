@@ -109,15 +109,12 @@ export interface SertifikasiBnsp {
   lca?: string;
 }
 
+/** Satu baris riwayat PROPER dari tabel proper, seperti yang dikirim API detail. */
 export interface Proper {
   id: number;
-  perusahaanId: string;
   tahun: number;
-  emas: number;
-  hijau: number;
-  biru: number;
-  merah: number;
-  hitam: number;
+  /** EMAS | HIJAU | BIRU | MERAH | HITAM | MERAH_MUDA | DITUNDA | ... */
+  peringkat: string;
 }
 
 export type CreatePerusahaanPayload = Omit<

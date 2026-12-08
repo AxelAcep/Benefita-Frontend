@@ -7,6 +7,7 @@ import CardSertifikasi, {
   IsoItem,
   ProperItem,
   isoListToLegacy,
+  labelPeringkat,
   legacyToIsoList,
 } from "../(form)/card-sertifikasi";
 import CardKlasifikasi from "../(form)/card-klasifikasi";
@@ -200,7 +201,12 @@ export default function TabDetailPerusahaan({
           data.sertifikasi.iso14001,
           data.sertifikasi.ohsas18001,
         ]),
-        properList: [],
+        // Dulu dipaku kosong, sehingga Proper tidak pernah tampil (BUG-009).
+        properList: (data.proper ?? []).map((p) => ({
+          id: String(p.id),
+          tahun: String(p.tahun),
+          warna: labelPeringkat(p.peringkat),
+        })),
       },
       klasifikasi: data.klasifikasi,
       propertiFinansial: data.propertiFinansial,
