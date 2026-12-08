@@ -9,10 +9,31 @@ import { AKUN, KATEGORI_AKUN, useAkunPerusahaanManage } from "./manage";
 
 const JUDUL = "Akun Perusahaan (BDO)";
 
+/**
+ * Pemilik ditampilkan namanya. Kalau tidak ada pemilik, statusnya (MA, MU,
+ * AM) ditampilkan redup supaya tidak terbaca sebagai nama orang.
+ */
+function Pemilik({ nama, status }: { nama: string | null; status: string | null }) {
+  if (nama) return <span className="font-semibold text-zinc-800">{nama}</span>;
+  if (status && status !== "-") {
+    return (
+      <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] text-zinc-500" title="Status akun, belum ada pemilik">
+        {status}
+      </span>
+    );
+  }
+  return <span className="text-zinc-400">–</span>;
+}
+
 const columnsAkun = KATEGORI_AKUN.flatMap((kategori): ColumnDef<AkunPerusahaan>[] => {
-  const { kode, kontak, jumlah, label } = AKUN[kategori];
+  const { pemilik, status, kontak, jumlah } = AKUN[kategori];
   return [
-    { key: kode, label: `ACC ${kategori}`, className: "text-center font-semibold" },
+    {
+      key: pemilik,
+      label: `ACC ${kategori}`,
+      className: "text-center whitespace-normal",
+      render: (_value, row) => <Pemilik nama={row[pemilik]} status={row[status]} />,
+    },
     { key: kontak, label: `Kontak Terakhir ${kategori}`, className: "text-center" },
     { key: jumlah, label: `Hari ${kategori}`, className: "text-center" },
   ];
@@ -70,29 +91,22 @@ export default function AkunPerusahaanContainer() {
               label="Kategori akun"
               aria-label="Kategori akun"
               opsi={KATEGORI_AKUN.map((value) => ({ value, label: value }))}
-              value={m.draft.kategori}
+              value={m.filter.kategori}
               onChange={(event) => {
                 const kategori = KATEGORI_AKUN.find((value) => value === event.target.value);
                 if (kategori) m.pilihKategori(kategori);
               }}
             />
             <SelectInput
-              label="Kode ACC"
-              aria-label="Kode ACC"
-              opsi={[{ value: "", label: "Semua kode" }, ...m.kodeTersedia.map((value) => ({ value, label: value }))]}
-              value={m.draft.kode}
-              onChange={(event) => m.pilihKode(event.target.value)}
+              label="Pemilik / status"
+              aria-label="Pemilik atau status akun"
+              opsi={[{ value: "", label: "Semua" }, ...m.opsi]}
+              value={m.filter.akun}
+              onChange={(event) => m.pilihAkun(event.target.value)}
             />
-            <button
-              type="button"
-              onClick={m.terapkan}
-              className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-600"
-            >
-              Terapkan
-            </button>
-            {m.filter.kode && (
+            {m.labelFilter && (
               <span role="status" className="self-center text-xs text-zinc-600">
-                ACC {m.filter.kategori} {m.filter.kode}
+                ACC {m.filter.kategori}: {m.labelFilter}
               </span>
             )}
           </div>

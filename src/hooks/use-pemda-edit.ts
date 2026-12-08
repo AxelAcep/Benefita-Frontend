@@ -56,7 +56,7 @@ const EMPTY_FORM: PemdaFormState = {
 function mapApiToForm(data: any): PemdaFormState {
   return {
     perusahaan: {
-      instansi: data.instansi ?? "",
+      instansi: data.company || data.instansi || "",
       kode: data.kode ?? data.noInduk ?? "",
       idSimpel: "",
     },
@@ -71,7 +71,10 @@ function mapApiToForm(data: any): PemdaFormState {
       email: data.email ?? "",
     },
     informasiDaerah: {
-      instansi: data.instansi ?? "",
+      // Field ini yang dikirim sebagai company saat menyimpan, jadi dimuat
+      // dari company. Kolom instansi kosong pada 564 dari 584 PEMDA: memuat
+      // dari sana membuat nama terbuka kosong dan tertimpa kosong (BUG-006).
+      instansi: data.company || data.instansi || "",
       keterangan: data.ket ?? "",
       sekilasLh: data.sekilasLh ?? "",
       rsud: data.rsud != null ? String(data.rsud) : "",

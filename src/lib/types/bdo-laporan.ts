@@ -1,3 +1,9 @@
+/**
+ * acc* berisi NAMA pemilik dari HakAksesKaryawan, dipisah koma bila lebih
+ * dari satu. status* berisi status akun (MA, MU, AM, -) dan dipakai bila
+ * tidak ada pemilik. Dulu acc* berisi dua huruf pertama kolom teks warisan
+ * MySQL, sehingga 76% perusahaan tampil "MA" seolah-olah itu orang.
+ */
 export interface AkunPerusahaan {
   noInduk: string;
   perusahaan: string;
@@ -5,18 +11,28 @@ export interface AkunPerusahaan {
   waktu: string | null;
   action: string | null;
   accEnv: string | null;
+  statusEnv: string | null;
   diKontakTerakhirEnv: string | null;
   enviro: number | null;
   accCsr: string | null;
+  statusCsr: string | null;
   diKontakTerakhirCsr: string | null;
   csr: number | null;
   accTsm: string | null;
+  statusTsm: string | null;
   diKontakTerakhirTsm: string | null;
   tsm: number | null;
   accEpm: string | null;
+  statusEpm: string | null;
   diKontakTerakhirEpm: string | null;
   epm: number | null;
   hp: string | null;
+}
+
+/** value: "pegawai:<id>" atau "status:<MA|MU|AM|->". */
+export interface AkunOpsi {
+  value: string;
+  label: string;
 }
 
 export interface PengirimanBrosur {

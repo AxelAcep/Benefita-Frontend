@@ -382,6 +382,10 @@ export interface ContactPersonItem {
   ket: string;
   createdAt: string;
   updatedAt: string;
+  /** tblmanager.mjnid untuk kontak hasil migrasi; kosong untuk yang dibuat di aplikasi. */
+  sumberId?: number | null;
+  /** Tanggal pencatatan di CRM lama. */
+  tanggalCatat?: string | null;
 }
 
 export interface ContactPersonMeta {
@@ -976,6 +980,9 @@ export interface PermohonanHakAkses {
   pegawaiPengaju: PegawaiSimple;
   tanggal: string;
   status: "pending" | "diterima" | "ditolak";
+  /** Admin yang menyetujui/menolak. Kosong selama pending, dan pada data lama. */
+  diprosesOleh?: PegawaiSimple | null;
+  tanggalKeputusan?: string | null;
 }
 
 export interface PermohonanPaginationResponse {

@@ -5,6 +5,7 @@ import { ShieldCheck } from "lucide-react";
 import SearchInput from "@/components/base/search-input";
 import Anchor from "@/components/base/anchor";
 import { usePermohonanHakAkses } from "@/hooks/use-perusahaan";
+import { useCan } from "@/hooks/use-can";
 
 export default function TabAlokasiAkun() {
   const {
@@ -20,6 +21,10 @@ export default function TabAlokasiAkun() {
     updateStatus,
   } = usePermohonanHakAkses();
 
+  // Backend sudah membatasi: tanpa izin update, daftar ini hanya berisi
+  // pengajuan milik sendiri dan tombol proses akan ditolak 403. Di sini
+  // tombolnya disembunyikan supaya tidak menjanjikan sesuatu yang ditolak.
+  const bolehProses = useCan("hak_akses_perusahaan", "update");
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
 
   const handleUpdateStatus = async (id: string, terima: boolean) => {
@@ -85,6 +90,9 @@ export default function TabAlokasiAkun() {
               <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
                 Status
               </th>
+              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+                Diproses Oleh
+              </th>
               <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-32">
                 Konfirmasi
               </th>
@@ -94,7 +102,7 @@ export default function TabAlokasiAkun() {
             {loading ? (
               <tr>
                 <td
-                  colSpan={9}
+                  colSpan={10}
                   className="text-center py-8 text-xs text-zinc-400"
                 >
                   Memuat data...
@@ -103,7 +111,7 @@ export default function TabAlokasiAkun() {
             ) : data.length === 0 ? (
               <tr>
                 <td
-                  colSpan={9}
+                  colSpan={10}
                   className="text-center py-8 text-xs text-zinc-400"
                 >
                   Tidak ada data tersedia.
@@ -185,10 +193,32 @@ export default function TabAlokasiAkun() {
                     </span>
                   </td>
 
+                  {/* Diproses oleh */}
+                  <td className="px-4 py-3 text-xs text-zinc-600">
+                    {row.diprosesOleh ? (
+                      <>
+                        <span className="font-medium text-zinc-700">{row.diprosesOleh.nama}</span>
+                        {row.tanggalKeputusan && (
+                          <span className="block text-[10px] text-zinc-400">
+                            {new Date(row.tanggalKeputusan).toLocaleDateString("id-ID", {
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                            })}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-zinc-300">—</span>
+                    )}
+                  </td>
+
                   {/* Konfirmasi */}
                   <td className="px-4 py-3 text-xs">
                     {row.status !== "pending" ? (
                       <span className="text-zinc-300">—</span>
+                    ) : !bolehProses ? (
+                      <span className="text-[11px] text-zinc-400">Menunggu admin</span>
                     ) : (
                       <div className="flex items-center gap-1.5">
                         <button

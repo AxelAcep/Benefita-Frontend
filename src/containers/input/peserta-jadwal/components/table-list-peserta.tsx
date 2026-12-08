@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { WaLink } from "@/components/base/kontak-link";
 import Link from "next/link";
 import { Users, Plus } from "lucide-react";
 import { TablePagination } from "@/components/base/table-pagination";
@@ -223,7 +224,7 @@ export default function TableListPeserta({
                     ) : <Dash>{row.perusahaan?.company}</Dash>}
                   </td>
                   <td className="px-3 py-3 text-xs text-zinc-600 align-top">
-                    <Dash>{row.noHp}</Dash>
+                    <WaLink nilai={row.noHp} />
                   </td>
                   <td className="px-3 py-3 text-xs text-zinc-600 align-top">
                     <Dash>{row.accExecutive}</Dash>

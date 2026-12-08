@@ -5,7 +5,7 @@ import { X, Save, Users, ShieldCheck } from "lucide-react";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
 import { Button } from "@/components/ui/button";
-import { useRole } from "@/hooks/use-role";
+import { useCan } from "@/hooks/use-can";
 import CardDetailPerusahaan, { type AkunStatus } from "./components/card-overview";
 import TabPeserta from "./components/tab-peserta";
 import TabContactPerson from "./components/tab-contact-person";
@@ -43,7 +43,12 @@ export default function DetailInstansiContainer({ slug }: { slug: keyof typeof D
 
 function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL }) {
   const router = useRouter();
-  const { isAdmin } = useRole();
+  // Tombol Edit hak akses ENV/CSR/TSM/EPM. Dulu
+  //   isAdmin={slug !== "perusahaan" || isAdmin}
+  // yang untuk rumah sakit, pemda, instansi daerah, dan sekolah selalu
+  // bernilai true, sehingga Marketing ikut melihat tombol Edit (BUG-005).
+  // Sekarang mengikuti izin yang sama dengan yang dijaga backend.
+  const bolehUbahAkses = useCan("hak_akses_perusahaan", "update");
   const TabDetailPerusahaan = DETAIL[slug];
   const {
     data, loading, error, refetch, pegawaiOptions, updating, updateError,
@@ -123,7 +128,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
             },
           }}
           onEdit={() => setModalOpen(true)}
-          isAdmin={slug !== "perusahaan" || isAdmin}
+          isAdmin={bolehUbahAkses}
         />
 
         {/* --- MODAL BARU (BLUR & COMPACT) --- */}

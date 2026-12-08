@@ -34,7 +34,11 @@ export interface InstansiDaerahFormState {
 function mapToFormState(raw: any): InstansiDaerahFormState {
   return {
     instansiDaerah: {
-      instansi: raw.instansi ?? "",
+      // Nama dimuat dari company (yang ditampilkan di halaman), bukan instansi.
+      // Kolom instansi kosong di hampir semua data lama, sehingga field nama
+      // terbuka kosong dan menyimpan form menimpa nama perusahaan dengan
+      // string kosong (BUG-006).
+      instansi: raw.company || raw.instansi || "",
       kode: raw.kode ?? "",
     },
     lokasi: {

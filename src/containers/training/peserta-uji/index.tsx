@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { EmailLink, WaLink } from "@/components/base/kontak-link";
 import Link from "next/link";
 import { ArrowRight, ClipboardList } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -185,10 +186,10 @@ export default function PesertaUjiContainer() {
                       <Dash>{row.instansi}</Dash>
                     </td>
                     <td className={`${TD} whitespace-nowrap`}>
-                      <Dash>{row.wa}</Dash>
+                      <WaLink nilai={row.wa} />
                     </td>
                     <td className={`${TD} max-w-[160px] truncate`}>
-                      <Dash>{row.email}</Dash>
+                      <EmailLink nilai={row.email} />
                     </td>
                     <td className={`${TD} whitespace-nowrap`}>{row.skema.kode}</td>
                     <td className={TD}>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { EmailLink, WaLink } from "@/components/base/kontak-link";
 import { Users } from "lucide-react";
 import SearchInput from "@/components/base/search-input";
 import TableButton from "@/components/base/table-button";
@@ -30,6 +31,29 @@ const PAGE_SIZE = 10;
 // ─────────────────────────────────────────────
 // COMPONENT
 // ─────────────────────────────────────────────
+
+/**
+ * Tanggal terakhir diperbarui (BUG-010).
+ *
+ * Kontak hasil migrasi punya updatedAt = waktu migrasi (27 Nov 2026), yang
+ * bukan tanggal pembaruan sebenarnya. Selama kontak itu belum pernah diubah
+ * di aplikasi, tanggalnya diambil dari CRM lama (tanggalCatat). Begitu
+ * diubah, updatedAt yang berlaku.
+ */
+function tanggalDiperbarui(row: ContactPersonItem): string | null {
+  const dibuat = Date.parse(row.createdAt);
+  const diubah = Date.parse(row.updatedAt);
+  const belumPernahDiubah = Math.abs(diubah - dibuat) < 60_000;
+  if (row.sumberId != null && belumPernahDiubah) return row.tanggalCatat ?? null;
+  return row.updatedAt ?? null;
+}
+
+const formatTanggal = new Intl.DateTimeFormat("id-ID", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  timeZone: "Asia/Jakarta",
+});
 
 export default function TabContactPerson({ id }: TabContactPersonProps) {
   const [search, setSearch] = useState("");
@@ -294,6 +318,9 @@ export default function TabContactPerson({ id }: TabContactPersonProps) {
                 <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-28">
                   Posisi
                 </th>
+                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-28">
+                  Terakhir Diperbarui
+                </th>
                 {/* <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-center w-20">
                   Teknis
                 </th> */}
@@ -306,7 +333,7 @@ export default function TabContactPerson({ id }: TabContactPersonProps) {
               {isLoading ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="text-center py-8 text-xs text-zinc-400"
                   >
                     Memuat data...
@@ -315,7 +342,7 @@ export default function TabContactPerson({ id }: TabContactPersonProps) {
               ) : data.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={8}
+                    colSpan={9}
                     className="text-center py-8 text-xs text-zinc-400"
                   >
                     {debouncedSearch
@@ -339,13 +366,23 @@ export default function TabContactPerson({ id }: TabContactPersonProps) {
                       {row.jabatan || "-"}
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">
-                      {row.hp || "-"}
+                      <WaLink nilai={row.hp} />
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">
-                      {row.email || "-"}
+                      <EmailLink nilai={row.email} />
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">
                       {row.posisi || "-"}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-zinc-500 whitespace-nowrap">
+                      {(() => {
+                        const t = tanggalDiperbarui(row);
+                        return t ? (
+                          formatTanggal.format(new Date(t))
+                        ) : (
+                          <span className="text-zinc-300" title="Belum ada catatan tanggal">-</span>
+                        );
+                      })()}
                     </td>
                     {/* <td className="px-4 py-3 text-xs text-center">
                       {row.teknisTertinggi ? (

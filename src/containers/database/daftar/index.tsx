@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import AppLayout from "@/components/app-layout";
-import { useRole } from "@/hooks/use-role";
+import { useCan } from "@/hooks/use-can";
 import { DaftarInstansi } from "./components/daftar-instansi";
 import TabAlokasiAkun from "./components/tab-alokasi-akun";
-import TabDaily from "./components/tab-daily";
+import TabRekapDaily from "./components/tab-rekap-daily";
 import TabGroup from "./components/tab-group";
 
 const INSTANSI = {
@@ -28,7 +28,13 @@ type TabKey = (typeof TABS)[number]["key"];
 
 export default function DatabaseContainer() {
   const [active, setActive] = useState<TabKey>("perusahaan");
-  const { isAdmin } = useRole();
+  // Alokasi akun mengikuti matriks izin, bukan role tetap. Semua role bisa
+  // membaca (melihat status pengajuannya sendiri); memproses tetap admin.
+  const bolehLihatAlokasi = useCan("hak_akses_perusahaan", "read");
+  // Rekap daily semua perusahaan (BUG-004). Dulu dikunci keras ke admin
+  // lewat useRole; sekarang mengikuti modul izin rekap_daily, yang secara
+  // bawaan terbuka untuk Marketing dan bisa diatur dari Pengaturan.
+  const bolehLihatDaily = useCan("rekap_daily", "read");
   const instansi = active === "group" || active === "daily" || active === "alokasi-akun" ? null : INSTANSI[active];
 
   return (
@@ -48,9 +54,9 @@ export default function DatabaseContainer() {
       </div>
       {instansi && <DaftarInstansi key={active} slug={active} {...instansi} />}
       {active === "group" && <TabGroup />}
-      {active === "daily" && isAdmin && <TabDaily id="daily" />}
-      {active === "alokasi-akun" && isAdmin && <TabAlokasiAkun />}
-      {(active === "daily" || active === "alokasi-akun") && !isAdmin && (
+      {active === "daily" && bolehLihatDaily && <TabRekapDaily />}
+      {active === "alokasi-akun" && bolehLihatAlokasi && <TabAlokasiAkun />}
+      {((active === "daily" && !bolehLihatDaily) || (active === "alokasi-akun" && !bolehLihatAlokasi)) && (
         <p role="alert" className="py-12 text-center text-sm text-zinc-600">Anda tidak memiliki akses ke tab ini.</p>
       )}
     </AppLayout>
