@@ -7,6 +7,7 @@ import Notification from "@/components/base/notifications";
 import TablePagination from "@/components/base/table-pagination";
 import ModalPegawai from "./components/modal-pegawai";
 import { useAccountingKaryawanManage } from "./manage";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 function toFullUrl(path: string) {
@@ -27,6 +28,7 @@ function Avatar({ fotoUrl, nama }: { fotoUrl: string | null; nama: string }) {
 }
 
 export default function AccountingKaryawanContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     data,
     isLoading,
@@ -34,7 +36,6 @@ export default function AccountingKaryawanContainer() {
     currentPage,
     totalPages,
     totalData,
-    pageSize,
     onPageChange,
     search,
     onSearchChange,
@@ -50,7 +51,7 @@ export default function AccountingKaryawanContainer() {
     handleDeleteDokumen,
     closeModal,
     closeNotif,
-  } = useAccountingKaryawanManage();
+  } = useAccountingKaryawanManage(pageSize);
 
   return (
     <AppLayout
@@ -204,6 +205,7 @@ export default function AccountingKaryawanContainer() {
           <TablePagination
             page={currentPage}
             limit={pageSize}
+            onLimitChange={setPageSize}
             total={totalData}
             totalPages={totalPages}
             onPageChange={onPageChange}

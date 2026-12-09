@@ -10,6 +10,10 @@ import { notFound } from "next/navigation";
  *   import PerusahaanProper2kaliBiruContainer from "@/containers/perusahaan/proper-2kali-biru";
  *   return <PerusahaanProper2kaliBiruContainer />;
  */
+export const metadata = {
+  title: "Perusahaan PROPER 2 Kali Biru",
+};
+
 export default function Page() {
   notFound();
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { BadgeCheck } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -36,8 +37,9 @@ function Cell({ val }: { val: number | null }) {
 // ---------------------------------------------------------------------------
 
 export default function PerusahaanBnspContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const { search, changeSearch, page, setPage, limit, offset, total, totalPages, rows, loading, error } =
-    usePerusahaanBnspManage();
+    usePerusahaanBnspManage(pageSize);
 
   return (
     <AppLayout
@@ -202,7 +204,7 @@ export default function PerusahaanBnspContainer() {
           </table>
         </div>
 
-        <TablePagination
+        <TablePagination onLimitChange={setPageSize}
           page={page}
           limit={limit}
           total={total}

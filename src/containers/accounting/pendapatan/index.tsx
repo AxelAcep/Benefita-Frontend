@@ -3,6 +3,7 @@
 
 import AppLayout from "@/components/app-layout";
 import TablePagination from "@/components/base/table-pagination";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePendapatanManage } from "./manage";
 
 type JenisTab = "ALL" | "REG" | "INH" | "KON";
@@ -26,6 +27,7 @@ const cols = [
 ];
 
 export default function PendapatanContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     router,
     activeTab,
@@ -63,7 +65,7 @@ export default function PendapatanContainer() {
     goToPrevMonth,
     goToNextMonth,
     handleTabChange,
-  } = usePendapatanManage();
+  } = usePendapatanManage(pageSize);
 
   if (loading) return <div className="p-6">Loading...</div>;
   if (error) return <div className="p-6">Error: {error.message}</div>;
@@ -403,6 +405,7 @@ export default function PendapatanContainer() {
             <TablePagination
               page={page}
               limit={itemsPerPage}
+              onLimitChange={setPageSize}
               total={totalFiltered}
               totalPages={totalPages}
               onPageChange={setPage}

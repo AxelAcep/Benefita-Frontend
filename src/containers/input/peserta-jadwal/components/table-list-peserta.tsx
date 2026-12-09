@@ -26,6 +26,8 @@ interface TableListPesertaProps {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  pageSize: number;
+  onPageSizeChange: (size: number) => void;
   onSearchChange: (val: string) => void;
   searchValue: string;
   isLoading?: boolean;
@@ -35,7 +37,6 @@ interface TableListPesertaProps {
   jenisTraining?: string;
 }
 
-const PAGE_SIZE = 10;
 const COMPANY_ROUTES: Record<string, string> = {
   PERUSAHAAN: "perusahaan",
   PEMDA: "pemda",
@@ -88,6 +89,8 @@ export default function TableListPeserta({
   currentPage,
   totalPages,
   onPageChange,
+  pageSize,
+  onPageSizeChange,
   onSearchChange,
   searchValue,
   isLoading,
@@ -208,7 +211,7 @@ export default function TableListPeserta({
                   className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
                 >
                   <td className="px-3 py-3 text-xs text-zinc-400 align-top">
-                    {(currentPage - 1) * PAGE_SIZE + i + 1}
+                    {(currentPage - 1) * pageSize + i + 1}
                   </td>
                   <td className="px-3 py-3 text-xs text-zinc-700 font-medium align-top">
                     <div className="w-28 whitespace-normal wrap-anywhere leading-relaxed">{row.nama}</div>
@@ -374,7 +377,8 @@ export default function TableListPeserta({
 
       <TablePagination
         page={currentPage}
-        limit={PAGE_SIZE}
+        limit={pageSize}
+        onLimitChange={onPageSizeChange}
         total={totalData}
         totalPages={totalPages}
         onPageChange={onPageChange}

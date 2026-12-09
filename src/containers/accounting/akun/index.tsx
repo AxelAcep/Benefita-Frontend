@@ -152,7 +152,7 @@ export default function MasterAkunPage() {
                 m.data.map((row, i) => (
                   <tr key={row.id} className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors">
                     <td className="px-4 py-3 text-xs text-zinc-400 align-top">
-                      {(m.page - 1) * 10 + i + 1}
+                      {(m.page - 1) * m.pageSize + i + 1}
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600 align-top whitespace-nowrap">
                       {row.kode ?? <span className="text-zinc-300">-</span>}
@@ -213,7 +213,8 @@ export default function MasterAkunPage() {
         {/* Pagination */}
         <TablePagination
           page={m.page}
-          limit={10}
+          limit={m.pageSize}
+          onLimitChange={m.handleLimitChange}
           total={m.pagination.total}
           totalPages={m.pagination.totalPages}
           onPageChange={m.handlePageChange}

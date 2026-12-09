@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { usePerusahaanTbk } from "@/hooks/use-perusahaan-tbk";
 
-export function usePerusahaanTbkManage() {
+export function usePerusahaanTbkManage(pageSize: number) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<"asc" | "desc">("desc");
-  const result = usePerusahaanTbk(page, search, sort);
+  const result = usePerusahaanTbk(page, search, sort, pageSize);
 
   function handleSearch(value: string) {
     setSearch(value);

@@ -1,5 +1,6 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 import { fetchWithAuth } from "./login.service";
+import { apiGetResponse } from "@/lib/api/client";
 
 // ─── Types ───
 
@@ -132,3 +133,26 @@ export async function getKalenderTraining(
     throw new Error(data.message || "Gagal mengambil kalender training");
   return { data: data.data, total: data.total };
 }
+
+export interface FlyerJadwalItem {
+  noJadwal: string;
+  kode: string;
+  judul: string;
+  /** yyyy-mm-dd, kalender WIB. */
+  tglMulai: string;
+  tglSelesai: string | null;
+  tglUji: string | null;
+  metode: string;
+  kota: string;
+  jenis: string;
+}
+
+export interface FlyerJadwalResponse {
+  data: FlyerJadwalItem[];
+  periode: { dari: string; sampai: string };
+  kontak: { nama: string; phone: string };
+}
+
+/** Jadwal untuk flyer: sumber sama dengan kalender bulanan, hari ini s.d. akhir bulan depan. */
+export const getFlyerJadwal = () =>
+  apiGetResponse<FlyerJadwalResponse>("/api/dashboard/flyer-jadwal", undefined, "Gagal mengambil data flyer.");

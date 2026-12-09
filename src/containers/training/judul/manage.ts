@@ -13,7 +13,6 @@ import {
 import type { JudulTrainingListItem } from "@/lib/types/judul-training";
 import type { JudulFormValues } from "./form";
 
-export const UKURAN_HALAMAN = 10;
 
 interface Notif {
   message: string;
@@ -38,8 +37,8 @@ function keForm(row: JudulTrainingListItem): JudulFormValues {
   };
 }
 
-export function useJudulManage() {
-  const resource = useJudulTrainingList(UKURAN_HALAMAN);
+export function useJudulManage(pageSize: number) {
+  const resource = useJudulTrainingList(pageSize);
   const { tipeList } = useTipeJudulTraining();
 
   // Filter tipe dan kode baru dikirim saat tombol Terapkan ditekan, jadi

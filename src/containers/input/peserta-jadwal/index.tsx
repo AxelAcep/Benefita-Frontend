@@ -6,6 +6,7 @@ import AppLayout from "@/components/app-layout";
 import DaftarkanUjiModal from "./components/daftarkan-uji-modal";
 import ModalTambahPeserta from "./components/modal-tambah-peserta";
 import TableListPeserta from "./components/table-list-peserta";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePesertaJadwalManage } from "./manage";
 
 const tanggal = (value: string | null) =>
@@ -20,7 +21,8 @@ const tanggal = (value: string | null) =>
 function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
   const href = `/input/${encodeURIComponent(noJadwal)}`;
   const router = useRouter();
-  const m = usePesertaJadwalManage(noJadwal);
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = usePesertaJadwalManage(noJadwal, pageSize);
   const list = m.list;
   const jadwal = list.jadwal;
   const menu = [
@@ -125,6 +127,8 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
           currentPage={list.page}
           totalPages={Math.max(1, list.meta?.totalPages ?? list.page)}
           onPageChange={list.setPage}
+          pageSize={list.limit}
+          onPageSizeChange={setPageSize}
           onSearchChange={list.changeSearch}
           searchValue={list.search}
           isLoading={list.loading}

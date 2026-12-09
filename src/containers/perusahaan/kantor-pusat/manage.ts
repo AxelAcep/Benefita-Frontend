@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { usePerusahaanKantorPusat } from "@/hooks/use-perusahaan-kantor-pusat";
 
-export function usePerusahaanKantorPusatManage() {
-  const PAGE_SIZE = 10;
+export function usePerusahaanKantorPusatManage(pageSize: number) {
+
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState<"semua" | "customer">("customer");
   const [appliedFilter, setAppliedFilter] = useState<"semua" | "customer">(
@@ -10,7 +10,7 @@ export function usePerusahaanKantorPusatManage() {
   );
   const [currentPage, setCurrentPage] = useState(1);
 
-  const result = usePerusahaanKantorPusat(currentPage, search, appliedFilter, PAGE_SIZE);
+  const result = usePerusahaanKantorPusat(currentPage, search, appliedFilter, pageSize);
 
   function handleTerapkan() {
     setAppliedFilter(filterType);
@@ -29,7 +29,7 @@ export function usePerusahaanKantorPusatManage() {
     setCurrentPage,
     paginated: result.data,
     totalPages: result.totalPages,
-    PAGE_SIZE,
+    PAGE_SIZE: pageSize,
     filterType,
     setFilterType,
     handleTerapkan,

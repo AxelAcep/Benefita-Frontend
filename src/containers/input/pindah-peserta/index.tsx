@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { useDaftarPesertaJadwal } from "@/hooks/use-daftar-peserta-jadwal";
 import type { PesertaTrainingListItem } from "@/lib/services/input.service";
 
 function PindahPesertaJadwal({ noJadwal }: { noJadwal: string }) {
-  const m = useDaftarPesertaJadwal(noJadwal);
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useDaftarPesertaJadwal(noJadwal, pageSize);
   const href = `/input/${encodeURIComponent(noJadwal)}`;
 
   const columns: ColumnDef<PesertaTrainingListItem>[] = [
@@ -43,6 +45,7 @@ function PindahPesertaJadwal({ noJadwal }: { noJadwal: string }) {
         currentPage={m.page}
         totalPages={Math.max(1, m.meta?.totalPages ?? m.page)}
         pageSize={m.limit}
+        onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.changeSearch}

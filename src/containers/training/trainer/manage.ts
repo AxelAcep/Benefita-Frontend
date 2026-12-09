@@ -9,7 +9,6 @@ import { useTrainerById, useTrainers } from "@/hooks/use-trainer";
 import type { Trainer } from "@/lib/types/trainer";
 import type { TrainerFormValues } from "./form";
 
-export const UKURAN_HALAMAN = 10;
 
 interface Notif {
   message: string;
@@ -36,8 +35,8 @@ function keForm(row: Trainer): TrainerFormValues {
   };
 }
 
-export function useTrainerManage() {
-  const resource = useTrainers(UKURAN_HALAMAN);
+export function useTrainerManage(pageSize: number) {
+  const resource = useTrainers(pageSize);
 
   const [detailOpen, setDetailOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);

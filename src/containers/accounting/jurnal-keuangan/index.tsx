@@ -4,6 +4,7 @@ import React from "react";
 import { BookText, Plus, Pencil, Search, ChevronDown, ChevronRight } from "lucide-react";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
+import { PageSizeSelect } from "@/components/base/page-size-select";
 import { JurnalModal } from "./components/jurnal-modal";
 import { useJurnalKeuanganManage } from "./manage";
 import type { JurnalTransaksiItem } from "@/lib/services/jurnal-keuangan.service";
@@ -228,12 +229,15 @@ export default function JurnalKeuanganPage() {
         </div>
 
         {/* Pagination */}
-        {m.pagination.totalPages > 1 ? (
+        {m.pagination.total > 0 ? (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-5 py-3 border-t border-zinc-100">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <PageSizeSelect value={m.pageSize} disabled={m.loading} onChange={m.changePageSize} />
             <p className="text-[11px] text-zinc-400">
               Halaman <span className="font-semibold text-zinc-600">{m.pagination.page}</span> dari{" "}
               <span className="font-semibold text-zinc-600">{m.pagination.totalPages}</span>
             </p>
+            </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => m.changePage(Math.max(1, m.page - 1))}

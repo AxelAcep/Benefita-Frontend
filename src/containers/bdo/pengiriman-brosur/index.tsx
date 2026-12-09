@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import PerusahaanLink from "@/components/base/perusahaan-link";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
@@ -18,7 +19,8 @@ const columns: ColumnDef<PengirimanBrosur>[] = [
 ];
 
 export default function PengirimanBrosurContainer() {
-  const m = usePengirimanBrosurManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = usePengirimanBrosurManage(pageSize);
 
   return (
     <AppLayout breadcrumbs={[{ label: "BDO" }, { label: JUDUL }]}>
@@ -34,7 +36,7 @@ export default function PengirimanBrosurContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={m.pageSize}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.loading ? undefined : m.setPage}
         searchValue={m.search}
         onSearchChange={m.changeSearch}

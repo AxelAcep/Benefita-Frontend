@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { usePerusahaanCustomer } from "@/hooks/use-perusahaan-customer";
 import { getPelatihanTahunOptions } from "@/lib/services/perusahaan.service";
 
-export function usePerusahaanCustomerManage() {
+export function usePerusahaanCustomerManage(pageSize: number) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [tahun, setTahun] = useState<number | "">("");
   const [appliedTahun, setAppliedTahun] = useState<number | "">("");
   const [tahunOptions, setOptions] = useState<number[]>([]);
   const [optionsError, setOptionsError] = useState<string | null>(null);
-  const result = usePerusahaanCustomer(page, search, appliedTahun);
+  const result = usePerusahaanCustomer(page, search, appliedTahun, pageSize);
 
   function handleSearch(value: string) {
     setSearch(value);

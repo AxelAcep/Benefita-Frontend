@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { EmailLink, WaLink } from "@/components/base/kontak-link";
 import Link from "next/link";
@@ -65,7 +66,8 @@ const TH = "px-3 py-2 text-[10px] font-semibold text-zinc-400";
 const TD = "px-3 py-3 text-zinc-600 align-top";
 
 export default function PesertaUjiContainer() {
-  const m = usePesertaUjiManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = usePesertaUjiManage(pageSize);
   const canUpdate = useCan("training", "update");
   const jumlahKolom = 10 + CHECKLIST_FIELDS.length;
 
@@ -177,7 +179,7 @@ export default function PesertaUjiContainer() {
                     className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
                   >
                     <td className="px-3 py-3 text-zinc-400 align-top">
-                      {(m.page - 1) * m.pagination.limit + i + 1}
+                      {(m.page - 1) * pageSize + i + 1}
                     </td>
                     <td className="px-3 py-3 text-zinc-700 font-medium align-top whitespace-nowrap">
                       {row.nama}
@@ -228,7 +230,8 @@ export default function PesertaUjiContainer() {
 
         <TablePagination
           page={m.page}
-          limit={m.pagination.limit}
+          limit={pageSize}
+          onLimitChange={setPageSize}
           total={m.pagination.total}
           totalPages={m.pagination.totalPages}
           onPageChange={m.setPage}

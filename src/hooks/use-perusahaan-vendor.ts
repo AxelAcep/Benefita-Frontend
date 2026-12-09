@@ -5,18 +5,17 @@ import type {
   PerusahaanVendorPagination,
 } from "@/lib/types/perusahaan-vendor";
 
-const PAGE_SIZE = 10;
+
 
 export function usePerusahaanVendor(
   page: number,
-  search: string,
-) {
+  search: string, limit: number) {
   const [data, setData] = useState<PerusahaanVendorItem[]>([]);
   const [pagination, setPagination] = useState<PerusahaanVendorPagination>({
     total: 0,
     totalPages: 0,
     currentPage: 1,
-    pageSize: PAGE_SIZE,
+    pageSize: limit,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +24,7 @@ export function usePerusahaanVendor(
     let batal = false;
     setLoading(true);
     setError(null);
-    getPerusahaanVendorList({ page, limit: PAGE_SIZE, search })
+    getPerusahaanVendorList({ page, limit, search })
       .then((result) => {
         if (batal) return;
         setData(result.data);
@@ -42,7 +41,7 @@ export function usePerusahaanVendor(
     return () => {
       batal = true;
     };
-  }, [page, search]);
+  }, [limit, page, search]);
 
   return { data, pagination, loading, error };
 }

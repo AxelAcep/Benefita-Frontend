@@ -10,6 +10,7 @@
  * pertama dan terakhir selalu terlihat.
  */
 import React from "react";
+import { PageSizeSelect } from "./page-size-select";
 
 export interface TablePaginationProps {
   page: number;
@@ -19,6 +20,9 @@ export interface TablePaginationProps {
   onPageChange: (p: number) => void;
   /** Berapa halaman di kiri dan kanan halaman aktif. */
   jendela?: number;
+  /** Isi untuk menampilkan pilihan "Baris per halaman". */
+  onLimitChange?: (limit: number) => void;
+  disabled?: boolean;
 }
 
 /** Deret nomor halaman; null berarti pemisah "…". */
@@ -54,11 +58,20 @@ export function TablePagination({
   totalPages,
   onPageChange,
   jendela = 1,
+  onLimitChange,
+  disabled,
 }: TablePaginationProps) {
   const halaman = nomorHalaman(page, totalPages, jendela);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-5 py-3 border-t border-zinc-100">
+    <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-5 py-3 border-t border-zinc-100">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+      {onLimitChange && (
+        <PageSizeSelect value={limit} disabled={disabled} onChange={size => {
+          onLimitChange(size);
+          onPageChange(1);
+        }} />
+      )}
       <p className="text-[11px] text-zinc-400">
         Menampilkan{" "}
         <span className="font-semibold text-zinc-600">
@@ -67,6 +80,7 @@ export function TablePagination({
         </span>{" "}
         dari <span className="font-semibold text-zinc-600">{total}</span> data
       </p>
+      </div>
 
       <div className="flex items-center gap-1">
         <button

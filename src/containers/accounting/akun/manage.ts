@@ -1,11 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useAkun, useAkunMutation } from "@/hooks/use-akun";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import type { AkunItem, JenisAkun } from "@/lib/services/accounting.service";
 import type { AkunData, AkunFormValues } from "./components/akun-modal";
-
-const PAGE_SIZE = 10;
 
 interface NotifState {
   message: string;
@@ -18,9 +17,12 @@ export function useAkunManage() {
   const [jenisFilter, setJenisFilter] = useState<JenisAkun | "">("");
   const [statusFilter, setStatusFilter] = useState<"" | "true" | "false">("");
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useTablePageSize();
+  // Ref supaya handlePageChange(1) yang menyusul ganti ukuran langsung pakai ukuran baru.
+  const pageSizeRef = useRef(pageSize);
   const { data, pagination, loading, error, refetch } = useAkun({
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
   });
   const { loading: isSaving, create, update, toggleStatus } = useAkunMutation();
   const [modalOpen, setModalOpen] = useState(false);
@@ -36,6 +38,7 @@ export function useAkunManage() {
     search?: string;
     jenis?: JenisAkun | "";
     isActive?: "" | "true" | "false";
+    limit?: number;
   }) {
     const p = overrides?.page ?? page;
     const s = overrides?.search ?? search;
@@ -43,6 +46,7 @@ export function useAkunManage() {
     const a = overrides?.isActive ?? statusFilter;
     refetch({
       page: p,
+      limit: overrides?.limit ?? pageSizeRef.current,
       search: s || undefined,
       jenis: j || undefined,
       isActive: a === "" ? undefined : a === "true",
@@ -70,6 +74,12 @@ export function useAkunManage() {
   function handlePageChange(value: number) {
     setPage(value);
     applyFilters({ page: value });
+  }
+
+  function handleLimitChange(value: number) {
+    // TablePagination memanggil onPageChange(1) setelah ini; fetch terjadi di sana.
+    pageSizeRef.current = value;
+    setPageSize(value);
   }
 
   function openAdd() {
@@ -149,6 +159,7 @@ export function useAkunManage() {
     error,
     isSaving,
     page,
+    pageSize,
     search,
     jenisFilter,
     statusFilter,
@@ -160,6 +171,7 @@ export function useAkunManage() {
     handleJenisFilter,
     handleStatusFilter,
     handlePageChange,
+    handleLimitChange,
     openAdd,
     openEdit,
     closeModal,

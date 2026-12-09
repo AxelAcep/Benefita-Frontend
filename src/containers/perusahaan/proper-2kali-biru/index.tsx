@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { Building2 } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -10,6 +11,7 @@ import { usePerusahaanProper2kaliBiruManage } from "./manage";
 const BDO_OPTIONS = [...new Set(DATA_CONTOH.map(({ bdo }) => bdo))].sort();
 
 export default function PerusahaanProper2kaliBiruContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     search,
     changeSearch,
@@ -24,7 +26,7 @@ export default function PerusahaanProper2kaliBiruContainer() {
     hasApplied,
     handleTerapkan,
     total,
-  } = usePerusahaanProper2kaliBiruManage();
+  } = usePerusahaanProper2kaliBiruManage(pageSize);
 
   return (
     <AppLayout
@@ -131,7 +133,7 @@ export default function PerusahaanProper2kaliBiruContainer() {
         ) : (
           /* Table */
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1200px]">
+          <table className="w-full min-w-[1200px]">
               <thead>
                 <tr className="border-b border-zinc-100 bg-zinc-50/60">
                   <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
@@ -235,7 +237,7 @@ export default function PerusahaanProper2kaliBiruContainer() {
           </div>
         )}
 
-        <TablePagination
+        <TablePagination onLimitChange={setPageSize}
           page={currentPage}
           limit={PAGE_SIZE}
           total={total}

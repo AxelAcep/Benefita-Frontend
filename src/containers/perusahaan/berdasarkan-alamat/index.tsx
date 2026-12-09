@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { TableProperties } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -13,8 +14,9 @@ function Dash({ children }: { children: React.ReactNode }) {
 }
 
 export default function PerusahaanByAlamatContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const { data, pagination, loading, error, search, page, setPage, handleSearch } =
-    usePerusahaanByAlamatManage();
+    usePerusahaanByAlamatManage(pageSize);
 
   return (
     <AppLayout
@@ -146,7 +148,7 @@ export default function PerusahaanByAlamatContainer() {
         </div>
 
         {!error && (
-          <TablePagination
+          <TablePagination onLimitChange={setPageSize}
             page={page}
             limit={pagination.pageSize}
             total={pagination.total}

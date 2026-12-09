@@ -14,7 +14,6 @@ import type { PengajuanFormValues } from "./form";
 import { approvePengajuan } from "@/lib/services/pengajuan-judul-training.service";
 import type { ApprovalValues } from "./approval-form";
 
-export const UKURAN_HALAMAN = 10;
 
 interface Notif {
   message: string;
@@ -42,10 +41,10 @@ const keAngka = (v: string | undefined): number | undefined => {
   return Number.isFinite(n) ? n : undefined;
 };
 
-export function usePengajuanManage() {
+export function usePengajuanManage(pageSize: number) {
   const [reviewing, setReviewing] = useState<PengajuanListItem | null>(null);
   const [isReviewing, setIsReviewing] = useState(false);
-  const resource = usePengajuan(UKURAN_HALAMAN);
+  const resource = usePengajuan(pageSize);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<string | null>(null);

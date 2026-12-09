@@ -10,7 +10,6 @@ import { useAsesor } from "@/hooks/use-asesor";
 import type { Asesor } from "@/lib/types/asesor";
 import type { AsesorFormValues } from "./form";
 
-export const UKURAN_HALAMAN = 10;
 
 interface Notif {
   message: string;
@@ -22,8 +21,8 @@ function keForm(row: Asesor): AsesorFormValues {
   return { nama: row.nama, noRegAsesor: row.noRegAsesor ?? "" };
 }
 
-export function useAsesorManage() {
-  const resource = useAsesor(UKURAN_HALAMAN);
+export function useAsesorManage(pageSize: number) {
+  const resource = useAsesor(pageSize);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);

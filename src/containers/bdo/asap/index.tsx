@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import type { Asap } from "@/lib/types/bdo";
@@ -13,13 +14,14 @@ const formatTanggal = new Intl.DateTimeFormat("id-ID", {
 });
 
 export default function AsapContainer() {
-  const m = useAsapManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useAsapManage(pageSize);
 
   const columns: ColumnDef<Asap>[] = [
     {
       key: "no",
       label: "No",
-      render: (_v, _row, index) => (m.page - 1) * 10 + index + 1,
+      render: (_v, _row, index) => (m.page - 1) * pageSize + index + 1,
     },
     {
       key: "tanggal",
@@ -67,7 +69,7 @@ export default function AsapContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={10}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

@@ -8,7 +8,7 @@ interface NotifState {
   key: number;
 }
 
-export function useAccountingKaryawanManage() {
+export function useAccountingKaryawanManage(pageSize: number) {
   const {
     data,
     isLoading,
@@ -16,12 +16,11 @@ export function useAccountingKaryawanManage() {
     currentPage,
     totalPages,
     totalData,
-    pageSize,
     onPageChange,
     search,
     onSearchChange,
     refetch,
-  } = usePegawaiList();
+  } = usePegawaiList(pageSize);
 
   const {
     isSaving,

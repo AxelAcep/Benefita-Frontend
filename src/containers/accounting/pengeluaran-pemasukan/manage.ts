@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRole } from "@/hooks/use-role";
 import { useRequestKeuangan, useRequestKeuanganMutation } from "@/hooks/use-request-keuangan";
 import { getAkunList, getUmk, updateUmk, JENIS_REQUEST_TO_AKUN, type JenisRequestKeuangan, type StatusRequestKeuangan, type AkunItem, type RequestKeuanganItem, type UmkItem } from "@/lib/services/accounting.service";
@@ -15,8 +15,6 @@ function parseTanggalUmk(str: string | null): string {
   return isNaN(fallback.getTime()) ? new Date().toISOString().split("T")[0] : fallback.toISOString().split("T")[0];
 }
 
-const PAGE_SIZE = 10;
-
 interface NotifState {
   message: string;
   type: "success" | "error";
@@ -24,7 +22,9 @@ interface NotifState {
 }
 
 
-export function usePengeluaranPemasukanManage() {
+export function usePengeluaranPemasukanManage(pageSize: number, setPageSize: (size: number) => void) {
+  // Ref supaya handlePageChange(1) yang menyusul ganti ukuran langsung pakai ukuran baru.
+  const pageSizeRef = useRef(pageSize);
   const { isFinance } = useRole();
 
   const [notif, setNotif] = useState<NotifState | null>(null);
@@ -172,7 +172,7 @@ export function usePengeluaranPemasukanManage() {
 
   const { data, pagination, loading, error, refetch } = useRequestKeuangan({
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
   });
 
   function applyFilters(overrides?: {
@@ -187,6 +187,7 @@ export function usePengeluaranPemasukanManage() {
       status: (overrides?.status ?? statusFilter) || undefined,
       jenis: (overrides?.jenis ?? jenisFilter) || undefined,
       search: (overrides?.search ?? search) || undefined,
+      limit: pageSizeRef.current,
     });
   }
 
@@ -208,6 +209,12 @@ export function usePengeluaranPemasukanManage() {
   function handlePageChange(p: number) {
     setPage(p);
     applyFilters({ page: p });
+  }
+
+  // TablePagination memanggil onPageChange(1) setelah ini; fetch terjadi di sana.
+  function handleLimitChange(size: number) {
+    pageSizeRef.current = size;
+    setPageSize(size);
   }
 
   // ─── Approve / Reject ───────────────────────────────────────
@@ -244,6 +251,7 @@ export function usePengeluaranPemasukanManage() {
   }
 
   return {
+    handleLimitChange,
     isFinance,
     notif,
     setNotif,

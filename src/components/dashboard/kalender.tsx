@@ -2,14 +2,7 @@
 
 import { Can } from "@/components/base/can";
 import { useState, useMemo, Fragment } from "react";
-import {
-  Search,
-  Filter,
-  Plus,
-  MapPin,
-  Monitor,
-  ArrowRight,
-} from "lucide-react";
+import { Search, Filter, Plus } from "lucide-react";
 import { Icons } from "@/assets";
 import Link from "next/link";
 import { useKalenderTraining } from "@/hooks/use-dashboard";
@@ -67,21 +60,19 @@ const TAHUN_OPTIONS = Array.from(
   (_, i) => new Date().getFullYear() - 2 + i,
 );
 
-function LokasiIcon({ type }: { type: "hybrid" | "online" | "hotel" }) {
-  if (type === "online")
-    return <Monitor className="w-3 h-3 inline mr-1 text-zinc-400" />;
-  return <MapPin className="w-3 h-3 inline mr-1 text-zinc-400" />;
-}
+const metodeLabel = {
+  online: { singkatan: "ONL", nama: "Online" },
+  hybrid: { singkatan: "HYB", nama: "Hybrid" },
+  hotel: { singkatan: "OFF", nama: "Offline" },
+} as const;
 
 // Ambil tanggal Senin dari minggu yang berisi `dateStr` — dipakai buat
 // ngelompokin baris training per minggu (biar baris tanggal cuma tampil
 // sekali per minggu, gak diulang di tiap training).
 function getWeekStart(dateStr: string): string {
-  const d = new Date(dateStr);
-  const day = d.getDay(); // 0 = minggu, 1 = senin, ...
-  const diffToMonday = day === 0 ? -6 : 1 - day;
-  d.setDate(d.getDate() + diffToMonday);
-  d.setHours(0, 0, 0, 0);
+  const d = new Date(new Date(dateStr).getTime() + 7 * 3600_000);
+  const daysSinceMonday = (d.getUTCDay() + 6) % 7;
+  d.setUTCDate(d.getUTCDate() - daysSinceMonday);
   return d.toISOString().split("T")[0];
 }
 
@@ -95,10 +86,10 @@ function getMonthPages(startMonth: number, year: number) {
 }
 
 export default function KalenderTraining() {
-  const now = new Date();
+  const now = new Date(Date.now() + 7 * 3600_000);
 
-  const [activeBulan, setActiveBulan] = useState(now.getMonth() + 1);
-  const [activeTahun, setActiveTahun] = useState(now.getFullYear());
+  const [activeBulan, setActiveBulan] = useState(now.getUTCMonth() + 1);
+  const [activeTahun, setActiveTahun] = useState(now.getUTCFullYear());
   const [search, setSearch] = useState("");
   const [searchInput, setSearchInput] = useState("");
   const [showFilter, setShowFilter] = useState(false);
@@ -320,6 +311,11 @@ export default function KalenderTraining() {
                 Peserta
               </th>
               <th
+                className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
+              >
+                Metode
+              </th>
+              <th
                 className={`${stickyThCls} text-left px-3 py-2.5 font-medium`}
               >
                 Lokasi
@@ -328,11 +324,6 @@ export default function KalenderTraining() {
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium whitespace-nowrap`}
               >
                 Trainer
-              </th>
-              <th
-                className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
-              >
-                Detail
               </th>
             </tr>
           </thead>
@@ -376,13 +367,13 @@ export default function KalenderTraining() {
                       <tr className="bg-zinc-50/70 border-b border-zinc-100">
                         {weekDays.map((d, di) => {
                           const date = new Date(weekStart as string);
-                          date.setDate(date.getDate() + di);
+                          date.setUTCDate(date.getUTCDate() + di);
                           return (
                             <td
                               key={d.key}
                               className="px-3 py-1.5 text-center text-[10px] font-semibold text-zinc-400"
                             >
-                              {date.getDate()}
+                              {date.getUTCDate()}
                             </td>
                           );
                         })}
@@ -407,9 +398,12 @@ export default function KalenderTraining() {
                         );
                       })}
                       <td className="px-3 py-3 min-w-[160px]">
-                        <span className="text-emerald-500 hover:text-emerald-600 cursor-pointer font-medium">
+                        <Link
+                          href={`/input/${encodeURIComponent(row.noJadwal)}`}
+                          className="text-emerald-500 hover:text-emerald-600 font-medium"
+                        >
                           {row.judul}
-                        </span>
+                        </Link>
                       </td>
                       <td className="text-center px-3 py-3 text-zinc-600">
                         {row.ten}
@@ -441,8 +435,13 @@ export default function KalenderTraining() {
                       <td className="text-center px-3 py-3 text-zinc-600">
                         {row.peserta}
                       </td>
+                      <td
+                        className="text-center px-3 py-3 text-zinc-600 font-medium"
+                        title={metodeLabel[row.lokasiType].nama}
+                      >
+                        {metodeLabel[row.lokasiType].singkatan}
+                      </td>
                       <td className="px-3 py-3 text-zinc-500 whitespace-nowrap">
-                        <LokasiIcon type={row.lokasiType} />
                         {row.lokasiDetail}
                       </td>
                       <td className="text-center px-3 py-3">
@@ -457,14 +456,6 @@ export default function KalenderTraining() {
                         >
                           Trainer
                         </button>
-                      </td>
-                      <td className="text-center px-3 py-3">
-                        <Link
-                          href={`/input/${row.noJadwal}`}
-                          className="text-emerald-500 hover:text-emerald-600 flex items-center justify-center gap-0.5 text-xs whitespace-nowrap"
-                        >
-                          Lihat Detail <ArrowRight className="w-3 h-3" />
-                        </Link>
                       </td>
                     </tr>
                   </Fragment>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { LayoutGrid, ArrowUp, ArrowDown } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -7,6 +8,8 @@ import Anchor from "@/components/base/anchor";
 import TablePagination from "@/components/base/table-pagination";
 import TableLoading from "@/components/base/table-loading";
 import { usePerusahaanIsoManage } from "./manage";
+import { AksesBadge, AKSES_COLOR } from "@/components/base/akses-badge";
+import { MilikSayaToggle } from "@/components/base/milik-saya-toggle";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -26,37 +29,12 @@ function Dash({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function AksesBadge({
-  val,
-  color,
-}: {
-  val: string | null;
-  color: { bg: string; text: string };
-}) {
-  if (!val) {
-    return <span className="text-zinc-300 select-none">–</span>;
-  }
-  return (
-    <span
-      className={`inline-block px-2 py-0.5 rounded text-[11px] font-bold tracking-wide ${color.bg} ${color.text}`}
-    >
-      {val}
-    </span>
-  );
-}
-
-const AKSES_COLOR = {
-  env: { bg: "bg-blue-100", text: "text-blue-700" },
-  csr: { bg: "bg-emerald-100", text: "text-emerald-800" },
-  tsm: { bg: "bg-purple-100", text: "text-purple-800" },
-  epm: { bg: "bg-yellow-100", text: "text-yellow-800" },
-};
-
 // ---------------------------------------------------------------------------
 // Page
 // ---------------------------------------------------------------------------
 
 export default function PerusahaanIsoContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     data,
     pagination,
@@ -73,7 +51,9 @@ export default function PerusahaanIsoContainer() {
     handleSearch,
     toggleSort,
     handleTerapkan,
-  } = usePerusahaanIsoManage();
+    milikSaya,
+    setMilikSaya,
+  } = usePerusahaanIsoManage(pageSize);
 
   return (
     <AppLayout
@@ -124,6 +104,8 @@ export default function PerusahaanIsoContainer() {
             >
               Terapkan
             </button>
+
+            <MilikSayaToggle aktif={milikSaya} onChange={setMilikSaya} />
 
             <div className="relative ml-auto">
               <svg
@@ -290,7 +272,7 @@ export default function PerusahaanIsoContainer() {
         </div>
 
         {!error && !loading && (
-          <TablePagination
+          <TablePagination onLimitChange={setPageSize}
             page={page}
             limit={pagination.pageSize}
             total={pagination.total}

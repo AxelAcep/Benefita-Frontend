@@ -7,7 +7,6 @@ export function usePerusahaanProper(
   search: string,
   sort: "asc" | "desc",
   peringkat: PeringkatProper | "",
-  liniBisnisId: number | "",
-) {
-  return useCompanyList(getPerusahaanProperList, { page, limit: 10, search, sort, peringkat, liniBisnisId });
+  liniBisnisId: number | "", limit: number, milikSaya = false) {
+  return useCompanyList(getPerusahaanProperList, { page, limit, search, sort, peringkat, liniBisnisId, milikSaya: milikSaya ? ("1" as const) : ("" as const) });
 }

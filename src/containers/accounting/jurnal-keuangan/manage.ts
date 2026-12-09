@@ -5,10 +5,9 @@ import type { MouseEvent } from "react";
 import { useBoolean } from "@/hooks/use-boolean";
 import { useJurnal, useJurnalMutation } from "@/hooks/use-jurnal";
 import { useRole } from "@/hooks/use-role";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { getAkunList, type AkunItem } from "@/lib/services/accounting.service";
 import type { JurnalTransaksiItem } from "@/lib/services/jurnal-keuangan.service";
-
-const PAGE_SIZE = 10;
 
 function awalBulanIni() {
   const date = new Date();
@@ -22,12 +21,13 @@ function hariIni() {
 export function useJurnalKeuanganManage() {
   const { isFinance } = useRole();
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useTablePageSize();
   const [search, setSearch] = useState("");
   const [startDate, setStartDate] = useState(awalBulanIni());
   const [endDate, setEndDate] = useState(hariIni());
   const { data, pagination, loading, error, refetch } = useJurnal({
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     startDate,
     endDate,
   });
@@ -74,17 +74,23 @@ export function useJurnalKeuanganManage() {
   function onSearch(value: string) {
     setSearch(value);
     setPage(1);
-    refetch({ page: 1, search: value || undefined, startDate, endDate });
+    refetch({ page: 1, limit: pageSize, search: value || undefined, startDate, endDate });
   }
 
   function filterDates() {
     setPage(1);
-    refetch({ page: 1, search: search || undefined, startDate, endDate });
+    refetch({ page: 1, limit: pageSize, search: search || undefined, startDate, endDate });
   }
 
   function changePage(newPage: number) {
     setPage(newPage);
-    refetch({ page: newPage, search: search || undefined, startDate, endDate });
+    refetch({ page: newPage, limit: pageSize, search: search || undefined, startDate, endDate });
+  }
+
+  function changePageSize(size: number) {
+    setPageSize(size);
+    setPage(1);
+    refetch({ page: 1, limit: size, search: search || undefined, startDate, endDate });
   }
 
   async function submitJurnal(payload: Parameters<typeof create>[0]) {
@@ -98,7 +104,7 @@ export function useJurnalKeuanganManage() {
       }
       closeModalAndReset();
       setPage(1);
-      refetch({ page: 1, search: search || undefined, startDate, endDate });
+      refetch({ page: 1, limit: pageSize, search: search || undefined, startDate, endDate });
     } catch (error) {
       showNotif(error instanceof Error ? error.message : "Gagal menyimpan jurnal.", "error");
       throw error;
@@ -113,6 +119,7 @@ export function useJurnalKeuanganManage() {
   return {
     isFinance,
     page,
+    pageSize,
     search,
     startDate,
     setStartDate,
@@ -135,6 +142,7 @@ export function useJurnalKeuanganManage() {
     onSearch,
     filterDates,
     changePage,
+    changePageSize,
     submitJurnal,
     openAdd,
   };

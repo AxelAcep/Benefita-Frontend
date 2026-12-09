@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import Anchor from "@/components/base/anchor";
 import TableLoading from "@/components/base/table-loading";
@@ -15,7 +16,8 @@ const DETAIL_ROUTES: Record<string, string> = {
 };
 
 export default function KebutuhanTrainingContainer() {
-  const m = useKebutuhanTrainingManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useKebutuhanTrainingManage(pageSize);
   return (
     <AppLayout breadcrumbs={[{ label: "Perusahaan" }, { label: "Kebutuhan Training" }]}>
       <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm">
@@ -57,7 +59,7 @@ export default function KebutuhanTrainingContainer() {
                 </td></tr>
               ) : m.data.map((row, index) => (
                 <tr key={row.noInduk} className="border-b border-zinc-100 hover:bg-zinc-50/60">
-                  <td className={TD}>{(m.page - 1) * 10 + index + 1}</td>
+                  <td className={TD}>{(m.page - 1) * pageSize + index + 1}</td>
                   <td className={`${TD} whitespace-nowrap`}>{row.noInduk}</td>
                   <td className={`${TD} min-w-52`}><Anchor name={row.perusahaan || row.noInduk}
                     route={`/database/${DETAIL_ROUTES[row.jenisInstansi] || "perusahaan"}/${encodeURIComponent(row.noInduk)}`} /></td>
@@ -70,7 +72,7 @@ export default function KebutuhanTrainingContainer() {
             </tbody>
           </table>
         </div>
-        {m.kodeTraining && !m.loading && !m.error && <TablePagination page={m.page} limit={10}
+        {m.kodeTraining && !m.loading && !m.error && <TablePagination page={m.page} limit={pageSize} onLimitChange={setPageSize}
           total={m.pagination.total} totalPages={m.pagination.totalPages} onPageChange={m.setPage} />}
       </div>
     </AppLayout>

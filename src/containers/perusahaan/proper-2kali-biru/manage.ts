@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { DATA_CONTOH } from "./data-contoh";
 
-export function usePerusahaanProper2kaliBiruManage() {
+export function usePerusahaanProper2kaliBiruManage(pageSize: number) {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedBDO, setSelectedBDO] = useState("");
   const [appliedBDO, setAppliedBDO] = useState("");
 
-  const PAGE_SIZE = 10;
+
 
   const handleTerapkan = () => {
     setAppliedBDO(selectedBDO);
@@ -24,10 +24,10 @@ export function usePerusahaanProper2kaliBiruManage() {
       })
     : [];
 
-  const totalPages = Math.ceil(filtered.length / PAGE_SIZE);
+  const totalPages = Math.ceil(filtered.length / pageSize);
   const paginated = filtered.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE,
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize,
   );
 
   const hasApplied = appliedBDO !== "";
@@ -44,7 +44,7 @@ export function usePerusahaanProper2kaliBiruManage() {
     setCurrentPage,
     paginated,
     totalPages,
-    PAGE_SIZE,
+    PAGE_SIZE: pageSize,
     selectedBDO,
     appliedBDO,
     setSelectedBDO,

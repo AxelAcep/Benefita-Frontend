@@ -285,6 +285,7 @@ export default function LaporanHasilUsahaPage() {
             <TablePagination
               page={m.page}
               limit={m.itemsPerPage}
+              onLimitChange={m.setItemsPerPage}
               total={m.totalFiltered}
               totalPages={m.totalPages}
               onPageChange={m.setPage}

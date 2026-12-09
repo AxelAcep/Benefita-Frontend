@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { LayoutGrid } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -64,6 +65,7 @@ function AksesBadge({
 // ---------------------------------------------------------------------------
 
 export default function PerusahaanCustomerContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     data,
     pagination,
@@ -79,7 +81,7 @@ export default function PerusahaanCustomerContainer() {
     setTahun,
     handleSearch,
     handleTerapkan,
-  } = usePerusahaanCustomerManage();
+  } = usePerusahaanCustomerManage(pageSize);
 
   return (
     <AppLayout
@@ -320,7 +322,7 @@ export default function PerusahaanCustomerContainer() {
         </div>
 
         {!error && !loading && (
-          <TablePagination
+          <TablePagination onLimitChange={setPageSize}
             page={page}
             limit={pagination.pageSize}
             total={pagination.total}

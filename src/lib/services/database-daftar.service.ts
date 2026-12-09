@@ -8,7 +8,10 @@ interface DaftarResponse {
 
 export async function getPerusahaan(params: GetPerusahaanParams = {}): Promise<GetPerusahaanResponse> {
   const { data, pagination } = await apiGetResponse<DaftarResponse>(
-    "/api/database/perusahaan", { ...params }, "Gagal mengambil data perusahaan.",
+    // Backend membaca `limit`, bukan `pageSize`; tanpa ini selalu jatuh ke default 10.
+    "/api/database/perusahaan",
+    { search: params.search, page: params.page, limit: params.pageSize, jenisInstansi: params.jenisInstansi, milikSaya: params.milikSaya || undefined },
+    "Gagal mengambil data perusahaan.",
   );
   return {
     data: data.map((item) => ({
@@ -27,10 +30,11 @@ export async function getPerusahaan(params: GetPerusahaanParams = {}): Promise<G
 }
 
 export const databaseDaftarService = {
-  async list({ page, limit, search, jenisInstansi }: ListParams) {
+  async list({ page, limit, search, jenisInstansi, milikSaya }: ListParams) {
     const { data, meta } = await getPerusahaan({
       page, pageSize: limit, search,
       jenisInstansi: typeof jenisInstansi === "string" ? jenisInstansi : undefined,
+      milikSaya: milikSaya === "1" ? "1" : undefined,
     });
     return { data, total: meta.total, totalPages: meta.totalPages, page: meta.page, limit: meta.pageSize };
   },

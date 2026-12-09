@@ -13,7 +13,6 @@ import { useTUK } from "@/hooks/use-tuk";
 import type { TUK } from "@/lib/types/tuk";
 import type { TUKFormValues } from "./form";
 
-export const UKURAN_HALAMAN = 10;
 
 interface Notif {
   message: string;
@@ -34,8 +33,8 @@ function keForm(row: TUK): TUKFormValues {
   };
 }
 
-export function useTUKManage() {
-  const resource = useTUK(UKURAN_HALAMAN);
+export function useTUKManage(pageSize: number) {
+  const resource = useTUK(pageSize);
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editId, setEditId] = useState<number | null>(null);

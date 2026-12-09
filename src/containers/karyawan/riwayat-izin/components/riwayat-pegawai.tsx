@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { DetailModal } from "@/components/karyawan/DetailModal";
 import { useRiwayatPegawai } from "@/hooks/use-riwayat-pegawai";
@@ -18,12 +19,14 @@ const tanggal = (value: string | null) => value ? format.format(new Date(value))
 
 interface RiwayatPegawaiProps {
   pegawaiId: string;
-  limit: number;
+  /** Tidak dipakai lagi: ukuran halaman dipilih user lewat useTablePageSize. */
+  limit?: number;
   tampilkanRingkasan?: boolean;
 }
 
-export function RiwayatPegawai({ pegawaiId, limit, tampilkanRingkasan = false }: RiwayatPegawaiProps) {
+export function RiwayatPegawai({ pegawaiId, tampilkanRingkasan = false }: RiwayatPegawaiProps) {
   const [page, setPage] = useState(1);
+  const [limit, setLimit] = useTablePageSize();
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<RiwayatIzinItem | null>(null);
   const m = useRiwayatPegawai(pegawaiId, page, limit);
@@ -96,6 +99,7 @@ export function RiwayatPegawai({ pegawaiId, limit, tampilkanRingkasan = false }:
         currentPage={page}
         totalPages={Math.max(1, m.data?.meta.totalPage ?? page)}
         pageSize={limit}
+        onPageSizeChange={setLimit}
         onPageChange={(next) => { setPage(next); setSearch(""); }}
         searchValue={search}
         onSearchChange={setSearch}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { TableProperties } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -9,6 +10,7 @@ import TablePagination from "@/components/base/table-pagination";
 import { usePerusahaanEnvMaManage } from "./manage";
 
 export default function PerusahaanEnvMaContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     search,
     changeSearch,
@@ -19,7 +21,7 @@ export default function PerusahaanEnvMaContainer() {
     PAGE_SIZE,
     total, loading, error,
     liniBisnisId, changeLiniBisnis, liniBisnisOptions, optionsError,
-  } = usePerusahaanEnvMaManage();
+  } = usePerusahaanEnvMaManage(pageSize);
 
   return (
     <AppLayout
@@ -173,7 +175,7 @@ export default function PerusahaanEnvMaContainer() {
           </table>
         </div>
 
-        {!loading && !error && <TablePagination
+        {!loading && !error && <TablePagination onLimitChange={setPageSize}
           page={currentPage}
           limit={PAGE_SIZE}
           total={total}

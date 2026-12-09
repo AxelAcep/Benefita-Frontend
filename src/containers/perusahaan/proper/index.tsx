@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { Building2, ArrowUp, ArrowDown } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -8,6 +9,8 @@ import TablePagination from "@/components/base/table-pagination";
 import TableLoading from "@/components/base/table-loading";
 import type { PeringkatProper } from "@/lib/types/perusahaan-proper";
 import { usePerusahaanProperManage } from "./manage";
+import { AksesBadge, AKSES_COLOR } from "@/components/base/akses-badge";
+import { MilikSayaToggle } from "@/components/base/milik-saya-toggle";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -49,6 +52,7 @@ function Dash({ children }: { children: React.ReactNode }) {
 // ---------------------------------------------------------------------------
 
 export default function PerusahaanProperContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     data,
     pagination,
@@ -67,7 +71,9 @@ export default function PerusahaanProperContainer() {
     handleSearch,
     toggleSort,
     handleTerapkan,
-  } = usePerusahaanProperManage();
+    milikSaya,
+    setMilikSaya,
+  } = usePerusahaanProperManage(pageSize);
 
   return (
     <AppLayout
@@ -141,6 +147,8 @@ export default function PerusahaanProperContainer() {
               Terapkan
             </button>
 
+            <MilikSayaToggle aktif={milikSaya} onChange={setMilikSaya} />
+
             {/* Search */}
             <div className="relative ml-auto">
               <svg
@@ -186,6 +194,18 @@ export default function PerusahaanProperContainer() {
                 <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-36">
                   Perusahaan/Instansi
                 </th>
+                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-blue-100 text-blue-700">
+                  ENV
+                </th>
+                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-emerald-100 text-emerald-800">
+                  CSR
+                </th>
+                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-purple-100 text-purple-800">
+                  TSM
+                </th>
+                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-yellow-100 text-yellow-800">
+                  EPM
+                </th>
                 <th className="px-3 py-2 text-[10px] font-semibold text-zinc-400 text-center w-28">
                   Acc
                 </th>
@@ -230,7 +250,7 @@ export default function PerusahaanProperContainer() {
               ) : error || data.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={11}
+                    colSpan={15}
                     className="px-4 py-12 text-center text-xs text-zinc-400"
                   >
                     {error ?? "Tidak ada data tersedia."}
@@ -253,6 +273,18 @@ export default function PerusahaanProperContainer() {
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-700 align-top max-w-[140px] truncate">
                       <Dash>{row.namaPerusahaan}</Dash>
+                    </td>
+                    <td className="px-3 py-3 text-center align-top">
+                      <AksesBadge val={row.env} color={AKSES_COLOR.env} />
+                    </td>
+                    <td className="px-3 py-3 text-center align-top">
+                      <AksesBadge val={row.csr} color={AKSES_COLOR.csr} />
+                    </td>
+                    <td className="px-3 py-3 text-center align-top">
+                      <AksesBadge val={row.tsm} color={AKSES_COLOR.tsm} />
+                    </td>
+                    <td className="px-3 py-3 text-center align-top">
+                      <AksesBadge val={row.epm} color={AKSES_COLOR.epm} />
                     </td>
                     <td className="px-3 py-3 text-center text-xs text-zinc-600 align-top max-w-[160px] truncate">
                       <Dash>{row.acc}</Dash>
@@ -295,7 +327,7 @@ export default function PerusahaanProperContainer() {
         </div>
 
         {!error && !loading && (
-          <TablePagination
+          <TablePagination onLimitChange={setPageSize}
             page={page}
             limit={pagination.pageSize}
             total={pagination.total}

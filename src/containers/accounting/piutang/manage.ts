@@ -5,7 +5,7 @@ import { usePiutang } from "@/hooks/use-piutang";
 type JenisTab = "ALL" | "REG" | "INH" | "KON";
 
 
-export function usePiutangManage() {
+export function usePiutangManage(itemsPerPage: number) {
   const router = useRouter();
 
   // ─── State ────────────────────────────────────────────────────
@@ -109,7 +109,6 @@ export function usePiutangManage() {
   }, [search]);
 
   // ─── Pagination manual ─────────────────────────────────────────
-  const itemsPerPage = 10;
   const totalFiltered = filteredData.length;
   const totalPages = Math.ceil(totalFiltered / itemsPerPage) || 1;
   const startIndex = (page - 1) * itemsPerPage;

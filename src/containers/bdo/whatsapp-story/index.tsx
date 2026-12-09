@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import type { WhatsappStoryItem } from "./data";
@@ -8,7 +9,8 @@ import { useWhatsappStoryManage } from "./manage";
 const JUDUL = "WhatsApp Story";
 
 export default function WhatsappStoryContainer() {
-  const m = useWhatsappStoryManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useWhatsappStoryManage(pageSize);
   const columns: ColumnDef<WhatsappStoryItem>[] = [
     {
       key: "no",
@@ -38,7 +40,7 @@ export default function WhatsappStoryContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={m.pageSize}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.changeSearch}

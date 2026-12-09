@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { LayoutList } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -62,6 +63,7 @@ const chevronStyle = {
 // ---------------------------------------------------------------------------
 
 export default function PerusahaanPrioritasContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     data,
     pagination,
@@ -77,7 +79,7 @@ export default function PerusahaanPrioritasContainer() {
     handleSearch,
     handleTerapkan,
     handlePageChange,
-  } = usePerusahaanPrioritasManage();
+  } = usePerusahaanPrioritasManage(pageSize);
 
   return (
     <AppLayout
@@ -212,7 +214,7 @@ export default function PerusahaanPrioritasContainer() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[1300px]">
+          <table className="w-full min-w-[1300px]">
               <thead>
                 <tr className="border-b border-zinc-100 bg-zinc-50/60">
                   <th className="px-3 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
@@ -331,7 +333,7 @@ export default function PerusahaanPrioritasContainer() {
         )}
 
         {hasApplied && !error && (
-          <TablePagination
+          <TablePagination onLimitChange={setPageSize}
             page={page}
             limit={pagination.pageSize}
             total={pagination.total}

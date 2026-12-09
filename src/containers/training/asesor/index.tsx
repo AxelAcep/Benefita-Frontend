@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
@@ -8,18 +9,19 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import ConfirmModal from "@/components/base/confirm-modal";
 import type { Asesor } from "@/lib/types/asesor";
 import { AsesorForm } from "./form";
-import { UKURAN_HALAMAN, useAsesorManage } from "./manage";
+import { useAsesorManage } from "./manage";
 
 const teks = (v: unknown) => (v ? String(v) : "-");
 
 export default function AsesorContainer() {
-  const m = useAsesorManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useAsesorManage(pageSize);
 
   const columns: ColumnDef<Asesor>[] = [
     {
       key: "no",
       label: "No",
-      render: (_v, _row, i) => (m.page - 1) * UKURAN_HALAMAN + i + 1,
+      render: (_v, _row, i) => (m.page - 1) * pageSize + i + 1,
     },
     { key: "nama", label: "Nama Asesor", render: (v) => String(v) },
     { key: "noRegAsesor", label: "No Reg Asesor", render: teks },
@@ -84,7 +86,7 @@ export default function AsesorContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={UKURAN_HALAMAN}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

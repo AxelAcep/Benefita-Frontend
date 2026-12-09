@@ -3,7 +3,7 @@ import { usePerusahaanProper } from "@/hooks/use-perusahaan-proper";
 import { getLiniBisnis, type LiniBisnisItem } from "@/lib/services/perusahaan.service";
 import type { PeringkatProper } from "@/lib/types/perusahaan-proper";
 
-export function usePerusahaanProperManage() {
+export function usePerusahaanProperManage(pageSize: number) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<"asc" | "desc">("desc");
@@ -12,7 +12,13 @@ export function usePerusahaanProperManage() {
   const [filter, setFilter] = useState({ peringkat, liniBisnisId });
   const [liniBisnisOptions, setLiniBisnisOptions] = useState<LiniBisnisItem[]>([]);
   const [liniBisnisError, setLiniBisnisError] = useState<string | null>(null);
-  const result = usePerusahaanProper(page, search, sort, filter.peringkat, filter.liniBisnisId);
+  const [milikSaya, setMilikSayaState] = useState(false);
+  const result = usePerusahaanProper(page, search, sort, filter.peringkat, filter.liniBisnisId, pageSize, milikSaya);
+
+  function setMilikSaya(value: boolean) {
+    setMilikSayaState(value);
+    setPage(1);
+  }
 
   useEffect(() => {
     let batal = false;
@@ -48,6 +54,6 @@ export function usePerusahaanProperManage() {
   return {
     ...result, search, page, sort, peringkat, liniBisnisId, liniBisnisOptions,
     liniBisnisError, setPage, setPeringkat, setLiniBisnisId, handleSearch,
-    toggleSort, handleTerapkan,
+    toggleSort, handleTerapkan, milikSaya, setMilikSaya,
   };
 }

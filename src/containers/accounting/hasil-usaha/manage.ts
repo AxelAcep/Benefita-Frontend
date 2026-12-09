@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLaporanHasilUsaha } from "@/hooks/use-laporan-hasil-usaha";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import type { LaporanHasilUsahaParams } from "@/lib/services/accounting.service";
 
 type SortBy = "kode" | "keterangan" | "anggaran" | "realisasi";
 
-const ITEMS_PER_PAGE = 10;
 const DATA_LIMIT = 1000;
 
 export function useHasilUsahaManage() {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [itemsPerPage, setItemsPerPage] = useTablePageSize();
   const [currentMonth, setCurrentMonth] = useState(new Date().getMonth() + 1);
   const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
   const [isCustomRange, setIsCustomRange] = useState(false);
@@ -74,9 +75,9 @@ export function useHasilUsahaManage() {
   useEffect(() => setPage(1), [search]);
 
   const totalFiltered = filteredData.length;
-  const totalPages = Math.ceil(totalFiltered / ITEMS_PER_PAGE) || 1;
-  const startIndex = (page - 1) * ITEMS_PER_PAGE;
-  const paginatedData = filteredData.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(totalFiltered / itemsPerPage) || 1;
+  const startIndex = (page - 1) * itemsPerPage;
+  const paginatedData = filteredData.slice(startIndex, startIndex + itemsPerPage);
 
   function goToPrevMonth() {
     if (currentMonth === 1) {
@@ -135,7 +136,8 @@ export function useHasilUsahaManage() {
     totalPages,
     startIndex,
     paginatedData,
-    itemsPerPage: ITEMS_PER_PAGE,
+    itemsPerPage,
+    setItemsPerPage,
     goToPrevMonth,
     goToNextMonth,
     goToCurrentMonth,

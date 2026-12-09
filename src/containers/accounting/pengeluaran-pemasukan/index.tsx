@@ -6,6 +6,7 @@ import Notification from "@/components/base/notifications";
 import { JENIS_REQUEST_OPTIONS, JENIS_REQUEST_TO_AKUN, STATUS_REQUEST_OPTIONS, type JenisRequestKeuangan, type StatusRequestKeuangan } from "@/lib/services/accounting.service";
 import { RejectRequestModal } from "@/components/training/RejectRequestModal";
 import TablePagination from "@/components/base/table-pagination";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePengeluaranPemasukanManage } from "./manage";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
@@ -48,6 +49,7 @@ interface NotifState {
 }
 
 export default function PengeluaranPemasukanContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     isFinance,
     notif,
@@ -92,7 +94,8 @@ export default function PengeluaranPemasukanContainer() {
     setRejectTarget,
     handleApprove,
     handleReject,
-  } = usePengeluaranPemasukanManage();
+    handleLimitChange,
+  } = usePengeluaranPemasukanManage(pageSize, setPageSize);
 
   return (
     <AppLayout
@@ -541,7 +544,8 @@ export default function PengeluaranPemasukanContainer() {
 
             <TablePagination
               page={page}
-              limit={pagination.limit}
+              limit={pageSize}
+              onLimitChange={handleLimitChange}
               total={pagination.total}
               totalPages={pagination.totalPages}
               onPageChange={handlePageChange}

@@ -5,20 +5,19 @@ import type {
   PerusahaanPrioritasPagination,
 } from "@/lib/types/perusahaan-prioritas";
 
-const PAGE_SIZE = 10;
+
 
 export function usePerusahaanPrioritas(
   page: number,
   search: string,
   prioritasMa: string,
-  prioritasAe: string,
-) {
+  prioritasAe: string, limit: number) {
   const [data, setData] = useState<PerusahaanPrioritasItem[]>([]);
   const [pagination, setPagination] = useState<PerusahaanPrioritasPagination>({
     total: 0,
     totalPages: 0,
     currentPage: 1,
-    pageSize: PAGE_SIZE,
+    pageSize: limit,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -33,7 +32,7 @@ export function usePerusahaanPrioritas(
     let batal = false;
     setLoading(true);
     setError(null);
-    getPerusahaanPrioritasList({ page, limit: PAGE_SIZE, search, prioritasMa, prioritasAe })
+    getPerusahaanPrioritasList({ page, limit, search, prioritasMa, prioritasAe })
       .then((result) => {
         if (batal) return;
         setData(result.data);
@@ -50,7 +49,7 @@ export function usePerusahaanPrioritas(
     return () => {
       batal = true;
     };
-  }, [page, search, prioritasMa, prioritasAe]);
+  }, [limit, page, search, prioritasMa, prioritasAe]);
 
   return { data, pagination, loading, error };
 }

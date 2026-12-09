@@ -1,12 +1,14 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { useResource } from "@/hooks/use-resource";
 import { perusahaanPesertaService } from "@/lib/services/perusahaan-peserta.service";
 import type { PesertaLengkapPerusahaan } from "@/lib/types/perusahaan-peserta";
+import { useState } from "react";
+import ModalPeserta from "./modal-peserta";
 
-const columns: ColumnDef<PesertaLengkapPerusahaan>[] = [
-  { key: "nama", label: "Nama", className: "font-medium whitespace-normal" },
+const kolomLain: ColumnDef<PesertaLengkapPerusahaan>[] = [
   { key: "jabatan", label: "Jabatan", className: "whitespace-normal" },
   {
     key: "statusKaryawan", label: "Status",
@@ -28,7 +30,21 @@ const columns: ColumnDef<PesertaLengkapPerusahaan>[] = [
 ];
 
 export default function TabPeserta({ id }: { id: string }) {
-  const m = useResource<PesertaLengkapPerusahaan>(perusahaanPesertaService, {
+  const [pageSize, setPageSize] = useTablePageSize();
+  const [dipilih, setDipilih] = useState<number | null>(null);
+  const columns: ColumnDef<PesertaLengkapPerusahaan>[] = [
+    {
+      key: "nama", label: "Nama", className: "font-medium whitespace-normal",
+      render: (_value, row) => (
+        <button type="button" onClick={() => setDipilih(row.id)}
+          className="text-left font-medium text-emerald-700 hover:underline focus:outline-none focus-visible:underline">
+          {row.nama}
+        </button>
+      ),
+    },
+    ...kolomLain,
+  ];
+  const m = useResource<PesertaLengkapPerusahaan>(perusahaanPesertaService, { limit: pageSize,
     filter: { noInduk: id },
     pesanGagal: "Gagal mengambil peserta perusahaan.",
   });
@@ -47,7 +63,7 @@ export default function TabPeserta({ id }: { id: string }) {
         totalData={m.error ? 0 : m.total}
         currentPage={m.page}
         totalPages={Math.max(1, m.totalPages)}
-        pageSize={m.limit}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}
@@ -55,6 +71,7 @@ export default function TabPeserta({ id }: { id: string }) {
         isLoading={m.loading}
         emptyMessage={m.error ? "Data gagal dimuat." : "Belum ada riwayat peserta untuk perusahaan ini."}
       />
+      <ModalPeserta noInduk={id} id={dipilih} onClose={() => setDipilih(null)} />
     </section>
   );
 }

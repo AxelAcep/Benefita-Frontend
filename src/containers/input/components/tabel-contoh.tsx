@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import AppLayout from "@/components/app-layout";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 
 interface TabelContohProps<T> {
@@ -11,17 +12,19 @@ interface TabelContohProps<T> {
   info?: ReactNode;
   columns: ColumnDef<T>[];
   data: T[];
-  pageSize: number;
+  /** Tidak dipakai lagi: ukuran halaman dipilih user lewat useTablePageSize. */
+  pageSize?: number;
   searchPlaceholder: string;
   match: (row: T, query: string) => boolean;
 }
 
 export function TabelContoh<T>({
-  judul, info, columns, data, pageSize, searchPlaceholder, match,
+  judul, info, columns, data, searchPlaceholder, match,
 }: TabelContohProps<T>) {
   const { id } = useParams<{ id: string }>();
   const href = `/input/${encodeURIComponent(id)}`;
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useTablePageSize();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const rows = data.filter((row) => match(row, query));
@@ -48,6 +51,7 @@ export function TabelContoh<T>({
         currentPage={page}
         totalPages={Math.max(1, Math.ceil(rows.length / pageSize))}
         pageSize={pageSize}
+        onPageSizeChange={setPageSize}
         onPageChange={setPage}
         searchValue={search}
         onSearchChange={(value) => { setSearch(value); setPage(1); }}

@@ -13,6 +13,15 @@ export const AKUN = {
 } as const;
 
 type Kategori = keyof typeof AKUN;
+
+export const JENIS_INSTANSI = [
+  { value: "", label: "Semua" },
+  { value: "PERUSAHAAN", label: "Perusahaan" },
+  { value: "RUMAH_SAKIT", label: "Rumah Sakit" },
+  { value: "PEMDA", label: "PEMDA" },
+  { value: "INSTANSI_DAERAH", label: "Instansi Daerah" },
+  { value: "SEKOLAH", label: "Sekolah" },
+];
 export const KATEGORI_AKUN = Object.keys(AKUN) as Kategori[];
 
 interface Filter {
@@ -22,7 +31,6 @@ interface Filter {
 }
 
 const FILTER_AWAL: Filter = { kategori: "ENV", akun: "" };
-const PAGE_SIZE = 10;
 
 /**
  * Pilihan kategori dan pemilik langsung berlaku, tanpa tombol Terapkan.
@@ -32,9 +40,10 @@ const PAGE_SIZE = 10;
  * labelnya tetap menunjukkan kategori lama — terasa terjebak di "akun
  * Enviro" (BUG-007) dan label tidak mengikuti akun yang dipilih (BUG-008).
  */
-export function useAkunPerusahaanManage() {
+export function useAkunPerusahaanManage(pageSize: number) {
   const [filter, setFilter] = useState(FILTER_AWAL);
   const [search, setSearch] = useState("");
+  const [jenisInstansi, setJenisInstansi] = useState("");
   const [page, setPage] = useState(1);
 
   const [opsi, setOpsi] = useState<AkunOpsi[]>([]);
@@ -47,7 +56,7 @@ export function useAkunPerusahaanManage() {
       .catch((err: unknown) => { if (!batal) setOptionsError(err instanceof Error ? err.message : "Gagal mengambil pilihan akun."); });
     return () => { batal = true; };
   }, [filter.kategori]);
-  const result = useAkunPerusahaan(page, search, filter.kategori, filter.akun);
+  const result = useAkunPerusahaan(page, pageSize, search, filter.kategori, filter.akun, jenisInstansi);
 
   return {
     filter,
@@ -63,6 +72,11 @@ export function useAkunPerusahaanManage() {
       setFilter((prev) => ({ ...prev, akun }));
       setPage(1);
     },
+    jenisInstansi,
+    pilihJenisInstansi(value: string) {
+      setJenisInstansi(value);
+      setPage(1);
+    },
     search,
     changeSearch(value: string) {
       setSearch(value);
@@ -70,7 +84,7 @@ export function useAkunPerusahaanManage() {
     },
     page,
     setPage,
-    pageSize: PAGE_SIZE,
+    pageSize,
     data: result.data, total: result.pagination.total, totalPages: result.pagination.totalPages,
     loading: result.loading, error: result.error, optionsError,
   };

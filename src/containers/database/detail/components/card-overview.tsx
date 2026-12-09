@@ -3,6 +3,7 @@
 
 import { useRouter } from "next/navigation";
 import { AlignCenter, ArrowLeft, Pencil } from "lucide-react";
+import type { ReactNode } from "react";
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -23,6 +24,7 @@ export interface AkunGroup {
 }
 
 interface CardDetailPerusahaanProps {
+  headerAction?: ReactNode;
   kode: string;
   idSimpel: string;
   inputBy: string;
@@ -109,6 +111,7 @@ function AkunColumn({ type, item }: { type: BadgeKey; item: AkunItem }) {
 // ─────────────────────────────────────────────
 
 export default function CardDetailPerusahaan({
+  headerAction,
   kode,
   idSimpel,
   inputBy,
@@ -121,14 +124,17 @@ export default function CardDetailPerusahaan({
 
   return (
     <div className="space-y-3">
-      {/* Back button */}
-      <button
-        onClick={() => router.back()}
-        className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 transition-colors"
-      >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Kembali</span>
-      </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-800 transition-colors"
+        >
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Kembali</span>
+        </button>
+        {headerAction}
+      </div>
 
       {/* Card */}
       <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">

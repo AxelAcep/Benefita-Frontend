@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 
 export interface InvoiceItem {
   id: number;
@@ -37,7 +38,7 @@ export function useIKNonPelatihanManage(data: InvoiceItem[]) {
     });
   }, [data, appliedStatus, search]);
 
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useTablePageSize();
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
@@ -51,6 +52,7 @@ export function useIKNonPelatihanManage(data: InvoiceItem[]) {
     currentPage,
     setCurrentPage,
     pageSize,
+    setPageSize,
     filtered,
     paginated,
     totalPages,

@@ -3,7 +3,7 @@ import { usePesertaLaporan } from "@/hooks/use-peserta-laporan";
 import { getPesertaOpsi } from "@/lib/services/peserta-laporan.service";
 import type { PesertaMode, PesertaOpsi } from "@/lib/types/peserta-laporan";
 
-export function usePesertaLaporanManage(mode: PesertaMode) {
+export function usePesertaLaporanManage(mode: PesertaMode, pageSize: number) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [kode, setKode] = useState("");
@@ -11,7 +11,7 @@ export function usePesertaLaporanManage(mode: PesertaMode) {
   const [bulan, setBulan] = useState("");
   const [opsi, setOpsi] = useState<PesertaOpsi>({ tahun: [], kode: [] });
   const [optionsError, setOptionsError] = useState<string | null>(null);
-  const result = usePesertaLaporan({ mode, page, limit: 10, search, kode, tahun, bulan });
+  const result = usePesertaLaporan({ mode, page, limit: pageSize, search, kode, tahun, bulan });
   useEffect(() => {
     let batal = false;
     getPesertaOpsi().then((data) => { if (!batal) setOpsi(data); })

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { TextInput } from "@/components/base/form-field";
@@ -9,7 +10,8 @@ import { useRekapHarianManage } from "./manage";
 const JUDUL = "Rekap Aktivitas Harian";
 
 export default function RekapHarianContainer() {
-  const m = useRekapHarianManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useRekapHarianManage(pageSize);
 
   const columns: ColumnDef<RekapAktivitas>[] = [
     {
@@ -47,7 +49,7 @@ export default function RekapHarianContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={m.pageSize}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.loading ? undefined : m.setPage}
         searchValue={m.search}
         onSearchChange={m.changeSearch}

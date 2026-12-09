@@ -3,6 +3,7 @@
 import ModalUmk from "./components/ModalUmk";
 import AppLayout from "@/components/app-layout";
 import TablePagination from "@/components/base/table-pagination";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { useUmkManage } from "./manage";
 
 type SortBy =
@@ -58,6 +59,7 @@ const cols = [
 ];
 
 export default function UmkContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     router,
     search,
@@ -102,7 +104,7 @@ export default function UmkContainer() {
     handleCloseModal,
     handleSuccess,
     handlePageChange,
-  } = useUmkManage();
+  } = useUmkManage(pageSize);
 
   if (loading) return <div className="p-6">Loading...</div>;
   if (error) return <div className="p-6">Error: {error.message}</div>;
@@ -421,6 +423,7 @@ export default function UmkContainer() {
             <TablePagination
               page={page}
               limit={limit}
+              onLimitChange={setPageSize}
               total={pagination.total}
               totalPages={pagination.totalPages}
               onPageChange={handlePageChange}

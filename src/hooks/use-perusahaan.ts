@@ -117,7 +117,7 @@ export function useHakAksesPerusahaan(perusahaanId: string) {
 
 export function useLogPerusahaan(
   perusahaanId: string,
-  options: { page: number; search: string },
+  options: { page: number; limit?: number; search: string },
 ) {
   const [data, setData] = useState<LogPerubahan[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
@@ -129,12 +129,15 @@ export function useLogPerusahaan(
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalData, setTotalData] = useState<number>(0);
 
+  // Satu-satunya fetch: memakai page/limit/search dari pemanggil, dan
+  // refresh mengulang permintaan yang sama (bukan halaman 1 / limit 10).
+  const limit = options.limit ?? 10;
   const fetchLogs = useCallback(async () => {
     if (!perusahaanId) return;
 
     setLoading(true);
     try {
-      const response = await getLogPerusahaan(perusahaanId, page, 10, search);
+      const response = await getLogPerusahaan(perusahaanId, options.page, limit, options.search);
       setData(response.data);
       setTotalPages(response.pagination.totalPages);
       setTotalData(response.pagination.totalData);
@@ -144,34 +147,11 @@ export function useLogPerusahaan(
     } finally {
       setLoading(false);
     }
-  }, [perusahaanId, page, search]);
+  }, [perusahaanId, options.page, limit, options.search]);
 
   useEffect(() => {
     fetchLogs();
   }, [fetchLogs]);
-
-  useEffect(() => {
-    const fetchLogs = async () => {
-      setLoading(true);
-      try {
-        const res = await getLogPerusahaan(
-          perusahaanId,
-          options.page,
-          10,
-          options.search,
-        );
-        setData(res.data);
-        setTotalPages(res.pagination.totalPages);
-        setTotalData(res.pagination.totalData);
-      } catch (err) {
-        setError("Gagal load history");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchLogs();
-  }, [perusahaanId, options.page, options.search]); //
 
   return {
     data,
@@ -395,12 +375,13 @@ export function usePenawaran() {
 }
 
 export function usePermohonanHakAkses() {
+  const [limit, setLimit] = useState(200);
   const [data, setData] = useState<PermohonanHakAkses[]>([]);
   const [pagination, setPagination] = useState({
     totalData: 0,
     totalPages: 1,
     currentPage: 1,
-    limit: 10,
+    limit: 200,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -411,7 +392,7 @@ export function usePermohonanHakAkses() {
     setLoading(true);
     setError(null);
     try {
-      const result = await getPermohonanHakAkses(page, 10, searchVal);
+      const result = await getPermohonanHakAkses(page, limit, searchVal);
       setData(result.data);
       setPagination(result.pagination);
     } catch (err: any) {
@@ -419,7 +400,7 @@ export function usePermohonanHakAkses() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [limit]);
 
   useEffect(() => {
     fetch(currentPage, search);
@@ -482,6 +463,7 @@ export function usePermohonanHakAkses() {
     currentPage,
     handleSearch,
     handlePageChange,
+    setLimit: (size: number) => { setCurrentPage(1); setLimit(size); },
     refetch: () => fetch(currentPage, search),
     create,
     updateStatus,

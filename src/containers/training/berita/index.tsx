@@ -1,12 +1,13 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { useRouter } from "next/navigation";
 import { Newspaper, Pencil, Plus } from "lucide-react";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { tanggalBerita, type Berita } from "@/lib/types/berita";
-import { UKURAN_HALAMAN, useBeritaManage } from "./manage";
+import { useBeritaManage } from "./manage";
 
 function StatusBadge({ status }: { status: Berita["status"] }) {
   const aktif = status === "aktif";
@@ -23,7 +24,8 @@ function StatusBadge({ status }: { status: Berita["status"] }) {
 
 export default function BeritaContainer() {
   const router = useRouter();
-  const m = useBeritaManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useBeritaManage(pageSize);
 
   const columns: ColumnDef<Berita>[] = [
     {
@@ -32,7 +34,7 @@ export default function BeritaContainer() {
       headerClassName: "w-12",
       render: (_v, _row, i) => (
         <span className="text-zinc-400">
-          {(m.page - 1) * UKURAN_HALAMAN + i + 1}
+          {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
@@ -96,7 +98,7 @@ export default function BeritaContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={UKURAN_HALAMAN}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

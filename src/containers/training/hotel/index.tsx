@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
@@ -8,7 +9,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import ConfirmModal from "@/components/base/confirm-modal";
 import type { Hotel } from "@/lib/types/hotel";
 import { HotelForm } from "./form";
-import { UKURAN_HALAMAN, useHotelManage } from "./manage";
+import { useHotelManage } from "./manage";
 
 const teks = (v: unknown) =>
   v === null || v === undefined || v === "" ? "-" : String(v);
@@ -17,13 +18,14 @@ const rupiah = (v: unknown) =>
   typeof v === "number" ? v.toLocaleString("id-ID") : teks(v);
 
 export default function HotelContainer() {
-  const m = useHotelManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useHotelManage(pageSize);
 
   const columns: ColumnDef<Hotel>[] = [
     {
       key: "no",
       label: "No",
-      render: (_v, _row, i) => (m.page - 1) * UKURAN_HALAMAN + i + 1,
+      render: (_v, _row, i) => (m.page - 1) * pageSize + i + 1,
     },
     { key: "kota", label: "Kota", render: (v) => String(v) },
     { key: "kodeHotel", label: "Kode Hotel", render: (v) => String(v) },
@@ -89,7 +91,7 @@ export default function HotelContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={UKURAN_HALAMAN}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

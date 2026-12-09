@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSizeSelect } from "./page-size-select";
 import React, { useState } from "react";
 import { cn } from "@/lib/utils";
 import TableLoading from "@/components/base/table-loading";
@@ -27,6 +28,7 @@ interface DataTableProps<T = any> {
   filterSlot?: React.ReactNode;
   actionSlot?: React.ReactNode;
   pageSize?: number;
+  onPageSizeChange?: (size: number) => void;
   isLoading?: boolean;
   emptyMessage?: string;
 }
@@ -54,6 +56,7 @@ export function DataTable<T = any>({
   filterSlot,
   actionSlot,
   pageSize = 10,
+  onPageSizeChange,
   isLoading = false,
   emptyMessage = "Tidak ada data tersedia.",
 }: DataTableProps<T>) {
@@ -210,13 +213,21 @@ export function DataTable<T = any>({
           </div>
 
           {/* Pagination */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 px-5 py-3 border-t border-zinc-100">
-            <p className="text-[11px] text-zinc-400">
-              Menampilkan{" "}
-              <span className="font-semibold text-zinc-600">{startItem}–{endItem}</span>{" "}
-              dari{" "}
-              <span className="font-semibold text-zinc-600">{totalData}</span> data
-            </p>
+          <div className="flex flex-wrap items-center justify-center sm:justify-between gap-2 px-5 py-3 border-t border-zinc-100">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              {onPageSizeChange && (
+                <PageSizeSelect value={pageSize} disabled={isLoading || !onPageChange} onChange={size => {
+                  onPageChange?.(1);
+                  onPageSizeChange(size);
+                }} />
+              )}
+              <p className="text-[11px] text-zinc-400">
+                Menampilkan{" "}
+                <span className="font-semibold text-zinc-600">{startItem}–{endItem}</span>{" "}
+                dari{" "}
+                <span className="font-semibold text-zinc-600">{totalData}</span> data
+              </p>
+            </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={() => onPageChange?.(currentPage - 1)}

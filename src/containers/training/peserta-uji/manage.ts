@@ -19,8 +19,8 @@ interface Notif {
   key: number;
 }
 
-export function usePesertaUjiManage() {
-  const resource = usePesertaUji();
+export function usePesertaUjiManage(pageSize: number) {
+  const resource = usePesertaUji(pageSize);
   const [notif, setNotif] = useState<Notif | null>(null);
 
   const toggle = async (row: PesertaUji, field: ChecklistField) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import AppLayout from "@/components/app-layout";
 import Anchor from "@/components/base/anchor";
@@ -16,6 +17,7 @@ function formatUpdate(date: string | null, name: string | null) {
 }
 
 export default function PerusahaanKantorPusatContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     search,
     changeSearch,
@@ -30,7 +32,7 @@ export default function PerusahaanKantorPusatContainer() {
     total,
     loading,
     error,
-  } = usePerusahaanKantorPusatManage();
+  } = usePerusahaanKantorPusatManage(pageSize);
 
   return (
     <AppLayout
@@ -181,7 +183,7 @@ export default function PerusahaanKantorPusatContainer() {
           </table>
         </div>
 
-        <TablePagination
+        <TablePagination onLimitChange={setPageSize}
           page={currentPage}
           limit={PAGE_SIZE}
           total={total}

@@ -15,8 +15,8 @@ function galat(error: unknown, fallback: string) {
   toast.error(error instanceof Error ? error.message : fallback);
 }
 
-export function usePesertaJadwalManage(noJadwal: string) {
-  const list = useDaftarPesertaJadwal(noJadwal);
+export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
+  const list = useDaftarPesertaJadwal(noJadwal, pageSize);
   const [modal, setModal] = useState<"tambah" | "edit" | null>(null);
   const [detail, setDetail] = useState<PesertaTraining | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);

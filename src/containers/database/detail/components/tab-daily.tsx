@@ -13,11 +13,20 @@ import {
   useDeleteDailyActivity,
 } from "@/hooks/use-daily-perusahaan";
 import type { DailyActivityItem } from "@/lib/services/perusahaan.service";
+
+/** F-UP pakai singkatan pegawai (userData). "ALL" itu penanda akses, bukan singkatan. */
+function singkatanFollowUp(row: DailyActivityItem) {
+  const kode = row.pegawai?.userData?.trim();
+  if (kode && kode.toUpperCase() !== "ALL") return kode;
+  return row.followUp || row.pegawai?.nama || "-";
+}
 import ModalDailyActivity, {
   type DailyActivityFormData,
 } from "./modal-daily";
 import Notification from "@/components/base/notifications";
 import { useCan } from "@/hooks/use-can";
+import { PageSizeSelect } from "@/components/base/page-size-select";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 
 // ─────────────────────────────────────────────
 // PROPS
@@ -27,8 +36,6 @@ interface TabDailyProps {
   id: string;
 }
 
-const PAGE_SIZE = 10;
-
 // ─────────────────────────────────────────────
 // COMPONENT
 // ─────────────────────────────────────────────
@@ -37,6 +44,7 @@ export default function TabDaily({ id }: TabDailyProps) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useTablePageSize();
 
   const [notification, setNotification] = useState<{
     message: string;
@@ -78,7 +86,7 @@ export default function TabDaily({ id }: TabDailyProps) {
     refetch,
   } = useGetDailyActivityList(id, {
     page: currentPage,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     search: debouncedSearch || undefined,
   });
 
@@ -97,7 +105,7 @@ export default function TabDaily({ id }: TabDailyProps) {
   const meta = response?.meta ?? {
     total: 0,
     page: 1,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     totalPages: 1,
   };
 
@@ -344,7 +352,7 @@ export default function TabDaily({ id }: TabDailyProps) {
                       {row.kontak || "-"}
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">
-                      {row.followUp || row.pegawai?.nama || "-"}
+                      <span title={row.pegawai?.nama ?? row.followUp ?? undefined}>{singkatanFollowUp(row)}</span>
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">
                       {row.jenisTraining || "-"}
@@ -409,11 +417,17 @@ export default function TabDaily({ id }: TabDailyProps) {
         {/* ── Pagination ── */}
         {meta.total > 0 && (
           <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-100">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <PageSizeSelect value={pageSize} disabled={isLoading} onChange={size => {
+              setPageSize(size);
+              setCurrentPage(1);
+            }} />
             <p className="text-[11px] text-zinc-400">
               Menampilkan {(meta.page - 1) * meta.limit + 1}–
               {Math.min(meta.page * meta.limit, meta.total)} dari {meta.total}{" "}
               data
             </p>
+            </div>
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => handlePageChange(currentPage - 1)}

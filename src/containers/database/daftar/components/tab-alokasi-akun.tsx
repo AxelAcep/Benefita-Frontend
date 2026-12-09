@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { ShieldCheck } from "lucide-react";
+import { PageSizeSelect } from "@/components/base/page-size-select";
 import SearchInput from "@/components/base/search-input";
 import Anchor from "@/components/base/anchor";
 import { usePermohonanHakAkses } from "@/hooks/use-perusahaan";
@@ -17,6 +18,7 @@ export default function TabAlokasiAkun() {
     currentPage,
     handleSearch,
     handlePageChange,
+    setLimit,
     refetch,
     updateStatus,
   } = usePermohonanHakAkses();
@@ -247,14 +249,21 @@ export default function TabAlokasiAkun() {
 
       {/* Pagination */}
       <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-100">
-        <p className="text-[11px] text-zinc-400">
-          Menampilkan{" "}
-          {pagination.totalData === 0
-            ? 0
-            : (currentPage - 1) * pagination.limit + 1}
-          –{Math.min(currentPage * pagination.limit, pagination.totalData)} dari{" "}
-          {pagination.totalData} data
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <PageSizeSelect
+            value={pagination.limit}
+            onChange={setLimit}
+            disabled={loading}
+          />
+          <p className="text-[11px] text-zinc-400">
+            Menampilkan{" "}
+            {pagination.totalData === 0
+              ? 0
+              : (currentPage - 1) * pagination.limit + 1}
+            –{Math.min(currentPage * pagination.limit, pagination.totalData)} dari{" "}
+            {pagination.totalData} data
+          </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => handlePageChange(currentPage - 1)}

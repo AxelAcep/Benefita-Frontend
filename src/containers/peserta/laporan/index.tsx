@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import Anchor from "@/components/base/anchor";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
@@ -34,11 +35,12 @@ function display(value: PesertaRow[string]) {
 }
 
 export default function PesertaLaporanContainer({ mode }: { mode: PesertaMode }) {
-  const m = usePesertaLaporanManage(mode), config = CONFIG[mode];
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = usePesertaLaporanManage(mode, pageSize), config = CONFIG[mode];
   const fields = mode === "fix" || mode === "cancle" ? CONFIG.bulanan.fields
     : mode === "data-uji-pelatihan" ? [...CONFIG["data-uji"].fields,["tanggalPelatihan","Tanggal Pelatihan"] as [string,string]] : config.fields;
   const columns: ColumnDef<PesertaRow>[] = [
-    { key: "no", label: "No.", render: (_value,_row,index) => (m.page-1)*10+index+1 },
+    { key: "no", label: "No.", render: (_value,_row,index) => (m.page-1)*pageSize+index+1 },
     ...fields.map(([key,label]): ColumnDef<PesertaRow> => ({ key, label, className: "whitespace-normal min-w-24",
       render: (_value,row) => key === "perusahaan" && row.noInduk
         ? <Anchor name={String(row.perusahaan || row.noInduk)} route={`/database/perusahaan/${encodeURIComponent(String(row.noInduk))}`} />
@@ -52,7 +54,7 @@ export default function PesertaLaporanContainer({ mode }: { mode: PesertaMode })
       {(m.error || m.optionsError) && <p role="alert" className="mb-3 text-sm text-red-600">{m.error || m.optionsError}</p>}
       <DataTable columns={columns} data={m.error ? [] : m.data} isLoading={m.loading}
         totalData={m.pagination.total} totalPages={m.pagination.totalPages} currentPage={m.page}
-        pageSize={10} onPageChange={m.setPage} searchValue={m.search} onSearchChange={m.changeSearch}
+        pageSize={pageSize} onPageSizeChange={setPageSize} onPageChange={m.setPage} searchValue={m.search} onSearchChange={m.changeSearch}
         searchPlaceholder="Cari nama, perusahaan, kode, atau AE..."
         emptyMessage={m.error || "Belum ada data yang cocok di PostgreSQL."}
         filterSlot={<div className="flex flex-wrap items-center gap-3 text-xs text-zinc-600">

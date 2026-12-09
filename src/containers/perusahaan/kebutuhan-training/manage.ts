@@ -2,14 +2,14 @@ import { useEffect, useState } from "react";
 import { useKebutuhanTraining } from "@/hooks/use-kebutuhan-training";
 import { getKodeKebutuhanTraining, type KodePelatihanOption } from "@/lib/services/perusahaan-kebutuhan-training.service";
 
-export function useKebutuhanTrainingManage() {
+export function useKebutuhanTrainingManage(pageSize: number) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [kodeTraining, setKodeTraining] = useState("");
   const [options, setOptions] = useState<KodePelatihanOption[]>([]);
   const [optionsLoading, setOptionsLoading] = useState(true);
   const [optionsError, setOptionsError] = useState<string | null>(null);
-  const result = useKebutuhanTraining(page, search, kodeTraining);
+  const result = useKebutuhanTraining(page, search, kodeTraining, pageSize);
   useEffect(() => {
     let batal = false;
     getKodeKebutuhanTraining()

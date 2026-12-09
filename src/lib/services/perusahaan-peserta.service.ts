@@ -1,5 +1,5 @@
-import { apiList, type ListParams } from "@/lib/api/client";
-import type { PesertaLengkapPerusahaan } from "@/lib/types/perusahaan-peserta";
+import { apiGet, apiList, type ListParams } from "@/lib/api/client";
+import type { PesertaLengkapDetail, PesertaLengkapPerusahaan } from "@/lib/types/perusahaan-peserta";
 
 export const perusahaanPesertaService = {
   list({ noInduk, ...params }: ListParams) {
@@ -11,3 +11,10 @@ export const perusahaanPesertaService = {
     );
   },
 };
+
+export const getPesertaLengkapDetail = (noInduk: string, id: number) =>
+  apiGet<PesertaLengkapDetail>(
+    `/api/database/perusahaan/${encodeURIComponent(noInduk)}/peserta-lengkap/${id}`,
+    undefined,
+    "Gagal mengambil detail peserta.",
+  );

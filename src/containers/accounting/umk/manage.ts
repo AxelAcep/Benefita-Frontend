@@ -12,13 +12,12 @@ type SortBy =
   | "tglInput";
 
 
-export function useUmkManage() {
+export function useUmkManage(limit: number) {
   const router = useRouter();
 
   // ─── State ──────────────────────────────────────────────────────
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const limit = 10;
 
   // Filter bulan
   const [currentMonth, setCurrentMonth] = useState<number>(
@@ -91,6 +90,8 @@ export function useUmkManage() {
   useEffect(() => {
     refetch(getApiParams());
   }, [
+    page,
+    limit,
     sortBy,
     sortOrder,
     search,
@@ -159,8 +160,7 @@ export function useUmkManage() {
   // ─── Format Rupiah ─────────────────────────────────────────────
 
   function handlePageChange(nextPage: number) {
-    setPage(nextPage);
-    refetch({ ...getApiParams(), page: nextPage });
+    setPage(nextPage); // refetch lewat effect (page/limit di deps)
   }
 
 

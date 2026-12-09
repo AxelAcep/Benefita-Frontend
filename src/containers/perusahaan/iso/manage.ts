@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { usePerusahaanIso } from "@/hooks/use-perusahaan-iso";
 import { getLiniBisnis, type LiniBisnisItem } from "@/lib/services/perusahaan.service";
 
-export function usePerusahaanIsoManage() {
+export function usePerusahaanIsoManage(pageSize: number) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<"asc" | "desc">("desc");
@@ -10,7 +10,13 @@ export function usePerusahaanIsoManage() {
   const [appliedLiniBisnisId, setAppliedLiniBisnisId] = useState<number | "">("");
   const [liniBisnisOptions, setOptions] = useState<LiniBisnisItem[]>([]);
   const [optionsError, setOptionsError] = useState<string | null>(null);
-  const result = usePerusahaanIso(page, search, sort, appliedLiniBisnisId);
+  const [milikSaya, setMilikSayaState] = useState(false);
+  const result = usePerusahaanIso(page, search, sort, appliedLiniBisnisId, pageSize, milikSaya);
+
+  function setMilikSaya(value: boolean) {
+    setMilikSayaState(value);
+    setPage(1);
+  }
 
   function handleSearch(value: string) {
     setSearch(value);
@@ -56,5 +62,7 @@ export function usePerusahaanIsoManage() {
     handleTerapkan,
     liniBisnisOptions,
     optionsError,
+    milikSaya,
+    setMilikSaya,
   };
 }

@@ -11,10 +11,10 @@ import type { TugasFormValues } from "./form";
  * selain SUPER_ADMIN, seseorang hanya menerima tugas yang dia jadi PIC-nya
  * atau yang dilaporkan kepadanya.
  */
-export function useTugasManage() {
+export function useTugasManage(pageSize: number) {
   const resource = useResource<Tugas, string, CreateTugasRequest, UpdateTugasRequest>(
     tugasService,
-    { limit: 10, pesanGagal: "Gagal mengambil data tugas." },
+    { limit: pageSize, pesanGagal: "Gagal mengambil data tugas." },
   );
 
   const [modalOpen, setModalOpen] = useState(false);

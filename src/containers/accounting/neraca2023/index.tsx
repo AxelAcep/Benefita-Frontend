@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import AppLayout from "@/components/app-layout";
 import { useNeraca2023Manage } from "./manage";
 import TablePagination from "@/components/base/table-pagination";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { kodeOptions } from "./data-contoh";
 
 function SortIcon() {
@@ -38,7 +39,8 @@ const cols = [
   ];
 
 export default function Neraca2023Container() {
-  const { search, setSearch, tanggal, setTanggal, kode, setKode, page, setPage, perPage, totalPages, paginated, total, totalDebet, totalKredit, totalSaldo } = useNeraca2023Manage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const { search, setSearch, tanggal, setTanggal, kode, setKode, page, setPage, perPage, totalPages, paginated, total, totalDebet, totalKredit, totalSaldo } = useNeraca2023Manage(pageSize);
   const router = useRouter();
 
   return (
@@ -311,6 +313,7 @@ export default function Neraca2023Container() {
           <TablePagination
             page={page}
             limit={perPage}
+            onLimitChange={setPageSize}
             total={total}
             totalPages={totalPages}
             onPageChange={setPage}

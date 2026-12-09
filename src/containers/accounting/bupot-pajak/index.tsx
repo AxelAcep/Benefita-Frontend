@@ -640,6 +640,7 @@ export default function BupotPajakContainer() {
             <TablePagination
               page={m.page}
               limit={m.perPage}
+              onLimitChange={m.setPerPage}
               total={m.filtered.length}
               totalPages={m.totalPages}
               onPageChange={m.setPage}

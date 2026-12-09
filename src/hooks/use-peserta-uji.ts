@@ -15,12 +15,12 @@ interface Paginasi {
 
 const PAGE_SIZE = 10;
 
-export function usePesertaUji() {
+export function usePesertaUji(limit = PAGE_SIZE) {
   const [data, setData] = useState<PesertaUji[]>([]);
   const [pagination, setPagination] = useState<Paginasi>({
     total: 0,
     page: 1,
-    limit: PAGE_SIZE,
+    limit,
     totalPages: 0,
   });
   const [loading, setLoading] = useState(false);
@@ -36,7 +36,7 @@ export function usePesertaUji() {
     try {
       const res = await getPesertaUjiList({
         page,
-        limit: PAGE_SIZE,
+        limit,
         search: search || undefined,
         tanggal: tanggal || undefined,
       });
@@ -52,7 +52,7 @@ export function usePesertaUji() {
     } finally {
       setLoading(false);
     }
-  }, [page, search, tanggal]);
+  }, [page, limit, search, tanggal]);
 
   useEffect(() => {
     fetch();

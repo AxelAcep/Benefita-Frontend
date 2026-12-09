@@ -20,13 +20,12 @@ import {
 // ─────────────────────────────────────────────
 // LIST + PAGINATION + SEARCH
 // ─────────────────────────────────────────────
-export function usePegawaiList() {
+export function usePegawaiList(pageSize = 10) {
   const [data, setData] = useState<PegawaiListItem[]>([]);
   const [meta, setMeta] = useState<PegawaiPagination | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [search, setSearch] = useState("");
-  const pageSize = 10;
 
   const [error, setError] = useState<string | null>(null);
   const [refreshCount, setRefreshCount] = useState(0);
@@ -53,7 +52,7 @@ export function usePegawaiList() {
       batal = true;
       clearTimeout(timeout);
     };
-  }, [currentPage, search, refreshCount]);
+  }, [currentPage, search, refreshCount, pageSize]);
 
   function onPageChange(page: number) {
     setCurrentPage(page);

@@ -5,7 +5,7 @@ import { getPesertaTraining, type GetPesertaTrainingResponse } from "@/lib/servi
 
 const LIMIT = 10;
 
-export function useDaftarPesertaJadwal(noJadwal: string) {
+export function useDaftarPesertaJadwal(noJadwal: string, limit = LIMIT) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [revision, setRevision] = useState(0);
@@ -17,11 +17,11 @@ export function useDaftarPesertaJadwal(noJadwal: string) {
   } | null>(null);
 
   const query = search.trim();
-  const key = JSON.stringify([noJadwal, page, query, revision]);
+  const key = JSON.stringify([noJadwal, page, limit, query, revision]);
 
   useEffect(() => {
     let active = true;
-    getPesertaTraining(noJadwal, { page, limit: LIMIT, search: query }).then(
+    getPesertaTraining(noJadwal, { page, limit, search: query }).then(
       (data) => {
         if (active) setResult({ key, noJadwal, data, error: null });
       },
@@ -35,7 +35,7 @@ export function useDaftarPesertaJadwal(noJadwal: string) {
       },
     );
     return () => { active = false; };
-  }, [key, noJadwal, page, query]);
+  }, [key, noJadwal, page, limit, query]);
 
   const current = result?.key === key ? result : null;
   return {
@@ -47,7 +47,7 @@ export function useDaftarPesertaJadwal(noJadwal: string) {
     refetch: () => setRevision((value) => value + 1),
     page,
     setPage,
-    limit: LIMIT,
+    limit,
     search,
     changeSearch(value: string) {
       setSearch(value);

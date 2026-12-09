@@ -36,8 +36,12 @@ const service = {
   list: (params: ListParams) =>
     apiList<RekapDaily>("/api/database/daily-activity", params, "Gagal mengambil rekap daily."),
 };
+/** Daily pribadi: backend mengunci ke pegawai milik akun yang login. */
+const servicePribadi = {
+  list: (params: ListParams) =>
+    apiList<RekapDaily>("/api/database/daily-activity/saya", params, "Gagal mengambil daily pribadi."),
+};
 
-const PAGE_SIZE = 20;
 
 const formatWaktu = new Intl.DateTimeFormat("id-ID", {
   day: "2-digit",
@@ -48,14 +52,14 @@ const formatWaktu = new Intl.DateTimeFormat("id-ID", {
   timeZone: "Asia/Jakarta",
 });
 
-export default function TabRekapDaily() {
-  const m = useResource<RekapDaily, string>(service, {
-    limit: PAGE_SIZE,
+export default function TabRekapDaily({ pribadi = false }: { pribadi?: boolean }) {
+  const m = useResource<RekapDaily, string>(pribadi ? servicePribadi : service, {
+    limit: 200,
     filter: { tanggal: "" },
     pesanGagal: "Gagal mengambil rekap daily.",
   });
 
-  const columns: ColumnDef<RekapDaily>[] = [
+  const semuaKolom: ColumnDef<RekapDaily>[] = [
     {
       key: "createdAt",
       label: "Waktu",
@@ -94,6 +98,8 @@ export default function TabRekapDaily() {
       render: (_v, row) => row.keterangan || "-",
     },
   ];
+  // Di daily pribadi pelaksananya selalu diri sendiri.
+  const columns = pribadi ? semuaKolom.filter((col) => col.key !== "pelaksana") : semuaKolom;
 
   return (
     <>
@@ -105,11 +111,12 @@ export default function TabRekapDaily() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={PAGE_SIZE}
+        pageSize={m.limit}
+        onPageSizeChange={m.setLimit}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}
-        searchPlaceholder="Cari perusahaan, no induk, atau nama pelaksana..."
+        searchPlaceholder={pribadi ? "Cari perusahaan, no induk, atau keterangan..." : "Cari perusahaan, no induk, atau nama pelaksana..."}
         filterSlot={
           <label className="flex flex-col gap-1 text-xs font-semibold text-zinc-600">
             Tanggal

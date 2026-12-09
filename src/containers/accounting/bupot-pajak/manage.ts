@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 
 export interface InvoiceListItem {
   id: number;
@@ -19,7 +20,7 @@ export function useBupotPajakManage(data: InvoiceListItem[]) {
   const [search, setSearch] = useState("");
   const [tanggal, setTanggal] = useState("");
   const [page, setPage] = useState(1);
-  const perPage = 4;
+  const [perPage, setPerPage] = useTablePageSize();
   const filtered = useMemo(() => {
     const query = search.toLowerCase();
     return data.filter((item) =>
@@ -39,6 +40,7 @@ export function useBupotPajakManage(data: InvoiceListItem[]) {
     page,
     setPage,
     perPage,
+    setPerPage,
     filtered,
     paginated,
     totalPages,

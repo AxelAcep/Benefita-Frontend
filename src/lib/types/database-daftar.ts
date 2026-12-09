@@ -17,6 +17,8 @@ export interface GetPerusahaanParams {
   page?: number;
   pageSize?: number;
   jenisInstansi?: string;
+  /** "1" = hanya yang aksesnya dipegang akun yang login. */
+  milikSaya?: string;
 }
 
 export interface GetPerusahaanResponse {

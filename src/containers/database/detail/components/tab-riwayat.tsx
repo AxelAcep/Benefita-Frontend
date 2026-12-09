@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import { History } from "lucide-react";
 import SearchInput from "@/components/base/search-input";
 import { useLogPerusahaan } from "@/hooks/use-perusahaan";
+import { PageSizeSelect } from "@/components/base/page-size-select";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 
 interface TabRiwayatProps {
   id: string;
@@ -14,6 +16,7 @@ export default function TabRiwayat({ id }: TabRiwayatProps) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useTablePageSize();
 
   // ── Debounce search logic ──
   useEffect(() => {
@@ -34,6 +37,7 @@ export default function TabRiwayat({ id }: TabRiwayatProps) {
     refresh, // Pastikan di hook lo return fungsi ini atau ganti jadi refetch
   } = useLogPerusahaan(id, {
     page: currentPage,
+    limit: pageSize,
     search: debouncedSearch,
   });
 
@@ -181,7 +185,7 @@ export default function TabRiwayat({ id }: TabRiwayatProps) {
                   className="border-b border-zinc-50 hover:bg-zinc-50/40 transition-colors"
                 >
                   <td className="px-4 py-3 text-xs text-zinc-400">
-                    {(currentPage - 1) * 10 + index + 1}
+                    {(currentPage - 1) * pageSize + index + 1}
                   </td>
                   <td className="px-4 py-3 text-xs text-zinc-600">
                     {new Date(row.tanggal).toLocaleString("id-ID", {
@@ -212,10 +216,16 @@ export default function TabRiwayat({ id }: TabRiwayatProps) {
 
       {!loading && totalData > 0 && (
         <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-100">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <PageSizeSelect value={pageSize} disabled={loading} onChange={size => {
+            setPageSize(size);
+            setCurrentPage(1);
+          }} />
           <p className="text-[11px] text-zinc-400">
-            Menampilkan {(currentPage - 1) * 10 + 1}–
-            {Math.min(currentPage * 10, totalData)} dari {totalData} log
+            Menampilkan {(currentPage - 1) * pageSize + 1}–
+            {Math.min(currentPage * pageSize, totalData)} dari {totalData} log
           </p>
+          </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handlePageChange(currentPage - 1)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
@@ -10,7 +11,7 @@ import {
   type JudulTrainingListItem,
 } from "@/lib/types/judul-training";
 import { JudulForm } from "./form";
-import { UKURAN_HALAMAN, useJudulManage } from "./manage";
+import { useJudulManage } from "./manage";
 
 const rupiah = (n: number) => n.toLocaleString("id-ID");
 
@@ -18,7 +19,8 @@ const selectCls =
   "h-9 w-36 pl-2 pr-6 border border-zinc-200 rounded-lg text-xs text-zinc-600 outline-none focus:border-emerald-300 bg-white appearance-none cursor-pointer";
 
 export default function JudulTrainingContainer() {
-  const m = useJudulManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useJudulManage(pageSize);
 
   const columns: ColumnDef<JudulTrainingListItem>[] = [
     {
@@ -26,7 +28,7 @@ export default function JudulTrainingContainer() {
       label: "No",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
-          {(m.page - 1) * UKURAN_HALAMAN + i + 1}
+          {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
@@ -123,7 +125,7 @@ export default function JudulTrainingContainer() {
           totalData={m.total}
           currentPage={m.page}
           totalPages={m.totalPages}
-          pageSize={UKURAN_HALAMAN}
+          pageSize={pageSize} onPageSizeChange={setPageSize}
           onPageChange={m.setPage}
           searchPlaceholder="Cari judul, kode, tipe..."
           searchValue={m.search}

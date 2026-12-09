@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import React from "react";
 import { TableProperties } from "lucide-react";
 import AppLayout from "@/components/app-layout";
@@ -9,6 +10,7 @@ import TablePagination from "@/components/base/table-pagination";
 import { usePerusahaanJabatanTeknisManage } from "./manage";
 
 export default function PerusahaanJabatanTeknisContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     search,
     changeSearch,
@@ -18,7 +20,7 @@ export default function PerusahaanJabatanTeknisContainer() {
     totalPages,
     PAGE_SIZE,
     total, loading, error,
-  } = usePerusahaanJabatanTeknisManage();
+  } = usePerusahaanJabatanTeknisManage(pageSize);
 
   return (
     <AppLayout
@@ -159,7 +161,7 @@ export default function PerusahaanJabatanTeknisContainer() {
           </table>
         </div>
 
-        {!loading && !error && <TablePagination
+        {!loading && !error && <TablePagination onLimitChange={setPageSize}
           page={currentPage}
           limit={PAGE_SIZE}
           total={total}

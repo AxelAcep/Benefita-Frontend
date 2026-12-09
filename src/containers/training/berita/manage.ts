@@ -10,9 +10,8 @@ import { useMemo, useState } from "react";
 import { useRiwayatBerita } from "@/hooks/use-berita";
 import { tanggalBerita } from "@/lib/types/berita";
 
-export const UKURAN_HALAMAN = 10;
 
-export function useBeritaManage() {
+export function useBeritaManage(pageSize: number) {
   const { data, loading, error } = useRiwayatBerita();
 
   const [search, setSearchState] = useState("");
@@ -28,7 +27,7 @@ export function useBeritaManage() {
     );
   }, [data, search]);
 
-  const totalPages = Math.max(1, Math.ceil(hasilSaring.length / UKURAN_HALAMAN));
+  const totalPages = Math.max(1, Math.ceil(hasilSaring.length / pageSize));
 
   // Kalau hasil saring menyusut, halaman aktif bisa melewati halaman
   // terakhir dan tabel tampil kosong padahal datanya ada.
@@ -37,10 +36,10 @@ export function useBeritaManage() {
   const baris = useMemo(
     () =>
       hasilSaring.slice(
-        (halamanAktif - 1) * UKURAN_HALAMAN,
-        halamanAktif * UKURAN_HALAMAN,
+        (halamanAktif - 1) * pageSize,
+        halamanAktif * pageSize,
       ),
-    [hasilSaring, halamanAktif],
+    [hasilSaring, halamanAktif, pageSize],
   );
 
   const setSearch = (v: string) => {

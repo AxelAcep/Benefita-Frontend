@@ -5,18 +5,17 @@ import type {
   PerusahaanByAlamatPagination,
 } from "@/lib/types/perusahaan-berdasarkan-alamat";
 
-const PAGE_SIZE = 10;
+
 
 export function usePerusahaanByAlamat(
   page: number,
-  search: string,
-) {
+  search: string, limit: number) {
   const [data, setData] = useState<PerusahaanByAlamatItem[]>([]);
   const [pagination, setPagination] = useState<PerusahaanByAlamatPagination>({
     total: 0,
     totalPages: 0,
     currentPage: 1,
-    pageSize: PAGE_SIZE,
+    pageSize: limit,
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +24,7 @@ export function usePerusahaanByAlamat(
     let batal = false;
     setLoading(true);
     setError(null);
-    getPerusahaanByAlamatList({ page, limit: PAGE_SIZE, search })
+    getPerusahaanByAlamatList({ page, limit, search })
       .then((result) => {
         if (batal) return;
         setData(result.data);
@@ -42,7 +41,7 @@ export function usePerusahaanByAlamat(
     return () => {
       batal = true;
     };
-  }, [page, search]);
+  }, [limit, page, search]);
 
   return { data, pagination, loading, error };
 }

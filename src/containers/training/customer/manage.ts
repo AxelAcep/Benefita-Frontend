@@ -11,13 +11,10 @@ import { getJudulTrainingOptions } from "@/lib/services/dropdown.service";
 import { useEffect } from "react";
 import type { CustomerTraining } from "@/lib/types/customer-training";
 
-export const UKURAN_HALAMAN = 10;
-
 export function useCustomerManage() {
   const resource = useResource<CustomerTraining, string>(
     customerTrainingService,
     {
-      limit: UKURAN_HALAMAN,
       filter: { kodeTraining: "" },
       pesanGagal: "Gagal mengambil data kebutuhan training",
     },

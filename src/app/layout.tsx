@@ -17,7 +17,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "CRM Benefita",
+  title: {
+    default: "CRM Benefita",
+    template: "%s - CRM Benefita",
+  },
   description: "Portal Perusahaan CRM Benefita",
 };
 

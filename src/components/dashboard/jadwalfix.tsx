@@ -3,27 +3,20 @@
 import { Icons } from "@/assets";
 import { useState } from "react";
 import { useJadwalFix } from "@/hooks/use-dashboard";
+import { Download } from "lucide-react";
+import FlyerJadwalModal from "./flyer-jadwal-modal";
 
 type Quarter = "Q1" | "Q2" | "Q3" | "Q4";
 
-const days = ["Sen", "Sel", "Rab", "Kam", "Jun", "Sab", "Min"];
-const weeks = ["Bulan 1", "Bulan 2", "Bulan 3", "Bulan 4"];
-const weekDates = [
-  ["01", "02", "03", "04", "05", "06", "07"],
-  ["08", "09", "10", "11", "12", "13", "14"],
-  ["15", "16", "17", "18", "19", "20", "21"],
-  ["22", "23", "24", "25", "26", "27", "28"],
-];
-
-const now = new Date();
-const todayDate = now.getDate();
-const TODAY_COL = todayDate <= 28 ? todayDate - 1 : -1;
-const todayWeek = Math.floor(TODAY_COL / 7);
-const todayDay = TODAY_COL % 7;
+const dates = Array.from({ length: 31 }, (_, i) => i + 1);
 
 export default function JadwalFix() {
+  const now = new Date();
+  const currentMonth = now.toLocaleString("id-ID", { month: "long", timeZone: "Asia/Jakarta" });
+  const today = Number(now.toLocaleString("id-ID", { day: "numeric", timeZone: "Asia/Jakarta" }));
   const [activeQ, setActiveQ] = useState<Quarter>("Q1");
   const { data: monthData, loading } = useJadwalFix(activeQ);
+  const [flyerOpen, setFlyerOpen] = useState(false);
 
   return (
     <div className="mx-4 mb-4 bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
@@ -36,6 +29,14 @@ export default function JadwalFix() {
           <span className="font-bold text-zinc-800 text-sm">Jadwal FIX</span>
         </div>
         <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => setFlyerOpen(true)}
+            className="mr-2 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors whitespace-nowrap"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download Flyer Jadwal Training
+          </button>
           {(["Q1", "Q2", "Q3", "Q4"] as Quarter[]).map((q) => (
             <button
               key={q}
@@ -52,6 +53,8 @@ export default function JadwalFix() {
         </div>
       </div>
 
+      <FlyerJadwalModal open={flyerOpen} onClose={() => setFlyerOpen(false)} />
+
       {/* Table */}
       <div className="overflow-x-auto">
         <table className="w-full text-xs border-collapse">
@@ -60,39 +63,22 @@ export default function JadwalFix() {
               <th className="text-left px-4 py-2 text-zinc-500 font-medium w-20">
                 Bulan
               </th>
-              {weeks.map((w) => (
-                <th
-                  key={w}
-                  colSpan={7}
-                  className="text-center py-2 text-zinc-700 font-medium tracking-wide text-[10px] uppercase border-l border-zinc-100"
-                >
-                  {w}
-                </th>
-              ))}
+              <th colSpan={dates.length} className="text-center py-2 text-zinc-700 font-medium border-l border-zinc-100">
+                Tanggal mulai pelatihan
+              </th>
               <th className="text-center px-3 py-2 text-zinc-500 font-medium text-[10px] leading-tight border-l border-zinc-100 w-20">
                 Total FIX
                 <br />
-                Saat Ini
+                per bulan
               </th>
             </tr>
             <tr className="border-b border-zinc-100">
               <th />
-              {weeks.map((_, wi) =>
-                days.map((d, di) => {
-                  const isToday = wi === todayWeek && di === todayDay;
-                  return (
-                    <th
-                      key={`${wi}-${di}`}
-                      className={`text-center py-1.5 px-1 font-medium text-[10px] border-l border-zinc-100 ${
-                        isToday ? "bg-emerald-500 text-white" : "text-zinc-400"
-                      }`}
-                    >
-                      <div>{d}</div>
-                      <div>{weekDates[wi][di]}</div>
-                    </th>
-                  );
-                }),
-              )}
+              {dates.map(date => (
+                <th key={date} className="text-center py-1.5 px-1 font-medium text-[10px] border-l border-zinc-100 text-zinc-400">
+                  {String(date).padStart(2, "0")}
+                </th>
+              ))}
               <th className="border-l border-zinc-100" />
             </tr>
           </thead>
@@ -100,7 +86,7 @@ export default function JadwalFix() {
             {loading ? (
               <tr>
                 <td
-                  colSpan={30}
+                  colSpan={33}
                   className="text-center py-8 text-zinc-400 text-xs"
                 >
                   Memuat data...
@@ -109,7 +95,7 @@ export default function JadwalFix() {
             ) : monthData.length === 0 ? (
               <tr>
                 <td
-                  colSpan={30}
+                  colSpan={33}
                   className="text-center py-8 text-zinc-400 text-xs"
                 >
                   Tidak ada data
@@ -125,11 +111,11 @@ export default function JadwalFix() {
                     {row.bulan}
                   </td>
                   {row.values.map((v, i) => {
-                    const isToday = i === TODAY_COL;
+                    const isToday = row.bulan === currentMonth && i + 1 === today;
                     return (
                       <td
                         key={i}
-                        className={`text-center py-3 px-1 border-l border-zinc-100 ${
+                        className={`text-center py-3 px-1 border-l border-zinc-100 ${v === null ? "bg-zinc-100" : ""} ${
                           isToday
                             ? "bg-emerald-50 font-bold text-emerald-600"
                             : "text-zinc-600"

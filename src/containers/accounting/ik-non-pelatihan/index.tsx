@@ -384,6 +384,7 @@ export default function DaftarInvoiceKwitansiPage() {
         <TablePagination
           page={m.currentPage}
           limit={m.pageSize}
+          onLimitChange={m.setPageSize}
           total={m.filtered.length}
           totalPages={m.totalPages}
           onPageChange={m.setCurrentPage}

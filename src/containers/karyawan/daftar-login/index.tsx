@@ -54,7 +54,7 @@ export default function DaftarLoginContainer() {
         totalData={m.error ? 0 : m.total}
         currentPage={m.page}
         totalPages={Math.max(1, m.totalPages)}
-        pageSize={m.limit}
+        pageSize={m.limit} onPageSizeChange={m.setLimit}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

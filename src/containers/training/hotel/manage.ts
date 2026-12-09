@@ -10,7 +10,6 @@ import { useHotels, useKotaHotel } from "@/hooks/use-hotel";
 import type { Hotel } from "@/lib/types/hotel";
 import type { HotelFormValues } from "./form";
 
-export const UKURAN_HALAMAN = 10;
 
 interface Notif {
   message: string;
@@ -42,8 +41,8 @@ function keAngka(v: string | undefined): number | undefined {
   return Number.isFinite(n) ? n : undefined;
 }
 
-export function useHotelManage() {
-  const resource = useHotels(UKURAN_HALAMAN);
+export function useHotelManage(pageSize: number) {
+  const resource = useHotels(pageSize);
   const { kotaList } = useKotaHotel();
 
   const [modalOpen, setModalOpen] = useState(false);

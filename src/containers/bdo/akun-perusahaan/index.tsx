@@ -1,11 +1,12 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import AppLayout from "@/components/app-layout";
 import PerusahaanLink from "@/components/base/perusahaan-link";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { SelectInput } from "@/components/base/form-field";
 import type { AkunPerusahaan } from "./data";
-import { AKUN, KATEGORI_AKUN, useAkunPerusahaanManage } from "./manage";
+import { AKUN, JENIS_INSTANSI, KATEGORI_AKUN, useAkunPerusahaanManage } from "./manage";
 
 const JUDUL = "Akun Perusahaan (BDO)";
 
@@ -40,9 +41,10 @@ const columnsAkun = KATEGORI_AKUN.flatMap((kategori): ColumnDef<AkunPerusahaan>[
 });
 
 export default function AkunPerusahaanContainer() {
-  const m = useAkunPerusahaanManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useAkunPerusahaanManage(pageSize);
 
-  const columns: ColumnDef<AkunPerusahaan>[] = [
+  const kolom: ColumnDef<AkunPerusahaan>[] = [
     {
       key: "no",
       label: "No",
@@ -64,12 +66,18 @@ export default function AkunPerusahaanContainer() {
       ) : "–",
     },
   ];
+  // Semua kolom boleh turun baris supaya tabel muat tanpa scroll ke samping.
+  const columns = kolom.map((col) => ({
+    ...col,
+    className: `${col.className ?? ""} whitespace-normal`,
+    headerClassName: `${col.headerClassName ?? ""} whitespace-normal`,
+  }));
 
   return (
     <AppLayout breadcrumbs={[{ label: "BDO" }, { label: JUDUL }]}>
       <div className="mb-4">
         <h1 className="text-lg font-semibold">{JUDUL}</h1>
-        <p className="text-sm text-zinc-500">Hari dihitung sejak kontak terakhir per bidang; kosong berarti belum ada aktivitas kontak tercatat.</p>
+        <p className="text-sm text-zinc-500">Diurutkan dari kontak terakhir paling baru pada kategori akun terpilih. Hari dihitung sejak kontak terakhir per bidang; kosong berarti belum ada aktivitas kontak tercatat.</p>
       </div>
       {m.optionsError && <p role="alert" className="mb-3 text-sm text-red-600">{m.optionsError}</p>}
       {m.error && <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p>}
@@ -80,13 +88,20 @@ export default function AkunPerusahaanContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={m.pageSize}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.loading ? undefined : m.setPage}
         searchValue={m.search}
         onSearchChange={m.changeSearch}
         searchPlaceholder="Cari perusahaan atau no induk..."
         filterSlot={
           <div className="flex flex-wrap items-end gap-2">
+            <SelectInput
+              label="Jenis instansi"
+              aria-label="Jenis instansi"
+              opsi={JENIS_INSTANSI}
+              value={m.jenisInstansi}
+              onChange={(event) => m.pilihJenisInstansi(event.target.value)}
+            />
             <SelectInput
               label="Kategori akun"
               aria-label="Kategori akun"

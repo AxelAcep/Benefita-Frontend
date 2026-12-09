@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
@@ -8,7 +9,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import ConfirmModal from "@/components/base/confirm-modal";
 import type { TUK } from "@/lib/types/tuk";
 import { TUKForm } from "./form";
-import { UKURAN_HALAMAN, useTUKManage } from "./manage";
+import { useTUKManage } from "./manage";
 
 function tanggal(iso: string | null) {
   if (!iso) return "-";
@@ -22,13 +23,14 @@ function tanggal(iso: string | null) {
 const teks = (v: unknown) => (v ? String(v) : "-");
 
 export default function TUKContainer() {
-  const m = useTUKManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useTUKManage(pageSize);
 
   const columns: ColumnDef<TUK>[] = [
     {
       key: "no",
       label: "No",
-      render: (_v, _row, i) => (m.page - 1) * UKURAN_HALAMAN + i + 1,
+      render: (_v, _row, i) => (m.page - 1) * pageSize + i + 1,
     },
     { key: "noSK", label: "No SK", render: (v) => String(v) },
     { key: "noPenetapan", label: "No Penetapan", render: teks },
@@ -101,7 +103,7 @@ export default function TUKContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={UKURAN_HALAMAN}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

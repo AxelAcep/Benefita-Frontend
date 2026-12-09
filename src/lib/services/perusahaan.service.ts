@@ -563,6 +563,8 @@ export interface DailyActivityItem {
     id: string;
     nama: string;
     jabatan: string;
+    /** Singkatan pegawai (mis. "SL"). */
+    userData?: string | null;
   } | null;
   createdAt: string;
   updatedAt: string;
@@ -659,7 +661,16 @@ export interface GetHakAksesPerusahaanResponse {
       jabatan: string;
     }>;
   }>;
+  /** Jenis akses yang dipegang akun yang login. */
+  aksesSaya?: string[];
 }
+
+/** Lepas hak akses milik sendiri; tanpa persetujuan. */
+export const lepasHakAksesSaya = (perusahaanId: string, jenisAkses: string) =>
+  apiDelete(
+    `/api/database/perusahaan/${encodeURIComponent(perusahaanId)}/hak-akses/saya/${encodeURIComponent(jenisAkses)}`,
+    "Gagal melepas hak akses.",
+  );
 
 export async function getHakAksesPerusahaan(
   perusahaanId: string,

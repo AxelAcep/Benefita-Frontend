@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { usePerusahaanBnsp } from "@/hooks/use-perusahaan-bnsp";
 
-const PAGE_SIZE = 10;
 
-export function usePerusahaanBnspManage() {
+
+export function usePerusahaanBnspManage(pageSize: number) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const result = usePerusahaanBnsp(page, search, PAGE_SIZE);
-  const offset = (page - 1) * PAGE_SIZE;
+  const result = usePerusahaanBnsp(page, search, pageSize);
+  const offset = (page - 1) * pageSize;
 
   function changeSearch(value: string) {
     setSearch(value);
@@ -19,7 +19,7 @@ export function usePerusahaanBnspManage() {
     changeSearch,
     page,
     setPage,
-    limit: PAGE_SIZE,
+    limit: pageSize,
     offset,
     total: result.total,
     totalPages: result.totalPages,

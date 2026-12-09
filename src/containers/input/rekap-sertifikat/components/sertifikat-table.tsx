@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import type { SertifikatPelatihan } from "@/lib/types/rekap-sertifikat";
-
-const PAGE_SIZE = 20;
 
 function noRegistrasi(row: SertifikatPelatihan) {
   if (row.noReg) return row.noReg;
@@ -19,13 +18,14 @@ export function SertifikatTable({ rows, ujian = false, loading, onEdit }: {
   onEdit?: (row: SertifikatPelatihan) => void;
 }) {
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useTablePageSize();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const filtered = rows.filter((row) => [row.nama, row.instansi, row.noSertifikat, noRegistrasi(row)]
     .some((value) => value?.toLowerCase().includes(query)));
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
-  const start = (currentPage - 1) * PAGE_SIZE;
+  const start = (currentPage - 1) * pageSize;
   const columns: ColumnDef<SertifikatPelatihan>[] = [
     { key: "no", label: "No.", render: (_value, _row, index) => start + index + 1 },
     { key: "nama", label: "Nama", className: "font-medium whitespace-normal" },
@@ -45,11 +45,12 @@ export function SertifikatTable({ rows, ujian = false, loading, onEdit }: {
       <h2 className="mb-3 text-base font-semibold text-zinc-800">{ujian ? "Ujian Saja" : "Daftar Absensi Peserta Training"}</h2>
       <DataTable
         columns={columns}
-        data={filtered.slice(start, start + PAGE_SIZE)}
+        data={filtered.slice(start, start + pageSize)}
         totalData={filtered.length}
         currentPage={currentPage}
         totalPages={totalPages}
-        pageSize={PAGE_SIZE}
+        pageSize={pageSize}
+        onPageSizeChange={setPageSize}
         onPageChange={setPage}
         searchValue={search}
         onSearchChange={(value) => { setSearch(value); setPage(1); }}

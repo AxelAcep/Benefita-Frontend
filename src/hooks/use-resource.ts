@@ -39,13 +39,21 @@ export function useResource<T, Id = number, C = unknown, U = Partial<C>, R = T>(
   service: ResourceService<T, Id, C, U, R>,
   options: UseResourceOptions = {},
 ) {
-  const { limit = 10, pesanGagal = "Gagal mengambil data." } = options;
+  const { limit: initialLimit = 200, pesanGagal = "Gagal mengambil data." } = options;
 
   const [data, setData] = useState<T[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [page, setPage] = useState(1);
+  const [limit, setLimitState] = useState(initialLimit);
+  // Pemanggil yang memegang ukuran halaman sendiri (opsi limit berubah) ikut disinkronkan.
+  const [prevInitialLimit, setPrevInitialLimit] = useState(initialLimit);
+  if (prevInitialLimit !== initialLimit) {
+    setPrevInitialLimit(initialLimit);
+    setLimitState(initialLimit);
+    setPage(1);
+  }
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
 
@@ -85,6 +93,8 @@ export function useResource<T, Id = number, C = unknown, U = Partial<C>, R = T>(
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  const setLimit = (value: number) => { setPage(1); setLimitState(value); };
 
   const refetch = useCallback(() => fetchData(), [fetchData]);
 
@@ -137,6 +147,7 @@ export function useResource<T, Id = number, C = unknown, U = Partial<C>, R = T>(
     error,
     page,
     limit,
+    setLimit,
     total,
     totalPages,
     search,

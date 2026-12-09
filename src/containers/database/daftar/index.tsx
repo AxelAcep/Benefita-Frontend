@@ -22,6 +22,7 @@ const TABS = [
   ...jenis.map((key) => ({ key, label: INSTANSI[key].label })),
   { key: "group", label: "Group" },
   { key: "daily", label: "Daily" },
+  { key: "daily-pribadi", label: "Daily Pribadi" },
   { key: "alokasi-akun", label: "Alokasi Akun" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
@@ -35,7 +36,7 @@ export default function DatabaseContainer() {
   // lewat useRole; sekarang mengikuti modul izin rekap_daily, yang secara
   // bawaan terbuka untuk Marketing dan bisa diatur dari Pengaturan.
   const bolehLihatDaily = useCan("rekap_daily", "read");
-  const instansi = active === "group" || active === "daily" || active === "alokasi-akun" ? null : INSTANSI[active];
+  const instansi = active === "group" || active === "daily" || active === "daily-pribadi" || active === "alokasi-akun" ? null : INSTANSI[active];
 
   return (
     <AppLayout breadcrumbs={[{ label: "Database" }, { label: "Instansi/Perusahaan" }]}>
@@ -55,6 +56,7 @@ export default function DatabaseContainer() {
       {instansi && <DaftarInstansi key={active} slug={active} {...instansi} />}
       {active === "group" && <TabGroup />}
       {active === "daily" && bolehLihatDaily && <TabRekapDaily />}
+      {active === "daily-pribadi" && <TabRekapDaily key="pribadi" pribadi />}
       {active === "alokasi-akun" && bolehLihatAlokasi && <TabAlokasiAkun />}
       {((active === "daily" && !bolehLihatDaily) || (active === "alokasi-akun" && !bolehLihatAlokasi)) && (
         <p role="alert" className="py-12 text-center text-sm text-zinc-600">Anda tidak memiliki akses ke tab ini.</p>

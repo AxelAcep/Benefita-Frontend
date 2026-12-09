@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { useCan } from "@/hooks/use-can";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
@@ -9,12 +10,13 @@ import { Pencil, Plus } from "lucide-react";
 import type { Trainer } from "@/lib/types/trainer";
 import { TrainerDetailModal } from "./components/detail-modal";
 import { TrainerForm } from "./form";
-import { UKURAN_HALAMAN, useTrainerManage } from "./manage";
+import { useTrainerManage } from "./manage";
 
 const BATAS_TAG = 8;
 
 export default function TrainerContainer() {
-  const m = useTrainerManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useTrainerManage(pageSize);
   const canUpdate = useCan("training", "update");
 
   const columns: ColumnDef<Trainer>[] = [
@@ -23,7 +25,7 @@ export default function TrainerContainer() {
       label: "No",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
-          {(m.page - 1) * UKURAN_HALAMAN + i + 1}
+          {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
@@ -142,7 +144,7 @@ export default function TrainerContainer() {
           totalData={m.total}
           currentPage={m.page}
           totalPages={m.totalPages}
-          pageSize={UKURAN_HALAMAN}
+          pageSize={pageSize} onPageSizeChange={setPageSize}
           onPageChange={m.setPage}
           searchPlaceholder="Cari kode, nama, HP, kantor..."
           searchValue={m.search}

@@ -32,4 +32,6 @@ export type PerusahaanIsoParams = {
   search?: string;
   sort?: "asc" | "desc";
   liniBisnisId?: number | "";
+  /** "1" = hanya perusahaan yang aksesnya dipegang akun yang login. */
+  milikSaya?: "1" | "";
 };

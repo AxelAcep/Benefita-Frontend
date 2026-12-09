@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
@@ -20,13 +21,14 @@ const tanggal = (nilai: string | null) =>
   nilai ? formatTanggal.format(new Date(nilai)) : "-";
 
 export default function TugasContainer() {
-  const m = useTugasManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useTugasManage(pageSize);
 
   const columns: ColumnDef<Tugas>[] = [
     {
       key: "no",
       label: "No",
-      render: (_v, _row, i) => (m.page - 1) * 10 + i + 1,
+      render: (_v, _row, i) => (m.page - 1) * pageSize + i + 1,
     },
     {
       key: "tanggalInput",
@@ -119,7 +121,7 @@ export default function TugasContainer() {
         totalData={m.total}
         currentPage={m.page}
         totalPages={m.totalPages}
-        pageSize={10}
+        pageSize={pageSize} onPageSizeChange={setPageSize}
         onPageChange={m.setPage}
         searchValue={m.search}
         onSearchChange={m.setSearch}

@@ -5,6 +5,8 @@ import { FileText } from "lucide-react";
 import type { Penawaran } from "@/lib/services/perusahaan.service";
 import { useState } from "react";
 import { fetchWithAuth } from "@/lib/services/login.service";
+import { PageSizeSelect } from "@/components/base/page-size-select";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 
 interface Props {
   data: Penawaran[];
@@ -30,7 +32,7 @@ export default function ListPenawaran({
   onRetry,
 }: Props) {
   const [page, setPage] = useState(1);
-  const pageSize = 10;
+  const [pageSize, setPageSize] = useTablePageSize();
   const totalPages = Math.max(1, Math.ceil(data.length / pageSize));
   const activePage = Math.min(page, totalPages);
   const paginated = data.slice((activePage - 1) * pageSize, activePage * pageSize);
@@ -184,10 +186,13 @@ export default function ListPenawaran({
 
       {/* Pagination */}
       <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-100">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+        <PageSizeSelect value={pageSize} onChange={size => { setPageSize(size); setPage(1); }} />
         <p className="text-[11px] text-zinc-400">
           Menampilkan {data.length === 0 ? 0 : (activePage - 1) * pageSize + 1}–
           {Math.min(activePage * pageSize, data.length)} dari {data.length} data
         </p>
+        </div>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setPage((p) => p - 1)}

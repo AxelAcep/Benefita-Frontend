@@ -11,10 +11,9 @@ import {
   useOpsiJadwal,
 } from "@/hooks/use-jadwal-training";
 
-export const UKURAN_HALAMAN = 10;
 
-export function useJadwalManage() {
-  const resource = useJadwalTrainingList(UKURAN_HALAMAN);
+export function useJadwalManage(pageSize: number) {
+  const resource = useJadwalTrainingList(pageSize);
   const { opsi } = useOpsiJadwal();
 
   // Nilai yang sedang dipilih dipisah dari yang sudah berlaku.

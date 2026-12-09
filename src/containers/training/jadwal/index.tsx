@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { useRouter } from "next/navigation";
 import { Eye, Pencil, Plus, X } from "lucide-react";
 import { Can } from "@/components/base/can";
@@ -7,7 +8,7 @@ import AppLayout from "@/components/app-layout";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { useCan } from "@/hooks/use-can";
 import type { JadwalTrainingListItem } from "@/lib/types/jadwal-training";
-import { UKURAN_HALAMAN, useJadwalManage } from "./manage";
+import { useJadwalManage } from "./manage";
 
 const selectCls =
   "h-9 pl-2 pr-6 border border-zinc-200 rounded-lg text-xs text-zinc-600 outline-none focus:border-emerald-300 bg-white cursor-pointer";
@@ -23,7 +24,8 @@ function tanggal(iso: string | null) {
 
 export default function JadwalTrainingContainer() {
   const router = useRouter();
-  const m = useJadwalManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = useJadwalManage(pageSize);
   const canUpdate = useCan("training", "update");
   const canDelete = useCan("training", "delete");
 
@@ -33,7 +35,7 @@ export default function JadwalTrainingContainer() {
       label: "No",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
-          {(m.page - 1) * UKURAN_HALAMAN + i + 1}
+          {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
@@ -133,7 +135,7 @@ export default function JadwalTrainingContainer() {
           totalData={m.total}
           currentPage={m.page}
           totalPages={m.totalPages}
-          pageSize={UKURAN_HALAMAN}
+          pageSize={pageSize} onPageSizeChange={setPageSize}
           onPageChange={m.setPage}
           searchPlaceholder="Cari no jadwal, judul, lokasi..."
           searchValue={m.search}

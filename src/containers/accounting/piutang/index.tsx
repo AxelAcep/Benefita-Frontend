@@ -3,6 +3,7 @@
 import ModalDetailPiutang from "./components/ModalDetail";
 import AppLayout from "@/components/app-layout";
 import TablePagination from "@/components/base/table-pagination";
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePiutangManage } from "./manage";
 
 type JenisTab = "ALL" | "REG" | "INH" | "KON";
@@ -31,6 +32,7 @@ const cols = [
 // ─── Loading / Error ──────────────────────────────────────────
 
 export default function PiutangContainer() {
+  const [pageSize, setPageSize] = useTablePageSize();
   const {
     router,
     activeTab,
@@ -74,7 +76,7 @@ export default function PiutangContainer() {
     handleUseCurrentMonth,
     handleOpenDetail,
     handleCloseModal,
-  } = usePiutangManage();
+  } = usePiutangManage(pageSize);
 
   if (loading) return <div className="p-6">Loading...</div>;
   if (error) return <div className="p-6">Error: {error.message}</div>;
@@ -398,6 +400,7 @@ export default function PiutangContainer() {
             <TablePagination
               page={page}
               limit={itemsPerPage}
+              onLimitChange={setPageSize}
               total={totalFiltered}
               totalPages={totalPages}
               onPageChange={setPage}

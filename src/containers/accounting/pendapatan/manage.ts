@@ -5,7 +5,7 @@ import { usePendapatan } from "@/hooks/use-pendapatan";
 type JenisTab = "ALL" | "REG" | "INH" | "KON";
 
 
-export function usePendapatanManage() {
+export function usePendapatanManage(itemsPerPage: number) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<JenisTab>("ALL");
   const [search, setSearch] = useState("");
@@ -104,7 +104,6 @@ export function usePendapatanManage() {
   }, [search]);
 
   // Pagination manual setelah filter client-side
-  const itemsPerPage = 10;
   const totalFiltered = filteredData.length;
   const totalPages = Math.ceil(totalFiltered / itemsPerPage) || 1;
   const startIndex = (page - 1) * itemsPerPage;

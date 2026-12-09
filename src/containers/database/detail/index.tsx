@@ -5,7 +5,8 @@ import { X, Save, Users, ShieldCheck } from "lucide-react";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
 import { Button } from "@/components/ui/button";
-import { useCan } from "@/hooks/use-can";
+import { useRole } from "@/hooks/use-role";
+import { useState } from "react";
 import CardDetailPerusahaan, { type AkunStatus } from "./components/card-overview";
 import TabPeserta from "./components/tab-peserta";
 import TabContactPerson from "./components/tab-contact-person";
@@ -13,12 +14,14 @@ import TabDaily from "./components/tab-daily";
 import TabRiwayat from "./components/tab-riwayat";
 import ModalKirimPos from "./components/modal-pos";
 import ModalRequestPosisi from "./components/modal-request";
+import ModalLepasAkses from "./components/modal-lepas-akses";
 import { useDetailInstansiManage, type TabKey } from "./manage";
 import DetailPerusahaan from "@/app/database/perusahaan/(tabs)/tab-detail-perusahaan";
 import DetailPemda from "@/app/database/pemda/(tabs)/tab-detail-perusahaan";
 import DetailRumahSakit from "@/app/database/rumah-sakit/(tabs)/tab-detail-perusahaan";
 import DetailInstansiDaerah from "@/app/database/instansi-daerah/(tabs)/tab-detail-perusahaan";
 import DetailSekolah from "@/app/database/sekolah/(tabs)/tab-detail-perusahaan";
+import DatabaseSearch from "./components/database-search";
 
 const DETAIL = {
   "perusahaan": DetailPerusahaan,
@@ -48,7 +51,11 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
   // yang untuk rumah sakit, pemda, instansi daerah, dan sekolah selalu
   // bernilai true, sehingga Marketing ikut melihat tombol Edit (BUG-005).
   // Sekarang mengikuti izin yang sama dengan yang dijaga backend.
-  const bolehUbahAkses = useCan("hak_akses_perusahaan", "update");
+  // Edit langsung hak akses mutlak ADMIN/SUPER_ADMIN, tidak mengikuti
+  // matriks izin (backend menjaga dengan authorizeRole yang sama). Role lain
+  // memakai Request Posisi atau Lepas Hak Akses.
+  const bolehUbahAkses = useRole().isAdmin;
+  const [isLepasOpen, setLepasOpen] = useState(false);
   const TabDetailPerusahaan = DETAIL[slug];
   const {
     data, loading, error, refetch, pegawaiOptions, updating, updateError,
@@ -88,6 +95,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
 
       <div className="space-y-4">
         <CardDetailPerusahaan
+          headerAction={<DatabaseSearch />}
           kode={data.perusahaanId}
           idSimpel={data.idSimpel ?? ""}
           inputBy={data.inputter?.name ?? "–"}
@@ -372,12 +380,35 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
             >
               Request Posisi
             </Button>
+
+            {!!data.aksesSaya?.length && (
+              <Button
+                variant="outline"
+                className="mb-2 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
+                onClick={() => setLepasOpen(true)}
+              >
+                Lepas Hak Akses
+              </Button>
+            )}
           </div>
 
           {isPosModalOpen && (
             <ModalKirimPos
               noInduk={id}
               onClose={() => setPosModalOpen(false)}
+            />
+          )}
+
+          {isLepasOpen && (
+            <ModalLepasAkses
+              perusahaanId={id}
+              aksesSaya={data.aksesSaya ?? []}
+              onClose={() => setLepasOpen(false)}
+              onSuccess={(jenis) => {
+                setLepasOpen(false);
+                setNotification({ message: `Hak akses ${jenis} berhasil dilepas.`, type: "success" });
+                refetch();
+              }}
             />
           )}
 

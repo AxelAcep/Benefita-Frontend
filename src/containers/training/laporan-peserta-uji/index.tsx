@@ -72,6 +72,7 @@ export function LaporanPesertaUji({
   const {
     data,
     pagination,
+    setLimit,
     loading,
     error,
     page,
@@ -196,6 +197,7 @@ export function LaporanPesertaUji({
           total={pagination.total}
           totalPages={pagination.totalPages}
           onPageChange={setPage}
+          onLimitChange={setLimit}
         />
       </div>
     </AppLayout>

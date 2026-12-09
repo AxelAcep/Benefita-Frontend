@@ -10,7 +10,7 @@ import {
   tanggalAkun,
   type BidangAkun,
 } from "@/lib/types/customer-training";
-import { UKURAN_HALAMAN, useCustomerManage } from "./manage";
+import { useCustomerManage } from "./manage";
 
 // Warna per kolom akun. Inline style supaya tidak terpangkas Tailwind.
 const GAYA_SEL: Record<BidangAkun, React.CSSProperties> = {
@@ -161,7 +161,7 @@ export default function CustomerTrainingContainer() {
                     className="border-b border-zinc-50 align-top"
                   >
                     <td className="px-4 py-3 text-xs text-zinc-400">
-                      {(m.page - 1) * UKURAN_HALAMAN + i + 1}
+                      {(m.page - 1) * m.limit + i + 1}
                     </td>
                     <td className="px-4 py-3 text-xs text-emerald-600 font-semibold whitespace-nowrap">
                       {row.noInduk}
@@ -238,6 +238,7 @@ export default function CustomerTrainingContainer() {
         <TablePagination
           page={m.page}
           limit={m.limit}
+          onLimitChange={m.setLimit}
           total={m.total}
           totalPages={m.totalPages}
           onPageChange={m.setPage}

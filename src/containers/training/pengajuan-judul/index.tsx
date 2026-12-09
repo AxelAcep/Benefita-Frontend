@@ -1,5 +1,6 @@
 "use client";
 
+import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { Can } from "@/components/base/can";
 import AppLayout from "@/components/app-layout";
 import Notification from "@/components/base/notifications";
@@ -12,7 +13,7 @@ import {
 } from "@/lib/types/pengajuan-judul";
 import { PengajuanForm } from "./form";
 import { ApprovalForm } from "./approval-form";
-import { UKURAN_HALAMAN, usePengajuanManage } from "./manage";
+import { usePengajuanManage } from "./manage";
 
 function tanggal(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -24,7 +25,8 @@ function tanggal(iso: string) {
 }
 
 export default function PengajuanJudulContainer() {
-  const m = usePengajuanManage();
+  const [pageSize, setPageSize] = useTablePageSize();
+  const m = usePengajuanManage(pageSize);
 
   const columns: ColumnDef<PengajuanListItem>[] = [
     {
@@ -32,7 +34,7 @@ export default function PengajuanJudulContainer() {
       label: "No",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
-          {(m.page - 1) * UKURAN_HALAMAN + i + 1}
+          {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
@@ -143,7 +145,7 @@ export default function PengajuanJudulContainer() {
           totalData={m.total}
           currentPage={m.page}
           totalPages={m.totalPages}
-          pageSize={UKURAN_HALAMAN}
+          pageSize={pageSize} onPageSizeChange={setPageSize}
           onPageChange={m.setPage}
           searchPlaceholder="Cari judul, perusahaan, input by..."
           searchValue={m.search}

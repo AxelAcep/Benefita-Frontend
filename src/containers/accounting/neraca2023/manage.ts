@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { neracaData } from "./data-contoh";
 
-export function useNeraca2023Manage() {
+export function useNeraca2023Manage(perPage: number) {
   const [search, setSearch] = useState("");
   const [tanggal, setTanggal] = useState("");
   const [kode, setKode] = useState("");
   const [page, setPage] = useState(1);
-  const perPage = 4;
 
   const filtered = neracaData.filter((d) => {
     const matchSearch =
