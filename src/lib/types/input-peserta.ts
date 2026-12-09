@@ -29,6 +29,8 @@ export interface PesertaTrainingListItem {
 }
 
 export interface PesertaTraining extends PesertaTrainingListItem {
+  /** Biaya per peserta (diisi AE di surat konfirmasi; dipakai invoice). */
+  biaya?: number | null;
   tanggalInvoice: string | null;
   jabatan: string | null;
   alamat: string | null;

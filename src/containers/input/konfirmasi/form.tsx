@@ -14,6 +14,9 @@ const schema = z.object({
   kepada: z.string().trim(),
   jabatan: z.string().trim(),
   kontak: z.string().trim(),
+  biaya: z.string().trim().regex(/^\d*$/, "Isi angka rupiah tanpa titik."),
+  diskon: z.string().trim().regex(/^\d*$/, "Isi angka rupiah tanpa titik."),
+  cashback: z.string().trim().regex(/^\d*$/, "Isi angka rupiah tanpa titik."),
   file: z.custom<FileList>().optional(),
 });
 
@@ -33,6 +36,9 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
       kepada: konfirmasi?.kepada ?? "Pimpinan",
       jabatan: konfirmasi?.jabatan ?? peserta.jabatan ?? "",
       kontak: konfirmasi?.kontak ?? peserta.noTelp ?? "",
+      biaya: String(peserta.biaya ?? peserta.jadwalTraining.biaya ?? ""),
+      diskon: String(peserta.diskon ?? 0),
+      cashback: String(peserta.cashback ?? 0),
     },
   });
   const fileUrl = konfirmasi?.filePath
@@ -48,6 +54,9 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
         kepada: values.kepada || undefined,
         jabatan: values.jabatan || undefined,
         kontak: values.kontak || undefined,
+        biaya: values.biaya === "" ? undefined : Number(values.biaya),
+        diskon: values.diskon === "" ? undefined : Number(values.diskon),
+        cashback: values.cashback === "" ? undefined : Number(values.cashback),
         file: file?.[0],
       });
     } catch (err) {
@@ -64,6 +73,15 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
         <TextInput label="Jabatan" optional {...register("jabatan")} />
         <TextInput label="Kontak" optional {...register("kontak")} />
         <TextInput label="Lampiran" type="file" optional {...register("file")} />
+      </fieldset>
+      <fieldset disabled={isSubmitting} className="rounded-xl border border-zinc-200 p-4">
+        <legend className="px-1 text-xs font-semibold text-zinc-600">Harga (diteruskan ke Invoice)</legend>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <TextInput label="Biaya per Peserta (Rp)" type="number" min={0} step={1} {...register("biaya")} error={errors.biaya?.message} />
+          <TextInput label="Diskon (Rp)" type="number" min={0} step={1} {...register("diskon")} error={errors.diskon?.message} />
+          <TextInput label="Cashback (Rp)" type="number" min={0} step={1} {...register("cashback")} error={errors.cashback?.message} />
+        </div>
+        <p className="mt-2 text-xs text-zinc-500">Diisi AE. Biaya dan diskon otomatis dipakai saat Finance membuat invoice peserta ini.</p>
       </fieldset>
       {fileUrl && <a href={fileUrl} target="_blank" rel="noreferrer" className="block text-sm font-medium text-emerald-700 underline">Lihat lampiran tersimpan</a>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

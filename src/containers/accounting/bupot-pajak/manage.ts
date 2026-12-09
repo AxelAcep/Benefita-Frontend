@@ -1,48 +1,58 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useTablePageSize } from "@/hooks/use-table-page-size";
+import { useEffect, useState } from "react";
+import { useRekapPengiriman } from "@/hooks/use-invoice-pelatihan";
+import { simpanPengiriman } from "@/lib/services/invoice-pelatihan.service";
+import type { PengirimanPayload, RekapPengirimanItem } from "@/lib/types/invoice-pelatihan";
 
-export interface InvoiceListItem {
-  id: number;
-  instansi: string;
-  noInvoice: string;
-  kodePelTgl: string;
-  harga: string;
-  bayar: string | number;
-  pengirimanBerkas: string;
-  pengirimanDitujukan: string;
-  pengirimanPenerima: string;
-  bupot: string;
+interface NotifState {
+  message: string;
+  type: "success" | "error";
+  key: number;
 }
 
-export function useBupotPajakManage(data: InvoiceListItem[]) {
-  const [search, setSearch] = useState("");
-  const [tanggal, setTanggal] = useState("");
-  const [page, setPage] = useState(1);
-  const [perPage, setPerPage] = useTablePageSize();
-  const filtered = useMemo(() => {
-    const query = search.toLowerCase();
-    return data.filter((item) =>
-      [item.instansi, item.noInvoice, item.kodePelTgl].some((value) =>
-        value.toLowerCase().includes(query),
-      ),
-    );
-  }, [data, search]);
-  const totalPages = Math.ceil(filtered.length / perPage);
-  const paginated = filtered.slice((page - 1) * perPage, page * perPage);
+export function useBupotPajakManage() {
+  const r = useRekapPengiriman();
+  const [bulan, setBulan] = useState("");
+  const [cari, setCari] = useState("");
+  const [terpilih, setTerpilih] = useState<RekapPengirimanItem | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [notif, setNotif] = useState<NotifState | null>(null);
+
+  const { setSearch } = r;
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(cari.trim()), 400);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cari]);
+
+  async function simpan(payload: PengirimanPayload) {
+    if (!terpilih) return;
+    setSaving(true);
+    try {
+      await simpanPengiriman(terpilih.id, payload);
+      setTerpilih(null);
+      setNotif({ message: "Data pengiriman berhasil disimpan.", type: "success", key: Date.now() });
+      await r.refetch();
+    } catch (err) {
+      setNotif({ message: err instanceof Error ? err.message : "Gagal menyimpan data pengiriman.", type: "error", key: Date.now() });
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return {
-    search,
-    setSearch,
-    tanggal,
-    setTanggal,
-    page,
-    setPage,
-    perPage,
-    setPerPage,
-    filtered,
-    paginated,
-    totalPages,
+    ...r,
+    bulan,
+    setBulan,
+    applyFilters: () => r.setFilter("bulan", bulan),
+    cari,
+    setCari,
+    terpilih,
+    setTerpilih,
+    saving,
+    simpan,
+    notif,
+    setNotif,
   };
 }

@@ -51,6 +51,10 @@ export interface CreateKonfirmasiRequest {
   jabatan?: string;
   kontak?: string;
   noIndukInstansi?: string;
+  /** Rupiah; disimpan ke peserta dan dipakai invoice. Kosong = tidak diubah. */
+  biaya?: number;
+  diskon?: number;
+  cashback?: number;
   file?: File;
 }
 

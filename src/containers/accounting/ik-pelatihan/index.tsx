@@ -3,174 +3,23 @@
 import { FileText } from "lucide-react";
 import AppLayout from "@/components/app-layout";
 import TablePagination from "@/components/base/table-pagination";
-import { useIKNonPelatihanManage, type InvoiceItem } from "../ik-non-pelatihan/manage";
+import Link from "next/link";
+import { kodePelTgl, rupiah, type InvoicePelatihanItem } from "@/lib/types/invoice-pelatihan";
+import { useIKPelatihanManage } from "./manage";
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-// ---------------------------------------------------------------------------
-// Dummy data
-// ---------------------------------------------------------------------------
-
-const DUMMY_DATA: InvoiceItem[] = [
-  {
-    id: 1,
-    noKwitansi: "0029/KWT/REG-WM-01/V/26",
-    noInvoice: "0200/INV/REG-WM-01/V/26",
-    nama: "Uus Uswatun Hasanah dan Rahma Safitri",
-    instansi: "PT Sucofindo Cabang Semarang",
-    kodePelTgl: "WM-01 /\n04-06 Mei 2026",
-    harga: "Rp20.000.000",
-    bayar: 0,
-    acc: "SL",
-    status: "B. Bayar",
-  },
-  {
-    id: 2,
-    noKwitansi: null,
-    noInvoice: "0199/INV/REG-EP-14/VI/26",
-    nama: "Destyariani Liana Putri",
-    instansi: "Institut Teknologi Kalimantan",
-    kodePelTgl: "EP-14 /\n22-25 Juni 2026",
-    harga: "Rp15.650.000",
-    bayar: 0,
-    acc: "SL",
-    status: "B. Bayar",
-  },
-  {
-    id: 3,
-    noKwitansi: null,
-    noInvoice: "0198/INV/REG-WM-07/VI/26",
-    nama: "Habib Riziq dan Baihaqi Hafzani",
-    instansi: "PT Indo Raya Tenaga",
-    kodePelTgl: "WM-07 /\n08-10 Juni 2026",
-    harga: "Rp15.000.000",
-    bayar: 0,
-    acc: "GE",
-    status: "Lunas",
-  },
-  {
-    id: 4,
-    noKwitansi: null,
-    noInvoice: "0196/INV/KON-EP-07/II/26",
-    nama: "Dery Vitra Yuniarta",
-    instansi: "PT Indonesia Asahan Aluminium",
-    kodePelTgl: "EP-07 /\n18-18 Februari 2026",
-    harga: "Rp12.000.000",
-    bayar: 0,
-    acc: "GE",
-    status: "B. Bayar",
-  },
-  {
-    id: 5,
-    noKwitansi: "0028/KWT/REG-WM-03/IV/26",
-    noInvoice: "0195/INV/REG-WM-03/IV/26",
-    nama: "Siti Rahmawati",
-    instansi: "PT Pertamina EP",
-    kodePelTgl: "WM-03 /\n15-17 April 2026",
-    harga: "Rp18.500.000",
-    bayar: 18500000,
-    acc: "NW",
-    status: "Lunas",
-  },
-  {
-    id: 6,
-    noKwitansi: null,
-    noInvoice: "0194/INV/REG-EP-11/IV/26",
-    nama: "Rudi Hartono dan Eka Saputra",
-    instansi: "PT PLN (Persero) UIP JBT",
-    kodePelTgl: "EP-11 /\n22-24 April 2026",
-    harga: "Rp22.000.000",
-    bayar: 0,
-    acc: "EE",
-    status: "Pending",
-  },
-  {
-    id: 7,
-    noKwitansi: "0027/KWT/REG-WM-05/III/26",
-    noInvoice: "0193/INV/REG-WM-05/III/26",
-    nama: "Anita Kusuma Dewi",
-    instansi: "PT Freeport Indonesia",
-    kodePelTgl: "WM-05 /\n10-12 Maret 2026",
-    harga: "Rp25.000.000",
-    bayar: 25000000,
-    acc: "SL",
-    status: "Lunas",
-  },
-  {
-    id: 8,
-    noKwitansi: null,
-    noInvoice: "0192/INV/KON-EP-03/III/26",
-    nama: "Budi Santoso",
-    instansi: "PT Chevron Pacific Indonesia",
-    kodePelTgl: "EP-03 /\n17-19 Maret 2026",
-    harga: "Rp14.000.000",
-    bayar: 0,
-    acc: "GE",
-    status: "B. Bayar",
-  },
-  {
-    id: 9,
-    noKwitansi: "0026/KWT/REG-WM-02/II/26",
-    noInvoice: "0191/INV/REG-WM-02/II/26",
-    nama: "Mega Lestari dan Dian Pratiwi",
-    instansi: "PT Bukit Asam Tbk",
-    kodePelTgl: "WM-02 /\n03-05 Februari 2026",
-    harga: "Rp16.500.000",
-    bayar: 16500000,
-    acc: "NW",
-    status: "Lunas",
-  },
-  {
-    id: 10,
-    noKwitansi: null,
-    noInvoice: "0190/INV/REG-EP-09/II/26",
-    nama: "Farhan Maulana",
-    instansi: "PT Medco Energi Internasional",
-    kodePelTgl: "EP-09 /\n10-12 Februari 2026",
-    harga: "Rp13.750.000",
-    bayar: 0,
-    acc: "EE",
-    status: "B. Bayar",
-  },
-  {
-    id: 11,
-    noKwitansi: null,
-    noInvoice: "0189/INV/KON-WM-08/I/26",
-    nama: "Taufik Hidayat",
-    instansi: "PT Krakatau Steel Tbk",
-    kodePelTgl: "WM-08 /\n20-22 Januari 2026",
-    harga: "Rp19.000.000",
-    bayar: 0,
-    acc: "SL",
-    status: "Pending",
-  },
-  {
-    id: 12,
-    noKwitansi: "0025/KWT/REG-EP-06/I/26",
-    noInvoice: "0188/INV/REG-EP-06/I/26",
-    nama: "Nurul Hidayah dan Rina Agustina",
-    instansi: "PT Holcim Indonesia Tbk",
-    kodePelTgl: "EP-06 /\n27-29 Januari 2026",
-    harga: "Rp17.250.000",
-    bayar: 17250000,
-    acc: "GE",
-    status: "Lunas",
-  },
+const STATUS_OPTIONS = [
+  { value: "belum", label: "B. Bayar" },
+  { value: "lunas", label: "Lunas" },
 ];
-
-const STATUS_OPTIONS = ["B. Bayar", "Lunas", "Pending"];
 
 // ---------------------------------------------------------------------------
 // Status badge
 // ---------------------------------------------------------------------------
 
-function StatusBadge({ status }: { status: InvoiceItem["status"] }) {
+function StatusBadge({ status }: { status: InvoicePelatihanItem["status"] }) {
   const styles = {
     Lunas: "text-emerald-600 font-semibold",
     "B. Bayar": "text-zinc-600",
-    Pending: "text-amber-500 font-medium",
   };
   return <span className={`text-xs ${styles[status]}`}>{status}</span>;
 }
@@ -180,7 +29,7 @@ function StatusBadge({ status }: { status: InvoiceItem["status"] }) {
 // ---------------------------------------------------------------------------
 
 export default function DaftarInvoiceKwitansiPage() {
-  const m = useIKNonPelatihanManage(DUMMY_DATA);
+  const m = useIKPelatihanManage();
 
   return (
     <AppLayout
@@ -203,15 +52,15 @@ export default function DaftarInvoiceKwitansiPage() {
               </span>
             </div>
 
-            {/* Tanggal */}
+            {/* Bulan */}
             <div className="flex items-center gap-1.5">
               <span className="text-[11px] text-zinc-500 font-medium">
-                Tanggal
+                Bulan
               </span>
               <input
-                type="date"
-                value={m.tanggal}
-                onChange={(e) => m.setTanggal(e.target.value)}
+                type="month"
+                value={m.bulan}
+                onChange={(e) => m.setBulan(e.target.value)}
                 className="pl-2.5 pr-2 py-1.5 border border-zinc-200 rounded-lg text-[11px] text-zinc-600 outline-none focus:border-emerald-300 transition-all bg-white cursor-pointer"
               />
             </div>
@@ -222,8 +71,8 @@ export default function DaftarInvoiceKwitansiPage() {
                 Status Bayar
               </span>
               <select
-                value={m.selectedStatus}
-                onChange={(e) => m.setSelectedStatus(e.target.value)}
+                value={m.statusBayar}
+                onChange={(e) => m.setStatusBayar(e.target.value)}
                 className="pl-2.5 pr-7 py-1.5 border border-zinc-200 rounded-lg text-[11px] text-zinc-600 outline-none focus:border-emerald-300 transition-all bg-white appearance-none cursor-pointer"
                 style={{
                   backgroundImage:
@@ -234,8 +83,8 @@ export default function DaftarInvoiceKwitansiPage() {
               >
                 <option value="">Pilih Status</option>
                 {STATUS_OPTIONS.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
+                  <option key={s.value} value={s.value}>
+                    {s.label}
                   </option>
                 ))}
               </select>
@@ -266,11 +115,8 @@ export default function DaftarInvoiceKwitansiPage() {
               <input
                 type="text"
                 placeholder="Cari informasi..."
-                value={m.search}
-                onChange={(e) => {
-                  m.setSearch(e.target.value);
-                  m.setCurrentPage(1);
-                }}
+                value={m.cari}
+                onChange={(e) => m.setCari(e.target.value)}
                 className="w-full sm:w-52 pl-7 pr-3 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-700 outline-none focus:border-emerald-300 transition-all"
               />
             </div>
@@ -319,23 +165,23 @@ export default function DaftarInvoiceKwitansiPage() {
             </thead>
 
             <tbody>
-              {m.paginated.length === 0 ? (
+              {m.loading || m.error || m.data.length === 0 ? (
                 <tr>
                   <td
                     colSpan={11}
-                    className="px-4 py-12 text-center text-xs text-zinc-400"
+                    className={`px-4 py-12 text-center text-xs ${m.error ? "text-red-500" : "text-zinc-400"}`}
                   >
-                    Tidak ada data tersedia.
+                    {m.loading ? "Memuat data..." : m.error ?? "Tidak ada data tersedia."}
                   </td>
                 </tr>
               ) : (
-                m.paginated.map((row, i) => (
+                m.data.map((row, i) => (
                   <tr
                     key={row.id}
                     className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors align-top"
                   >
                     <td className="px-4 py-3 text-xs text-zinc-400">
-                      {(m.currentPage - 1) * m.pageSize + i + 1}
+                      {(m.page - 1) * m.limit + i + 1}
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">
                       {row.noKwitansi ?? (
@@ -349,29 +195,30 @@ export default function DaftarInvoiceKwitansiPage() {
                       {row.nama}
                     </td>
                     <td className="px-3 py-3 text-xs text-zinc-600 leading-relaxed">
-                      {row.instansi}
+                      {row.instansi ?? "-"}
                     </td>
                     <td className="px-3 py-3 text-xs text-zinc-600 whitespace-pre-line leading-relaxed">
-                      {row.kodePelTgl}
+                      {kodePelTgl(row)}
                     </td>
                     <td className="px-3 py-3 text-xs text-zinc-700 font-medium whitespace-nowrap">
-                      {row.harga}
+                      {rupiah(row.harga)}
                     </td>
                     <td className="px-3 py-3 text-xs text-zinc-600">
-                      {row.bayar === 0
-                        ? "0"
-                        : `Rp${row.bayar.toLocaleString("id-ID")}`}
+                      {rupiah(row.bayar)}
                     </td>
                     <td className="px-3 py-3 text-xs text-zinc-600 font-medium">
-                      {row.acc}
+                      {row.acc ?? "-"}
                     </td>
                     <td className="px-3 py-3">
                       <StatusBadge status={row.status} />
                     </td>
                     <td className="px-3 py-3">
-                      <button className="text-xs text-emerald-600 font-semibold hover:underline cursor-pointer">
+                      <Link
+                        href={`/input/${encodeURIComponent(row.noJadwal)}/invoice/${row.id}`}
+                        className="text-xs text-emerald-600 font-semibold hover:underline"
+                      >
                         Update
-                      </button>
+                      </Link>
                     </td>
                   </tr>
                 ))
@@ -382,12 +229,13 @@ export default function DaftarInvoiceKwitansiPage() {
 
         {/* Pagination */}
         <TablePagination
-          page={m.currentPage}
-          limit={m.pageSize}
-          onLimitChange={m.setPageSize}
-          total={m.filtered.length}
+          page={m.page}
+          limit={m.limit}
+          onLimitChange={m.setLimit}
+          total={m.total}
           totalPages={m.totalPages}
-          onPageChange={m.setCurrentPage}
+          onPageChange={m.setPage}
+          disabled={m.loading}
         />
       </div>
     </AppLayout>

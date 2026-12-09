@@ -36,7 +36,7 @@ function KonfirmasiPeserta({ id, noJadwal }: { id: string; noJadwal: string }) {
               <div><dt className="text-zinc-500">Kota</dt><dd className="font-medium">{m.peserta.jadwalTraining.kota || "–"}</dd></div>
               <div>
                 <dt className="text-zinc-500">Harga Konfirmasi</dt>
-                <dd className="font-medium">{m.peserta.hargaTotal == null ? "–" : `Rp${(m.peserta.hargaTotal - (m.peserta.diskon ?? 0)).toLocaleString("id-ID")}`}</dd>
+                <dd className="font-medium">{(m.peserta.biaya ?? m.peserta.jadwalTraining.biaya) == null ? "–" : `Rp${((m.peserta.biaya ?? m.peserta.jadwalTraining.biaya) - (m.peserta.diskon ?? 0)).toLocaleString("id-ID")}`}</dd>
               </div>
             </dl>
             <KonfirmasiForm
