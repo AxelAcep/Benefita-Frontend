@@ -43,6 +43,7 @@ export default function RekapHarianContainer() {
       </div>
       {m.error && <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p>}
       <DataTable
+        fitScreen
         columns={columns}
         data={m.error ? [] : m.data}
         isLoading={m.loading}

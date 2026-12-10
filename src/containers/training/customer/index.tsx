@@ -27,6 +27,28 @@ const GAYA_HEADER: Record<BidangAkun, React.CSSProperties> = {
   epm: { backgroundColor: "#fde68a", color: "#854d0e" },
 };
 
+// No sampai EPM nempel di kiri; sisanya scroll ke samping. Lebar Perusahaan
+// ikut layar (22vw) tapi dibatasi 180–340px; pakai vw (bukan %) karena offset
+// `left` kolom sesudahnya dihitung dari nilai yang sama.
+const W_PERUSAHAAN = "clamp(180px, 22vw, 340px)";
+const W_AKUN = 64;
+const fix = (w: number | string) => ({ width: w, minWidth: w, maxWidth: w });
+const STICKY_NO = { left: 0, ...fix(72) }; // muat nomor urut 5 digit
+const STICKY_INDUK = { left: 72, ...fix(112) };
+const STICKY_PERUSAHAAN = { left: 184, ...fix(W_PERUSAHAAN) };
+const STICKY_TOTAL = { left: `calc(184px + ${W_PERUSAHAAN})`, ...fix(80) };
+const stickyAkun = (i: number) => ({
+  left: `calc(${264 + i * W_AKUN}px + ${W_PERUSAHAAN})`,
+  ...fix(W_AKUN),
+});
+// Header "Akun" membentang di atas ENV–EPM; sel kosong baris kedua menutup
+// No sampai Total Peserta.
+const STICKY_AKUN_HEADER = { left: stickyAkun(0).left, ...fix(4 * W_AKUN) };
+const STICKY_SPACER = { left: 0, ...fix(`calc(264px + ${W_PERUSAHAAN})`) };
+const STICKY = "sticky z-[5]";
+const BATAS =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+
 const TH = "px-4 py-2 text-[10px] font-semibold text-zinc-400";
 const JUMLAH_KOLOM = 6 + BIDANG_AKUN.length;
 /** Sisanya diringkas jadi "+n" supaya lebar kolom tidak meledak. */
@@ -42,7 +64,7 @@ export default function CustomerTrainingContainer() {
         { label: "Kebutuhan Training per Customer" },
       ]}
     >
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         <div className="px-5 py-3 border-b border-zinc-100 flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-emerald-50 flex items-center justify-center">
@@ -94,17 +116,18 @@ export default function CustomerTrainingContainer() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[1100px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                <th className={`${TH} text-left w-10`}>No</th>
-                <th className={`${TH} text-left w-28`}>No. Induk</th>
-                <th className={`${TH} text-left`}>Perusahaan/Instansi</th>
-                <th className={`${TH} text-center w-24`}>Total Peserta</th>
+                <th style={STICKY_NO} className={`${TH} ${STICKY} bg-zinc-50 text-left`}>No</th>
+                <th style={STICKY_INDUK} className={`${TH} ${STICKY} bg-zinc-50 text-left`}>No. Induk</th>
+                <th style={STICKY_PERUSAHAAN} className={`${TH} ${STICKY} bg-zinc-50 text-left`}>Perusahaan/Instansi</th>
+                <th style={STICKY_TOTAL} className={`${TH} ${STICKY} bg-zinc-50 text-center`}>Total Peserta</th>
                 <th
                   colSpan={BIDANG_AKUN.length}
-                  className="py-2 text-[10px] font-semibold text-zinc-400 text-center"
+                  style={STICKY_AKUN_HEADER}
+                  className={`${STICKY} ${BATAS} bg-zinc-50 py-2 text-[10px] font-semibold text-zinc-400 text-center`}
                 >
                   Akun
                 </th>
@@ -112,12 +135,12 @@ export default function CustomerTrainingContainer() {
                 <th className={`${TH} text-left w-44`}>Kebutuhan Training</th>
               </tr>
               <tr className="border-b border-zinc-100">
-                <th colSpan={4} />
-                {BIDANG_AKUN.map((col) => (
+                <th colSpan={4} style={STICKY_SPACER} className={`${STICKY} bg-zinc-50`} />
+                {BIDANG_AKUN.map((col, ci) => (
                   <th
                     key={col}
-                    style={GAYA_HEADER[col]}
-                    className="px-3 py-1.5 text-[10px] font-bold text-center w-16"
+                    style={{ ...stickyAkun(ci), ...GAYA_HEADER[col] }}
+                    className={`${STICKY} px-3 py-1.5 text-[10px] font-bold text-center ${ci === BIDANG_AKUN.length - 1 ? BATAS : ""}`}
                   >
                     {col.toUpperCase()}
                   </th>
@@ -160,26 +183,26 @@ export default function CustomerTrainingContainer() {
                     key={row.noInduk}
                     className="border-b border-zinc-50 align-top"
                   >
-                    <td className="px-4 py-3 text-xs text-zinc-400">
+                    <td style={STICKY_NO} className={`${STICKY} bg-white px-4 py-3 text-xs text-zinc-400`}>
                       {(m.page - 1) * m.limit + i + 1}
                     </td>
-                    <td className="px-4 py-3 text-xs text-emerald-600 font-semibold whitespace-nowrap">
+                    <td style={STICKY_INDUK} className={`${STICKY} bg-white px-4 py-3 text-xs text-emerald-600 font-semibold wrap-anywhere`}>
                       {row.noInduk}
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-600">
+                    <td style={STICKY_PERUSAHAAN} className={`${STICKY} bg-white px-4 py-3 text-xs text-zinc-600 leading-relaxed wrap-anywhere`}>
                       {row.perusahaan ?? "-"}
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-600 text-center">
+                    <td style={STICKY_TOTAL} className={`${STICKY} bg-white px-4 py-3 text-xs text-zinc-600 text-center`}>
                       {row.totalPeserta}
                     </td>
 
-                    {BIDANG_AKUN.map((col) => {
+                    {BIDANG_AKUN.map((col, ci) => {
                       const entri = row.akun[col];
                       const tgl = tanggalAkun(entri?.tanggal ?? null);
                       return (
                         <td
                           key={col}
-                          style={GAYA_SEL[col]}
+                          style={{ ...stickyAkun(ci), ...GAYA_SEL[col] }}
                           // Tanggal entri dan catatan kontak terakhir
                           // ditaruh di tooltip supaya kolom tetap sempit.
                           title={
@@ -192,7 +215,7 @@ export default function CustomerTrainingContainer() {
                               .filter(Boolean)
                               .join("\n") || undefined
                           }
-                          className="px-3 py-3 text-center text-xs font-semibold w-16"
+                          className={`${STICKY} px-3 py-3 text-center text-xs font-semibold ${ci === BIDANG_AKUN.length - 1 ? BATAS : ""}`}
                         >
                           {entri?.kode ?? "-"}
                         </td>

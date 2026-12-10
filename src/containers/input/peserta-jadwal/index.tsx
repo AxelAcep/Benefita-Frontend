@@ -1,6 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { Fragment, useState } from "react";
+import ConfirmModal from "@/components/base/confirm-modal";
+import type { PesertaTrainingListItem } from "@/lib/types/input-peserta";
+import { Can } from "@/components/base/can";
+import { PindahSemuaTentatif } from "./components/pindah-semua-tentatif";
+import { Download } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import AppLayout from "@/components/app-layout";
 import DaftarkanUjiModal from "./components/daftarkan-uji-modal";
@@ -8,6 +14,7 @@ import ModalTambahPeserta from "./components/modal-tambah-peserta";
 import TableListPeserta from "./components/table-list-peserta";
 import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePesertaJadwalManage } from "./manage";
+import { urlBrosur } from "@/lib/types/judul-training";
 
 const tanggal = (value: string | null) =>
   value
@@ -23,8 +30,12 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
   const router = useRouter();
   const [pageSize, setPageSize] = useTablePageSize();
   const m = usePesertaJadwalManage(noJadwal, pageSize);
+  // Tandai/batalkan Final lewat konfirmasi dulu, tidak langsung kirim.
+  const [calonFinal, setCalonFinal] = useState<PesertaTrainingListItem | null>(null);
+  const [simpanFinal, setSimpanFinal] = useState(false);
   const list = m.list;
   const jadwal = list.jadwal;
+  const brosurUrl = urlBrosur(jadwal?.brosur ?? null);
   const menu = [
     { label: "Rekap Evaluasi", href: `${href}/rekap-evaluasi` },
     { label: "Rekap Nomor Sertifikat", href: `${href}/Recap` },
@@ -100,14 +111,40 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         )}
         <nav aria-label="Menu jadwal" className="flex flex-wrap gap-2">
           {menu.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
-            >
-              {item.label}
-            </Link>
+            <Fragment key={item.href}>
+              <Link
+                href={item.href}
+                className="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 no-underline"
+              >
+                {item.label}
+              </Link>
+              {item.href === `${href}/pindah-peserta` && <Can modul="input" aksi="update">
+                <PindahSemuaTentatif noJadwal={noJadwal} onSuccess={list.refetch} />
+              </Can>}
+            </Fragment>
           ))}
+          {brosurUrl ? (
+            <a
+              href={brosurUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 no-underline"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download Brosur
+            </a>
+          ) : (
+            <button
+              type="button"
+              disabled
+              title={jadwal ? "Brosur training belum tersedia" : "Data jadwal belum tersedia"}
+              className="inline-flex cursor-not-allowed items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-xs font-medium text-zinc-400"
+            >
+              <Download className="h-3.5 w-3.5" aria-hidden="true" />
+              Download Brosur
+            </button>
+          )}
         </nav>
         {list.error && (
           <div role="alert" className="flex gap-3 text-sm text-red-700">
@@ -139,7 +176,7 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
             onKonfirmasi: (p) => router.push(`${href}/konfirmasi/${p.id}`),
             onCetakKwitansi: (p) => router.push(`${href}/kwitansi/${p.id}`),
             onCetakInvoice: (p) => router.push(`${href}/invoice/${p.id}`),
-            onPesertaFinal: m.toggleFinal,
+            onPesertaFinal: setCalonFinal,
             onDaftarkanUji: m.setPesertaUji,
           }}
         />
@@ -167,6 +204,29 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         onSubmit={m.daftarUji}
         namaPeserta={m.pesertaUji?.nama}
         isLoading={m.registering}
+      />
+      <ConfirmModal
+        isOpen={Boolean(calonFinal)}
+        title={calonFinal?.statusFinal ? "Batalkan Peserta Final" : "Tandai Peserta Final"}
+        message={
+          calonFinal?.statusFinal
+            ? `Batalkan status Final untuk ${calonFinal.nama}?`
+            : `Tandai ${calonFinal?.nama ?? "peserta ini"} sebagai Peserta Final?`
+        }
+        loading={simpanFinal}
+        onCancel={() => {
+          if (!simpanFinal) setCalonFinal(null);
+        }}
+        onConfirm={async () => {
+          if (!calonFinal) return;
+          setSimpanFinal(true);
+          try {
+            await m.toggleFinal(calonFinal);
+          } finally {
+            setSimpanFinal(false);
+            setCalonFinal(null);
+          }
+        }}
       />
     </AppLayout>
   );

@@ -86,6 +86,7 @@ export default function HotelContainer() {
       </div>
 
       <DataTable
+        fitScreen
         columns={columns}
         data={m.data}
         totalData={m.total}

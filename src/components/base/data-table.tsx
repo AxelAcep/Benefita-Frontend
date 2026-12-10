@@ -1,7 +1,7 @@
 "use client";
 
 import { PageSizeSelect } from "./page-size-select";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import TableLoading from "@/components/base/table-loading";
 
@@ -11,6 +11,15 @@ export interface ColumnDef<T> {
   sortable?: boolean;
   className?: string;
   headerClassName?: string;
+  /**
+   * Lebar tetap kolom (px atau CSS, mis. "clamp(180px, 22vw, 340px)").
+   * "auto" untuk kolom nomor urut: lebar mengikuti jumlah digit total data
+   * (nomor ribuan tetap muat tanpa melebarkan kolom lain sembarangan).
+   * Kalau diisi, kolom nempel di kiri saat tabel di-scroll ke samping.
+   * Hanya kolom berurutan dari kiri yang dihitung; berhenti di kolom pertama
+   * tanpa `sticky`.
+   */
+  sticky?: number | "auto" | (string & {});
   render?: (value: unknown, row: T, index: number) => React.ReactNode;
 }
 
@@ -31,6 +40,11 @@ interface DataTableProps<T = any> {
   onPageSizeChange?: (size: number) => void;
   isLoading?: boolean;
   emptyMessage?: string;
+  /**
+   * Tinggi card dibatasi sampai bawah layar; tabel scroll di dalam card
+   * (header kolom nempel), halaman sendiri tidak ikut scroll.
+   */
+  fitScreen?: boolean;
 }
 
 function SortIcon() {
@@ -59,7 +73,49 @@ export function DataTable<T = any>({
   onPageSizeChange,
   isLoading = false,
   emptyMessage = "Tidak ada data tersedia.",
+  fitScreen = false,
 }: DataTableProps<T>) {
+  // Ukur jarak card dari atas dokumen (header app, judul, filter halaman)
+  // supaya sisa tinggi layar pas; 24px = padding bawah <main> di AppLayout.
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [maxHeight, setMaxHeight] = useState<string>();
+  useEffect(() => {
+    if (!fitScreen) return;
+    const ukur = () => {
+      const el = cardRef.current;
+      if (!el) return;
+      const top = Math.round(el.getBoundingClientRect().top + window.scrollY);
+      setMaxHeight(`max(360px, calc(100dvh - ${top}px - 24px))`);
+    };
+    ukur();
+    window.addEventListener("resize", ukur);
+    return () => window.removeEventListener("resize", ukur);
+    // Konten di atas card (pesan error, filter) bisa berubah setelah data dimuat.
+  }, [fitScreen, isLoading, data]);
+
+  // Offset `left` tiap kolom sticky = jumlah lebar kolom sticky sebelumnya.
+  const stickyStyle: (React.CSSProperties | undefined)[] = [];
+  let stickyLeft = "0px";
+  for (const col of columns) {
+    if (col.sticky === undefined) break;
+    // "auto": padding px-4 (32px) + ±8px per digit nomor urut terbesar.
+    const digit = String(Math.max(totalData, (currentPage - 1) * pageSize + data.length, 1)).length;
+    const w =
+      col.sticky === "auto" ? `${Math.max(48, 32 + digit * 8)}px`
+      : typeof col.sticky === "number" ? `${col.sticky}px`
+      : col.sticky;
+    stickyStyle.push({ left: stickyLeft, width: w, minWidth: w, maxWidth: w });
+    stickyLeft = `calc(${stickyLeft} + ${w})`;
+  }
+  const stickyCls = (i: number, bg: string) =>
+    stickyStyle[i] &&
+    cn(
+      "sticky z-[5] whitespace-normal wrap-anywhere",
+      bg,
+      i === stickyStyle.length - 1 &&
+        "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]",
+    );
+
   const [sortKey, setSortKey] = useState<string | null>(null);
   const [sortDir, setSortDir] = useState<"asc" | "desc">("asc");
 
@@ -105,7 +161,14 @@ export function DataTable<T = any>({
       `}</style>
 
       <div className="dt-scale-outer">
-        <div className="dt-scale-inner bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+        <div
+          ref={cardRef}
+          style={fitScreen ? { maxHeight } : undefined}
+          className={cn(
+            "dt-scale-inner bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden",
+            fitScreen && "flex flex-col"
+          )}
+        >
 
           {/* Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between px-5 py-4 border-b border-zinc-100 gap-3">
@@ -145,18 +208,20 @@ export function DataTable<T = any>({
           </div>
 
           {/* Table */}
-          <div className="overflow-x-auto">
+          <div className={fitScreen ? "min-h-0 flex-1 overflow-auto" : "overflow-x-auto"}>
             <table className="w-full min-w-[640px]">
-              <thead>
+              <thead className={fitScreen ? "sticky top-0 z-10 bg-white" : undefined}>
                 <tr className="border-b border-zinc-100">
-                  {columns.map((col) => (
+                  {columns.map((col, ci) => (
                     <th
                       key={col.key}
+                      style={stickyStyle[ci]}
                       onClick={() => col.sortable && handleSort(col.key)}
                       className={cn(
                         "px-4 py-3 text-[11px] font-semibold text-zinc-400 whitespace-nowrap text-left",
                         col.sortable && "cursor-pointer select-none hover:text-zinc-600",
-                        col.headerClassName
+                        col.headerClassName,
+                        stickyCls(ci, "bg-white")
                       )}
                     >
                       <span className="flex items-center gap-1">
@@ -189,12 +254,17 @@ export function DataTable<T = any>({
                   data.map((row, rowIndex) => (
                     <tr
                       key={rowIndex}
-                      className="border-b border-zinc-50 hover:bg-zinc-50 transition-colors"
+                      className="group border-b border-zinc-50 hover:bg-zinc-50 transition-colors"
                     >
-                      {columns.map((col) => (
+                      {columns.map((col, ci) => (
                         <td
                           key={col.key}
-                          className={cn("px-4 py-3 text-xs text-zinc-600 whitespace-nowrap", col.className)}
+                          style={stickyStyle[ci]}
+                          className={cn(
+                            "px-4 py-3 text-xs text-zinc-600 whitespace-nowrap",
+                            col.className,
+                            stickyCls(ci, "bg-white group-hover:bg-zinc-50")
+                          )}
                         >
                           {col.render
                             // eslint-disable-next-line @typescript-eslint/no-explicit-any

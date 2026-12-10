@@ -25,6 +25,23 @@ const CONFIG: Record<PesertaMode, { title: string; fields: Fields; note?: string
   "data-uji-pelatihan": { title: "Data Peserta Uji + Pelatihan (LSP)", fields: [] },
 };
 
+// Kolom yang nempel di kiri saat tabel di-scroll ke samping, per mode
+// (key kolom -> lebar). Harus berurutan dari kolom No.
+const STICKY_SAMPAI_KODE = { no: "auto", nama: 160, perusahaan: "clamp(180px, 22vw, 340px)", kode: 96 };
+const STICKY: Partial<Record<PesertaMode, Record<string, number | string>>> = {
+  final: STICKY_SAMPAI_KODE,
+  "sertifikat-bnsp": STICKY_SAMPAI_KODE,
+  "permintaan-offline": { ...STICKY_SAMPAI_KODE, ae: 120 },
+  bulanan: { ...STICKY_SAMPAI_KODE, ae: 120 },
+  fix: { ...STICKY_SAMPAI_KODE, ae: 120 },
+  cancle: { ...STICKY_SAMPAI_KODE, ae: 120 },
+  "rekap-ae": { no: "auto", ae: 160 },
+  "rekap-customer": { no: "auto", noInduk: 100, perusahaan: STICKY_SAMPAI_KODE.perusahaan },
+  "rekap-tahunan": { no: "auto", kode: 96 },
+  "rekap-pelatihan": { no: "auto", kode: 96, judul: STICKY_SAMPAI_KODE.perusahaan },
+  "data-uji-pelatihan": STICKY_SAMPAI_KODE,
+};
+
 function display(value: PesertaRow[string]) {
   if (value === null || value === undefined || value === "") return "–";
   if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}[T ]/.test(value)) {
@@ -40,8 +57,8 @@ export default function PesertaLaporanContainer({ mode }: { mode: PesertaMode })
   const fields = mode === "fix" || mode === "cancle" ? CONFIG.bulanan.fields
     : mode === "data-uji-pelatihan" ? [...CONFIG["data-uji"].fields,["tanggalPelatihan","Tanggal Pelatihan"] as [string,string]] : config.fields;
   const columns: ColumnDef<PesertaRow>[] = [
-    { key: "no", label: "No.", render: (_value,_row,index) => (m.page-1)*pageSize+index+1 },
-    ...fields.map(([key,label]): ColumnDef<PesertaRow> => ({ key, label, className: "whitespace-normal min-w-24",
+    { key: "no", label: "No.", sticky: STICKY[mode]?.no, render: (_value,_row,index) => (m.page-1)*pageSize+index+1 },
+    ...fields.map(([key,label]): ColumnDef<PesertaRow> => ({ key, label, sticky: STICKY[mode]?.[key], className: "whitespace-normal min-w-24",
       render: (_value,row) => key === "perusahaan" && row.noInduk
         ? <Anchor name={String(row.perusahaan || row.noInduk)} route={`/database/perusahaan/${encodeURIComponent(String(row.noInduk))}`} />
         : display(row[key]),
@@ -52,7 +69,7 @@ export default function PesertaLaporanContainer({ mode }: { mode: PesertaMode })
       <div className="mb-4"><h1 className="text-lg font-semibold">{config.title}</h1>
         {config.note && <p className="mt-1 text-sm text-zinc-500">{config.note}</p>}</div>
       {(m.error || m.optionsError) && <p role="alert" className="mb-3 text-sm text-red-600">{m.error || m.optionsError}</p>}
-      <DataTable columns={columns} data={m.error ? [] : m.data} isLoading={m.loading}
+      <DataTable fitScreen columns={columns} data={m.error ? [] : m.data} isLoading={m.loading}
         totalData={m.pagination.total} totalPages={m.pagination.totalPages} currentPage={m.page}
         pageSize={pageSize} onPageSizeChange={setPageSize} onPageChange={m.setPage} searchValue={m.search} onSearchChange={m.changeSearch}
         searchPlaceholder="Cari nama, perusahaan, kode, atau AE..."

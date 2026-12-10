@@ -12,7 +12,24 @@ import { TrainerDetailModal } from "./components/detail-modal";
 import { TrainerForm } from "./form";
 import { useTrainerManage } from "./manage";
 
-const BATAS_TAG = 8;
+// Data lama sering menaruh beberapa nomor/email dalam satu kolom
+// ("0818… (Rahmad); 0813… (Ayub)"). Dipecah per baris supaya kolom tidak
+// melebar. Lebar dikunci di div karena max-width pada <td> diabaikan browser.
+function Daftar({ nilai, pemisah, lebar, className = "" }: {
+  nilai: unknown;
+  pemisah?: RegExp;
+  lebar: string;
+  className?: string;
+}) {
+  const teks = String(nilai ?? "");
+  const isi = (pemisah ? teks.split(pemisah) : [teks]).map((x) => x.trim()).filter(Boolean);
+  if (isi.length === 0) return <span className="text-zinc-300">-</span>;
+  return (
+    <div className={`${lebar} whitespace-normal wrap-anywhere leading-relaxed ${className}`}>
+      {isi.map((x, i) => <div key={i}>{x}</div>)}
+    </div>
+  );
+}
 
 export default function TrainerContainer() {
   const [pageSize, setPageSize] = useTablePageSize();
@@ -23,55 +40,75 @@ export default function TrainerContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
           {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
-    { key: "kode", label: "Kode", sortable: true },
+    { key: "kode", label: "Kode", sortable: true, sticky: 80 },
     {
       key: "nama",
       label: "Nama",
       sortable: true,
+      // No sampai Nama nempel di kiri; sisanya scroll ke samping.
+      sticky: 180,
       render: (v) => (
         <span className="font-semibold text-zinc-700">{String(v)}</span>
       ),
     },
-    { key: "hp", label: "HP" },
+    {
+      key: "hp",
+      label: "HP",
+      className: "whitespace-normal",
+      render: (v) => <Daftar nilai={v} pemisah={/[;,]/} lebar="w-[170px]" />,
+    },
     {
       key: "email",
       label: "Email",
-      render: (v) => <span className="text-emerald-600">{String(v)}</span>,
+      className: "whitespace-normal",
+      render: (v) => (
+        <Daftar nilai={v} pemisah={/[;,/\s]+/} lebar="w-[200px]" className="text-emerald-600" />
+      ),
     },
-    { key: "kantor", label: "Kantor", sortable: true },
+    {
+      key: "kantor",
+      label: "Kantor",
+      sortable: true,
+      className: "whitespace-normal",
+      render: (v) => <Daftar nilai={v} lebar="w-[200px]" />,
+    },
     {
       key: "referensi",
       label: "Referensi",
-      className: "max-w-[200px]",
+      // Semua referensi tampil (bisa puluhan) dan turun ke bawah. Lebar dikunci
+      // di div, bukan di <td>: max-width pada sel tabel diabaikan browser,
+      // jadi sel melebar selebar semua tag dijejer satu baris.
+      className: "whitespace-normal",
       render: (_v, row) => (
-        <div className="flex flex-wrap gap-1">
-          {row.referensi.slice(0, BATAS_TAG).map((ref) => (
+        <div className="flex w-[420px] flex-wrap items-center gap-1">
+          {row.referensi.map((ref) => (
             <span
               key={ref}
-              className="inline-block px-1.5 py-0.5 rounded text-[9px] font-semibold bg-zinc-100 text-zinc-500"
+              className="inline-block max-w-full wrap-anywhere px-1.5 py-0.5 rounded text-[10px] font-semibold bg-zinc-100 text-zinc-500"
             >
               {ref}
             </span>
           ))}
-          {row.referensi.length > BATAS_TAG && (
-            <span className="text-[9px] text-zinc-400">
-              +{row.referensi.length - BATAS_TAG}
-            </span>
-          )}
         </div>
       ),
     },
     {
       key: "subyekKhusus",
       label: "Subyek Khusus",
+      className: "whitespace-normal",
       render: (v) =>
-        v ? String(v) : <span className="text-zinc-300">-</span>,
+        v ? (
+          <div className="w-[240px] line-clamp-2 leading-relaxed" title={String(v)}>{String(v)}</div>
+        ) : (
+          <span className="text-zinc-300">-</span>
+        ),
     },
     {
       key: "jumlahHari",
@@ -139,6 +176,7 @@ export default function TrainerContainer() {
 
       <div className="space-y-4">
         <DataTable
+          fitScreen
           columns={columns}
           data={m.data}
           totalData={m.total}
@@ -155,7 +193,7 @@ export default function TrainerContainer() {
               <select
                 value={m.status}
                 onChange={(e) => m.setStatus(e.target.value)}
-                className="px-2.5 py-2 border border-zinc-200 rounded-xl text-xs text-zinc-600 outline-none focus:border-emerald-300"
+                className="px-2.5 py-1.5 border border-zinc-200 rounded-lg text-xs text-zinc-600 outline-none focus:border-emerald-300"
               >
                 <option value="">Semua Status</option>
                 <option value="aktif">Aktif</option>
@@ -164,7 +202,7 @@ export default function TrainerContainer() {
               <Can modul="training" aksi="create">
                 <button
                   onClick={m.openAdd}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap bg-emerald-500 hover:bg-emerald-600 text-white transition-colors"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Tambah Data Trainer

@@ -93,6 +93,7 @@ export default function BeritaContainer() {
       )}
 
       <DataTable
+        fitScreen
         columns={columns}
         data={m.baris}
         totalData={m.total}

@@ -80,6 +80,18 @@ const STATUS_OPTIONS: { value: StatusPerusahaan; label: string }[] =
   }));
 
 let idCounter = 1;
+// Kolom kiri nempel saat tabel di-scroll ke samping. Lebar Perusahaan ikut
+// layar (22vw) tapi dibatasi 180–340px; vw (bukan %) karena offset `left`
+// kolom sesudahnya dihitung dari nilai yang sama.
+const W_PERUSAHAAN = "clamp(180px, 22vw, 340px)";
+const fixW = (w: number | string) => ({ width: w, minWidth: w, maxWidth: w });
+const stickyThCls = "sticky z-[5] bg-zinc-50";
+const stickyTdCls = "sticky z-[5] bg-white";
+const stickyBatasCls =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+const STICKY_NO = { left: 0, ...fixW(72) }; // muat nomor urut 5 digit
+const STICKY_PERUSAHAAN = { left: 72, ...fixW(W_PERUSAHAAN) };
+
 function nextId(prefix: string) {
   idCounter += 1;
   return `${prefix}-${idCounter}`;
@@ -815,7 +827,7 @@ function ListView({
       </div>
 
       {/* Semua Perusahaan dalam Group (search by group, by status) */}
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         <div className="px-5 py-4 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-3">
           <span className="font-bold text-zinc-800 text-sm flex items-center gap-2">
             <Building2 className="w-4 h-4 text-emerald-500" />
@@ -842,14 +854,14 @@ function ListView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[700px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
+                <th style={STICKY_NO} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   No
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+                <th style={STICKY_PERUSAHAAN} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left ${stickyBatasCls}`}>
                   Perusahaan
                 </th>
                 <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
@@ -875,10 +887,10 @@ function ListView({
                   const group = allGroups.find((g) => g.id === c.groupId);
                   return (
                     <tr key={c.id} className="border-b border-zinc-50">
-                      <td className="px-4 py-3 text-xs text-zinc-400">
+                      <td style={STICKY_NO} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-400`}>
                         {index + 1}
                       </td>
-                      <td className="px-4 py-3 text-xs text-zinc-700 font-medium">
+                      <td style={STICKY_PERUSAHAAN} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-700 font-medium leading-relaxed wrap-anywhere ${stickyBatasCls}`}>
                         {c.nama}
                       </td>
                       <td className="px-4 py-3 text-xs text-zinc-600">
@@ -1021,7 +1033,7 @@ function DetailView({
       </div>
 
       {/* Anggota group */}
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         <div className="px-5 py-4 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-3">
           <span className="font-bold text-zinc-800 text-sm flex items-center gap-2">
             <Building2 className="w-4 h-4 text-emerald-500" />
@@ -1039,14 +1051,14 @@ function DetailView({
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[700px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
+                <th style={STICKY_NO} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   No
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+                <th style={STICKY_PERUSAHAAN} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left ${stickyBatasCls}`}>
                   Nama Perusahaan
                 </th>
                 <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
@@ -1070,10 +1082,10 @@ function DetailView({
               ) : (
                 members.map((c, index) => (
                   <tr key={c.id} className="border-b border-zinc-50">
-                    <td className="px-4 py-3 text-xs text-zinc-400">
+                    <td style={STICKY_NO} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-400`}>
                       {index + 1}
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-700 font-medium">
+                    <td style={STICKY_PERUSAHAAN} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-700 font-medium leading-relaxed wrap-anywhere ${stickyBatasCls}`}>
                       {c.nama}
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600">

@@ -64,6 +64,7 @@ export interface PesertaTraining extends PesertaTrainingListItem {
 }
 
 export interface JadwalSummary {
+  brosur: string | null;
   batch: number | null;
   trainer: string | null;
   biayaOnline: number;

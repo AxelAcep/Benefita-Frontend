@@ -370,7 +370,7 @@ export default function Sidebar() {
           href={child.href}
           onClick={onLinkClick}
           prefetch={false}
-          className={`block px-2 py-1.5 text-xs rounded ${
+          className={`block no-underline px-2 py-1.5 text-xs rounded ${
             isActive(child.href)
               ? "text-emerald-600 font-medium"
               : "text-zinc-500 hover:text-emerald-600"
@@ -409,7 +409,7 @@ export default function Sidebar() {
                 href={sub.href}
                 onClick={onLinkClick}
                 prefetch={false}
-                className={`block px-2 py-1.5 text-[11px] rounded ${
+                className={`block no-underline px-2 py-1.5 text-[11px] rounded ${
                   isActive(sub.href)
                     ? "text-emerald-600 font-medium"
                     : "text-zinc-400 hover:text-emerald-600"
@@ -464,7 +464,7 @@ export default function Sidebar() {
                   href={item.href!}
                   onClick={onLinkClick}
                   prefetch={false}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium ${
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium no-underline ${
                     active
                       ? "bg-emerald-50 text-emerald-600"
                       : "text-zinc-600 hover:bg-emerald-50 hover:text-emerald-600"
@@ -523,7 +523,7 @@ export default function Sidebar() {
           <Link
             href="/karyawan/profil"
             onClick={onLinkClick}
-            className="flex items-center gap-2.5 px-3 py-2 text-xs text-zinc-600 hover:text-emerald-600"
+            className="flex items-center gap-2.5 px-3 py-2 text-xs text-zinc-600 hover:text-emerald-600 no-underline"
             prefetch={false}
           >
             <Settings className="w-4 h-4" />

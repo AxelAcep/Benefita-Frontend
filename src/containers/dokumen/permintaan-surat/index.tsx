@@ -86,6 +86,7 @@ export default function PermintaanSuratContainer({ tipe }: { tipe: TipeSurat }) 
       )}
 
       <DataTable
+        fitScreen
         columns={columns}
         data={m.error ? [] : m.data}
         totalData={m.error ? 0 : m.total}

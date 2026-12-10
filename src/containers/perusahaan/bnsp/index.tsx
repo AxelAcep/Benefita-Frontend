@@ -9,6 +9,26 @@ import Anchor from "@/components/base/anchor";
 import TablePagination from "@/components/base/table-pagination";
 import { usePerusahaanBnspManage } from "./manage";
 
+// No, Perusahaan, Acc ENV, Acc EPM nempel di kiri; kolom sertifikasi scroll
+// ke samping. Lebar Perusahaan ikut layar (22vw) tapi dibatasi 180–340px;
+// pakai vw (bukan %) karena offset `left` kolom sesudahnya harus dihitung
+// dari nilai yang sama.
+const W_NO = 72; // muat nomor urut 5 digit
+const W_PERUSAHAAN = "clamp(180px, 22vw, 340px)";
+const W_ACC = 80;
+const fix = (w: number | string) => ({ width: w, minWidth: w, maxWidth: w });
+const STICKY = {
+  no: { left: 0, ...fix(W_NO) },
+  perusahaan: { left: W_NO, ...fix(W_PERUSAHAAN) },
+  env: { left: `calc(${W_NO}px + ${W_PERUSAHAAN})`, ...fix(W_ACC) },
+  epm: {
+    left: `calc(${W_NO + W_ACC}px + ${W_PERUSAHAAN})`,
+    ...fix(W_ACC),
+  },
+};
+const stickyBatasCls =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+
 const ACC_ENV_STYLE: React.CSSProperties = {
   backgroundColor: "#dbeafe",
   color: "#1d4ed8",
@@ -48,7 +68,7 @@ export default function PerusahaanBnspContainer() {
         { label: "Daftar Perusahaan Bersertifikat BNSP" },
       ]}
     >
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         {/* Toolbar */}
         <div className="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -84,27 +104,33 @@ export default function PerusahaanBnspContainer() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[1100px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
+                <th
+                  style={STICKY.no}
+                  className="sticky z-[5] bg-zinc-50 px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left"
+                >
                   No ↕
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-36">
+                <th
+                  style={STICKY.perusahaan}
+                  className="sticky z-[5] bg-zinc-50 px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left"
+                >
                   Perusahaan/Instansi
                 </th>
                 {/* Acc ENV langsung */}
                 <th
-                  style={{ backgroundColor: "#bfdbfe", color: "#1d4ed8" }}
-                  className="px-3 py-2 text-[10px] font-bold text-center w-20"
+                  style={{ ...STICKY.env, backgroundColor: "#bfdbfe", color: "#1d4ed8" }}
+                  className="sticky z-[5] px-3 py-2 text-[10px] font-bold text-center"
                 >
                   Acc ENV ↕
                 </th>
                 {/* Acc EPM langsung */}
                 <th
-                  style={{ backgroundColor: "#fde68a", color: "#854d0e" }}
-                  className="px-3 py-2 text-[10px] font-bold text-center w-20"
+                  style={{ ...STICKY.epm, backgroundColor: "#fde68a", color: "#854d0e" }}
+                  className={`sticky z-[5] ${stickyBatasCls} px-3 py-2 text-[10px] font-bold text-center`}
                 >
                   Acc EPM ↕
                 </th>
@@ -163,25 +189,31 @@ export default function PerusahaanBnspContainer() {
                 rows.map((row, i) => (
                   <tr
                     key={row.noInduk}
-                    className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
+                    className="group border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
                   >
-                    <td className="px-4 py-3 text-xs text-zinc-400">
+                    <td
+                      style={STICKY.no}
+                      className="sticky z-[5] bg-white group-hover:bg-zinc-50 px-4 py-3 text-xs text-zinc-400"
+                    >
                       {offset + i + 1}
                     </td>
-                    <td className="px-4 py-3 text-xs text-emerald-600 font-semibold cursor-pointer hover:underline whitespace-nowrap max-w-[140px] truncate overflow-hidden">
+                    <td
+                      style={STICKY.perusahaan}
+                      className="sticky z-[5] bg-white group-hover:bg-zinc-50 px-4 py-3 text-xs text-emerald-600 font-semibold leading-relaxed wrap-anywhere"
+                    >
                       <Anchor name={row.perusahaan} route={`/database/perusahaan/${encodeURIComponent(row.noInduk)}`} />
                     </td>
                     {/* Acc ENV */}
                     <td
-                      style={ACC_ENV_STYLE}
-                      className="px-3 py-3 text-center text-xs font-semibold w-20"
+                      style={{ ...STICKY.env, ...ACC_ENV_STYLE }}
+                      className="sticky z-[5] px-3 py-3 text-center text-xs font-semibold"
                     >
                       {row.accEnv || "–"}
                     </td>
                     {/* Acc EPM */}
                     <td
-                      style={ACC_EPM_STYLE}
-                      className="px-3 py-3 text-center text-xs font-semibold w-20"
+                      style={{ ...STICKY.epm, ...ACC_EPM_STYLE }}
+                      className={`sticky z-[5] ${stickyBatasCls} px-3 py-3 text-center text-xs font-semibold`}
                     >
                       {row.accEpm || "–"}
                     </td>

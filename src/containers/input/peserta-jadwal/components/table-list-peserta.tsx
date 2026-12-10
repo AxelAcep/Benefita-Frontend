@@ -83,6 +83,18 @@ function StatusBadge({ status }: { status: string | null }) {
 // COMPONENT
 // ─────────────────────────────────────────────
 
+// No, Nama, Perusahaan nempel di kiri, kolom sisanya scroll ke samping
+// (pola sama kayak Kalender Training di dashboard). Lebar harus tetap karena
+// offset `left` tiap kolom dihitung dari situ.
+const KOLOM_STICKY = [72, 136, 180];
+const stickyKolom = (i: number) => {
+  const w = KOLOM_STICKY[i];
+  const left = KOLOM_STICKY.slice(0, i).reduce((a, b) => a + b, 0);
+  return { left, width: w, minWidth: w, maxWidth: w };
+};
+const stickyBatasCls =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+
 export default function TableListPeserta({
   data,
   totalData,
@@ -161,6 +173,7 @@ export default function TableListPeserta({
                 "AE",
                 "Own\nEnv",
                 "Status",
+                "Metode",
                 "Status\nUji",
                 "Konf",
                 "Biaya",
@@ -174,10 +187,13 @@ export default function TableListPeserta({
                 "Upd By",
                 "Catatan",
                 "Aksi",
-              ].map((h) => (
+              ].map((h, hi) => (
                 <th
                   key={h}
-                  className="px-3 py-2 text-[10px] font-semibold text-zinc-400 text-left whitespace-pre"
+                  style={hi < KOLOM_STICKY.length ? stickyKolom(hi) : undefined}
+                  className={`px-3 py-2 text-[10px] font-semibold text-zinc-400 text-left whitespace-pre ${
+                    hi < KOLOM_STICKY.length ? "sticky z-[5] bg-zinc-50" : ""
+                  } ${hi === KOLOM_STICKY.length - 1 ? stickyBatasCls : ""}`}
                 >
                   {h}
                 </th>
@@ -189,7 +205,7 @@ export default function TableListPeserta({
             {isLoading ? (
               <tr>
                 <td
-                  colSpan={20}
+                  colSpan={21}
                   className="px-4 py-12 text-center text-xs text-zinc-400"
                 >
                   Memuat data...
@@ -198,7 +214,7 @@ export default function TableListPeserta({
             ) : data.length === 0 ? (
               <tr>
                 <td
-                  colSpan={20}
+                  colSpan={21}
                   className="px-4 py-12 text-center text-xs text-zinc-400"
                 >
                   Tidak ada data tersedia.
@@ -208,15 +224,24 @@ export default function TableListPeserta({
               data.map((row, i) => (
                 <tr
                   key={row.id}
-                  className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
+                  className="group border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
                 >
-                  <td className="px-3 py-3 text-xs text-zinc-400 align-top">
+                  <td
+                    style={stickyKolom(0)}
+                    className="sticky z-[5] bg-white group-hover:bg-zinc-50 px-3 py-3 text-xs text-zinc-400 align-top"
+                  >
                     {(currentPage - 1) * pageSize + i + 1}
                   </td>
-                  <td className="px-3 py-3 text-xs text-zinc-700 font-medium align-top">
-                    <div className="w-28 whitespace-normal wrap-anywhere leading-relaxed">{row.nama}</div>
+                  <td
+                    style={stickyKolom(1)}
+                    className="sticky z-[5] bg-white group-hover:bg-zinc-50 px-3 py-3 text-xs text-zinc-700 font-medium align-top"
+                  >
+                    <div className="whitespace-normal wrap-anywhere leading-relaxed">{row.nama}</div>
                   </td>
-                  <td className="px-3 py-3 text-xs align-top">
+                  <td
+                    style={stickyKolom(2)}
+                    className={`sticky z-[5] bg-white group-hover:bg-zinc-50 ${stickyBatasCls} px-3 py-3 text-xs align-top wrap-anywhere`}
+                  >
                     {row.perusahaan?.noInduk ? (
                       <Link
                         href={`/database/${COMPANY_ROUTES[row.perusahaan.jenisInstansi ?? "PERUSAHAAN"] ?? "perusahaan"}/${encodeURIComponent(row.perusahaan.noInduk)}`}
@@ -244,6 +269,21 @@ export default function TableListPeserta({
                         </span>
                       )}
                     </div>
+                  </td>
+                  <td className="px-3 py-3 text-xs text-zinc-600 align-top">
+                    {row.metode?.trim() ? (
+                      <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[10px] font-semibold ${
+                        row.metode.trim().toLowerCase() === "online"
+                          ? "bg-sky-50 text-sky-700"
+                          : row.metode.trim().toLowerCase() === "offline"
+                            ? "bg-orange-50 text-orange-700"
+                            : "bg-zinc-100 text-zinc-600"
+                      }`}>
+                        {row.metode.trim().toLowerCase() === "online" ? "Online"
+                          : row.metode.trim().toLowerCase() === "offline" ? "Offline"
+                            : row.metode}
+                      </span>
+                    ) : <Dash>{null}</Dash>}
                   </td>
                   <td className="px-3 py-3 text-xs text-zinc-600 align-top">
                     <span title={row.ujian ?? undefined} className="whitespace-nowrap">
@@ -334,6 +374,10 @@ export default function TableListPeserta({
                       >
                         Konfirmasi
                       </button>
+                      {/* Kwitansi, Invoice, dan Final baru boleh setelah peserta
+                          dikonfirmasi. konfirmasiOleh = data lama tanpa relasi pegawai.
+                          Peserta yang terlanjur final tetap bisa dibatalkan. */}
+                      {(row.pegawaiKonfirmasi || row.konfirmasiOleh) && (<>
                       <button
                         onClick={() => aksiHandlers.onCetakKwitansi?.(row)}
                         className="text-[11px] text-emerald-600 font-semibold hover:underline text-left"
@@ -346,6 +390,8 @@ export default function TableListPeserta({
                       >
                         Invoice
                       </button>
+                      </>)}
+                      {(row.pegawaiKonfirmasi || row.konfirmasiOleh || row.statusFinal) && (
                       <button
                         onClick={() => aksiHandlers.onPesertaFinal?.(row)}
                         className={`text-[11px] font-semibold hover:underline text-left ${
@@ -358,6 +404,7 @@ export default function TableListPeserta({
                           ? "Batalkan Final"
                           : "Tandai Peserta Final"}
                       </button>
+                      )}
                       {jenisTraining === "UJI" && row.statusFinal && (
                         <button
                           onClick={() => aksiHandlers.onDaftarkanUji?.(row)}

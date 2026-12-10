@@ -5,6 +5,7 @@ import { Download, Loader2, Minus, Plus, RotateCcw } from "lucide-react";
 import BaseModal from "@/components/base/base-modal";
 import { getFlyerJadwal, type FlyerJadwalResponse } from "@/lib/services/dashboard.service";
 import { gambarFlyer, labelPeriode } from "./flyer-jadwal-canvas";
+import { canvasKeJpg, jpgKePdf, unduhBlob } from "@/lib/unduh";
 
 /** Jenis yang masuk flyer publik. Pemilihan manual tersedia di ./flyer-jadwal-pilih. */
 const JENIS_FLYER = ["REG", "Regular"];
@@ -76,18 +77,12 @@ export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onC
     return () => view.removeEventListener("wheel", onWheel);
   }, [preview]);
 
-  function unduh() {
+  async function unduh(format: "jpg" | "pdf") {
     const canvas = canvasRef.current;
     if (!canvas || !res) return;
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `Flyer Jadwal Training ${labelPeriode(res.periode.dari, res.periode.sampai)}.jpg`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }, "image/jpeg", 0.92);
+    const nama = `Flyer Jadwal Training ${labelPeriode(res.periode.dari, res.periode.sampai)}`;
+    const hal = await canvasKeJpg(canvas);
+    unduhBlob(format === "jpg" ? hal.blob : jpgKePdf([hal]), `${nama}.${format}`);
   }
 
   const tombol = "flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-50 disabled:opacity-40";
@@ -114,11 +109,13 @@ export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onC
             className="px-4 py-2 text-xs font-medium text-zinc-600 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors">
             Batal
           </button>
-          <button type="button" onClick={unduh} disabled={!preview}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-500 rounded-lg hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-            <Download className="w-3.5 h-3.5" />
-            Download Flyer
-          </button>
+          {(["jpg", "pdf"] as const).map((f) => (
+            <button key={f} type="button" onClick={() => unduh(f)} disabled={!preview}
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-emerald-500 rounded-lg hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+              <Download className="w-3.5 h-3.5" />
+              Download {f.toUpperCase()}
+            </button>
+          ))}
         </>
       }
     >

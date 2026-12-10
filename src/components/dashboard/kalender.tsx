@@ -2,10 +2,12 @@
 
 import { Can } from "@/components/base/can";
 import { useState, useMemo, Fragment } from "react";
-import { Search, Filter, Plus } from "lucide-react";
+import { Search, Filter, Plus, Pencil } from "lucide-react";
 import { Icons } from "@/assets";
 import Link from "next/link";
 import { useKalenderTraining } from "@/hooks/use-dashboard";
+import { useRole } from "@/hooks/use-role";
+import { setPrioritasJadwal } from "@/lib/services/dashboard.service";
 import TrainerHariModal from "./trainer-hari-modal";
 
 type CategoryType = "ENV" | "CSR" | "TSM" | "EPM" | "publik" | "inhouse";
@@ -38,7 +40,24 @@ const jenisRowColor: Record<string, string> = {
 // Sticky header — nempel di atas pas tabelnya di-scroll vertikal (lihat
 // wrapper `overflow-auto max-h-[65vh]` di bawah). Perlu bg-white eksplisit
 // biar baris di bawahnya gak keliatan numpuk pas header lagi nempel.
+const WARNA_STATUS: Record<string, string> = {
+  TERKONFIRMASI: "bg-emerald-100 text-emerald-700",
+  TENTATIF: "bg-amber-100 text-amber-700",
+  BATAL: "bg-red-100 text-red-700",
+};
+
 const stickyThCls = "sticky top-0 z-10 bg-white";
+
+// Kolom Senin–Judul nempel di kiri (pola sama kayak Monitoring Aktivitas),
+// kolom sisanya scroll ke samping. Lebar kolom hari harus tetap karena
+// offset `left` tiap kolom dihitung dari situ.
+const LEBAR_HARI = 56;
+const LEBAR_JUDUL = 240;
+const LEBAR_TABEL = 1310; // jumlah lebar semua kolom; Lokasi ambil sisanya
+const leftHari = (i: number) => ({ left: i * LEBAR_HARI, width: LEBAR_HARI });
+const leftJudul = { left: 7 * LEBAR_HARI, width: LEBAR_JUDUL };
+const stickyLeftCls = "sticky z-[5]";
+const judulBorderCls = "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
 
 const BULAN_NAMES = [
   "Januari",
@@ -85,6 +104,22 @@ function getMonthPages(startMonth: number, year: number) {
   });
 }
 
+// Angka 0 dibuat abu supaya yang berisi lebih menonjol.
+const angkaCls = (n: number) => (n ? "font-bold text-zinc-900" : "text-zinc-300");
+
+/** Sel Ten/Fix: peserta biasa + peserta Refresh & Ujian. */
+function SelPeserta({ total, refUji }: { total: number; refUji: number }) {
+  return (
+    <span
+      title={`${total - refUji} biasa, ${refUji} Refresh & Ujian (total ${total})`}
+    >
+      <span className={angkaCls(total - refUji)}>{total - refUji}</span>
+      <span className="mx-0.5 text-zinc-400">+</span>
+      <span className={angkaCls(refUji)}>{refUji}</span>
+    </span>
+  );
+}
+
 export default function KalenderTraining() {
   const now = new Date(Date.now() + 7 * 3600_000);
 
@@ -112,14 +147,39 @@ export default function KalenderTraining() {
   const selectedTahun = monthPages[activePage].tahun;
 
   const {
-    data: trainingData,
+    data: semuaTraining,
     total,
     loading,
+    setData: setTrainingData,
   } = useKalenderTraining({
     bulan: selectedBulan,
     tahun: selectedTahun,
     search: search || undefined,
   });
+
+  const { isAdmin } = useRole();
+
+  const [hanyaPrioritas, setHanyaPrioritas] = useState(false);
+  const trainingData = hanyaPrioritas
+    ? semuaTraining.filter((r) => r.isHot)
+    : semuaTraining;
+  const totalTen = trainingData.reduce((n, r) => n + r.ten, 0);
+  const totalFix = trainingData.reduce((n, r) => n + r.fix, 0);
+
+  // Optimistic: bintang langsung berubah, dibalikkan kalau request gagal.
+  const togglePrioritas = async (noJadwal: string, isHot: boolean) => {
+    const set = (v: boolean) =>
+      setTrainingData((rows) =>
+        rows.map((r) => (r.noJadwal === noJadwal ? { ...r, isHot: v } : r)),
+      );
+    set(isHot);
+    try {
+      await setPrioritasJadwal(noJadwal, isHot);
+    } catch (e) {
+      set(!isHot);
+      alert(e instanceof Error ? e.message : "Gagal mengubah prioritas");
+    }
+  };
 
   // Hari-hari di bulan yang dipilih
   const weekDays = useMemo(() => {
@@ -168,6 +228,24 @@ export default function KalenderTraining() {
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            {/* Hanya tampilkan jadwal prioritas */}
+            <button
+              type="button"
+              onClick={() => setHanyaPrioritas(!hanyaPrioritas)}
+              aria-pressed={hanyaPrioritas}
+              className={`flex items-center gap-1.5 px-3 py-1.5 text-xs border rounded-lg transition-colors whitespace-nowrap ${
+                hanyaPrioritas
+                  ? "border-yellow-300 bg-yellow-50 text-yellow-700"
+                  : "border-zinc-200 text-zinc-600 hover:bg-zinc-50"
+              }`}
+            >
+              <span
+                className={hanyaPrioritas ? "text-yellow-400" : "text-zinc-300"}
+              >
+                ★
+              </span>
+              Prioritas
+            </button>
             {/* Filter bulan & tahun */}
             <div className="relative">
               <button
@@ -222,6 +300,19 @@ export default function KalenderTraining() {
                 </div>
               )}
             </div>
+            {/* Total peserta di jadwal yang tampil */}
+            <div
+              className="flex items-center gap-2 px-3 py-1.5 text-xs border border-zinc-200 rounded-lg text-zinc-500 whitespace-nowrap"
+              title="Total peserta dari jadwal yang tampil di tabel"
+            >
+              <span>
+                Ten <span className={angkaCls(totalTen)}>{totalTen}</span>
+              </span>
+              <span className="text-zinc-300">·</span>
+              <span>
+                Fix <span className={angkaCls(totalFix)}>{totalFix}</span>
+              </span>
+            </div>
             {/* Search */}
             <form onSubmit={handleSearch} className="relative">
               <Search className="w-3 h-3 absolute left-2 top-1/2 -translate-y-1/2 text-zinc-300" />
@@ -236,7 +327,7 @@ export default function KalenderTraining() {
               <Can modul="training" aksi="create">
                 <Link
                   href="/training/jadwal/tambah"
-                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors whitespace-nowrap"
+                  className="flex items-center gap-1.5 px-3 py-1.5 text-xs bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-medium transition-colors whitespace-nowrap no-underline"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Tambah Jadwal
@@ -267,13 +358,17 @@ export default function KalenderTraining() {
 
       {/* Table */}
       <div className="overflow-auto max-h-[65vh]">
-        <table className="w-full text-xs" style={{ minWidth: "900px" }}>
+        <table
+          className="w-full table-fixed text-xs"
+          style={{ minWidth: LEBAR_TABEL }}
+        >
           <thead>
             <tr className="border-b border-zinc-100 text-zinc-400">
-              {weekDays.map((d) => (
+              {weekDays.map((d, di) => (
                 <th
                   key={d.key}
-                  className={`${stickyThCls} text-left px-3 py-2.5 font-medium w-24`}
+                  style={leftHari(di)}
+                  className={`${stickyThCls} z-20 text-left px-1.5 py-2.5 font-medium`}
                 >
                   <div className="text-zinc-600 font-semibold text-xs whitespace-nowrap">
                     {d.label}
@@ -281,36 +376,43 @@ export default function KalenderTraining() {
                 </th>
               ))}
               <th
-                className={`${stickyThCls} text-left px-3 py-2.5 font-medium whitespace-nowrap`}
+                style={leftJudul}
+                className={`${stickyThCls} z-20 ${judulBorderCls} text-left px-3 py-2.5 font-medium whitespace-nowrap`}
               >
                 Judul Training
               </th>
               <th
+                style={{ width: 56 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
               >
                 Ten
               </th>
               <th
+                style={{ width: 56 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
               >
                 Fix
               </th>
               <th
+                style={{ width: 110 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
               >
                 Status
               </th>
               <th
+                style={{ width: 90 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
               >
                 Jenis
               </th>
               <th
+                style={{ width: 64 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
               >
                 Peserta
               </th>
               <th
+                style={{ width: 64 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium`}
               >
                 Metode
@@ -321,6 +423,7 @@ export default function KalenderTraining() {
                 Lokasi
               </th>
               <th
+                style={{ width: 80 }}
                 className={`${stickyThCls} text-center px-3 py-2.5 font-medium whitespace-nowrap`}
               >
                 Trainer
@@ -343,7 +446,7 @@ export default function KalenderTraining() {
                   colSpan={16}
                   className="text-center py-8 text-zinc-400 text-xs"
                 >
-                  Tidak ada jadwal
+                  {hanyaPrioritas ? "Tidak ada jadwal prioritas" : "Tidak ada jadwal"}
                 </td>
               </tr>
             ) : (
@@ -364,29 +467,38 @@ export default function KalenderTraining() {
                 return (
                   <Fragment key={ri}>
                     {showWeekHeader && (
-                      <tr className="bg-zinc-50/70 border-b border-zinc-100">
+                      <tr className="bg-zinc-50 border-b border-zinc-100">
                         {weekDays.map((d, di) => {
                           const date = new Date(weekStart as string);
                           date.setUTCDate(date.getUTCDate() + di);
                           return (
                             <td
                               key={d.key}
-                              className="px-3 py-1.5 text-center text-[10px] font-semibold text-zinc-400"
+                              style={leftHari(di)}
+                              className={`${stickyLeftCls} bg-zinc-50 px-1.5 py-1.5 text-center text-[10px] font-semibold text-zinc-400`}
                             >
                               {date.getUTCDate()}
                             </td>
                           );
                         })}
-                        <td colSpan={9} />
+                        <td
+                          style={leftJudul}
+                          className={`${stickyLeftCls} ${judulBorderCls} bg-zinc-50`}
+                        />
+                        <td colSpan={8} />
                       </tr>
                     )}
                     <tr
                       className={`border-b border-zinc-100 transition-colors hover:brightness-95 ${jenisRowColor[row.jenis] ?? ""}`}
                     >
-                      {weekDays.map((d) => {
+                      {weekDays.map((d, di) => {
                         const match = row.days.find((rd) => rd.day === d.key);
                         return (
-                          <td key={d.key} className="px-3 py-3 align-top">
+                          <td
+                            key={d.key}
+                            style={leftHari(di)}
+                            className={`${stickyLeftCls} ${jenisRowColor[row.jenis] || "bg-white"} px-1.5 py-3 align-top`}
+                          >
                             {match && (
                               <span
                                 className={`inline-block px-2 py-0.5 rounded text-[10px] font-semibold ${categoryColor[match.tipe as CategoryType] ?? ""}`}
@@ -397,32 +509,71 @@ export default function KalenderTraining() {
                           </td>
                         );
                       })}
-                      <td className="px-3 py-3 min-w-[160px]">
-                        <Link
-                          href={`/input/${encodeURIComponent(row.noJadwal)}`}
-                          className="text-emerald-500 hover:text-emerald-600 font-medium"
-                        >
-                          {row.judul}
-                        </Link>
+                      <td
+                        style={leftJudul}
+                        className={`${stickyLeftCls} ${judulBorderCls} ${jenisRowColor[row.jenis] || "bg-white"} px-3 py-3`}
+                      >
+                        <div className="flex items-start gap-1">
+                          <Can modul="training" aksi="update">
+                            <Link
+                              href={`/training/jadwal/edit/${encodeURIComponent(row.noJadwal)}`}
+                              title="Edit jadwal"
+                              aria-label={`Edit jadwal ${row.noJadwal}`}
+                              className="shrink-0 p-0.5 rounded text-zinc-400 hover:text-emerald-600 hover:bg-emerald-50 no-underline"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </Link>
+                          </Can>
+                          <Link
+                            href={`/input/${encodeURIComponent(row.noJadwal)}`}
+                            title={row.judulLengkap}
+                            className="min-w-0 flex-1 text-emerald-500 hover:text-emerald-600 font-medium"
+                          >
+                            {row.judul}
+                          </Link>
+                          {isAdmin ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                togglePrioritas(row.noJadwal, !row.isHot)
+                              }
+                              title={
+                                row.isHot
+                                  ? "Prioritas (klik untuk batalkan)"
+                                  : "Jadikan prioritas"
+                              }
+                              aria-label="Toggle prioritas"
+                              aria-pressed={row.isHot}
+                              className={`ml-auto shrink-0 text-sm leading-none hover:scale-110 transition-transform ${
+                                row.isHot ? "text-yellow-400" : "text-zinc-300"
+                              }`}
+                            >
+                              ★
+                            </button>
+                          ) : (
+                            row.isHot && (
+                              <span
+                                className="ml-auto shrink-0 text-yellow-400 text-sm leading-none"
+                                title="Prioritas"
+                              >
+                                ★
+                              </span>
+                            )
+                          )}
+                        </div>
                       </td>
-                      <td className="text-center px-3 py-3 text-zinc-600">
-                        {row.ten}
+                      <td className="text-center px-3 py-3 text-zinc-600 whitespace-nowrap">
+                        <SelPeserta total={row.ten} refUji={row.tenRefUji} />
                       </td>
-                      <td className="text-center px-3 py-3 text-zinc-600">
-                        {row.fix}
+                      <td className="text-center px-3 py-3 text-zinc-600 whitespace-nowrap">
+                        <SelPeserta total={row.fix} refUji={row.fixRefUji} />
                       </td>
                       <td className="text-center px-3 py-3">
                         <div className="flex items-center justify-center gap-1">
-                          {row.isHot && (
-                            <span className="text-yellow-400 text-sm leading-none">
-                              ★
-                            </span>
-                          )}
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap ${
-                              row.isHot
-                                ? "bg-orange-100 text-orange-600"
-                                : "bg-emerald-100 text-emerald-600"
+                              WARNA_STATUS[row.status] ??
+                              "bg-zinc-100 text-zinc-600"
                             }`}
                           >
                             {row.status}
@@ -441,7 +592,10 @@ export default function KalenderTraining() {
                       >
                         {metodeLabel[row.lokasiType].singkatan}
                       </td>
-                      <td className="px-3 py-3 text-zinc-500 whitespace-nowrap">
+                      <td
+                        className="px-3 py-3 text-zinc-500 truncate"
+                        title={row.lokasiDetail}
+                      >
                         {row.lokasiDetail}
                       </td>
                       <td className="text-center px-3 py-3">

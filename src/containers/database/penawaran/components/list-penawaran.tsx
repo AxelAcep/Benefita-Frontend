@@ -5,6 +5,8 @@ import { FileText } from "lucide-react";
 import type { Penawaran } from "@/lib/services/perusahaan.service";
 import { useState } from "react";
 import { fetchWithAuth } from "@/lib/services/login.service";
+import { unduhBlob } from "@/lib/unduh";
+import { toast } from "sonner";
 import { PageSizeSelect } from "@/components/base/page-size-select";
 import { useTablePageSize } from "@/hooks/use-table-page-size";
 
@@ -16,7 +18,6 @@ interface Props {
   onSearch: (v: string) => void;
   onEdit: (p: Penawaran) => void;
   onDelete: (id: string) => void;
-  onUpload: (id: string, file: File) => Promise<any>;
   onRetry: () => void;
 }
 
@@ -28,7 +29,6 @@ export default function ListPenawaran({
   onSearch,
   onEdit,
   onDelete,
-  onUpload,
   onRetry,
 }: Props) {
   const [page, setPage] = useState(1);
@@ -53,15 +53,20 @@ export default function ListPenawaran({
     URL.revokeObjectURL(url);
   };
 
-  const handleUploadClick = (id: string) => {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".pdf,.doc,.docx,.xls,.xlsx";
-    input.onchange = async (e) => {
-      const file = (e.target as HTMLInputElement).files?.[0];
-      if (file) await onUpload(id, file);
-    };
-    input.click();
+  // Surat penawaran dibuat backend (nama & ttd pembuat penawaran).
+  const [mengunduh, setMengunduh] = useState<string | null>(null);
+  const handleSurat = async (id: string) => {
+    setMengunduh(id);
+    try {
+      const res = await fetchWithAuth(`${process.env.NEXT_PUBLIC_API_URL}/api/database/penawaran/${encodeURIComponent(id)}/surat`);
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message || "Gagal membuat surat penawaran.");
+      const nama = decodeURIComponent(/filename\*=UTF-8''([^;]+)/.exec(res.headers.get("Content-Disposition") ?? "")?.[1] ?? "Surat_Penawaran.pdf");
+      unduhBlob(await res.blob(), nama);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal membuat surat penawaran.");
+    } finally {
+      setMengunduh(null);
+    }
   };
 
   return (
@@ -154,21 +159,22 @@ export default function ListPenawaran({
                   </td>
                   <td className="px-4 py-3 text-xs text-right">
                     <div className="flex items-center justify-end gap-3">
-                      {row.filePath ? (
+                      {row.filePath && (
                         <button
                           onClick={() => handleDownload(row.filePath!)}
-                          className="text-emerald-500 hover:text-emerald-600 font-semibold flex items-center gap-1"
+                          className="text-zinc-500 hover:text-emerald-600 font-semibold flex items-center gap-1"
+                          title="File lama yang pernah di-upload"
                         >
-                          <Download size={12} /> Download
-                        </button>
-                      ) : (
-                        <button
-                          onClick={() => handleUploadClick(row.id)}
-                          className="text-zinc-400 hover:text-emerald-500 font-semibold text-[11px]"
-                        >
-                          Upload File
+                          <Download size={12} /> File
                         </button>
                       )}
+                      <button
+                        onClick={() => handleSurat(row.id)}
+                        disabled={mengunduh === row.id}
+                        className="text-emerald-500 hover:text-emerald-600 font-semibold flex items-center gap-1 disabled:opacity-50"
+                      >
+                        <Download size={12} /> {mengunduh === row.id ? "Membuat..." : "Download Surat"}
+                      </button>
                       <button
                         onClick={() => onEdit(row)}
                         className="text-emerald-500 hover:text-emerald-600 font-semibold flex items-center gap-1"

@@ -2,6 +2,7 @@
 
 import React from "react";
 import { SidebarToggle } from "@/components/sidebar-toggle";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 import { generatePastelBg, generatePastelText } from "@/lib/pastelColor";
 
 interface BreadcrumbItem {
@@ -83,6 +84,7 @@ export default function Header({
             {subtitle ?? `Hari ini: ${today}`}
           </p>
         </div>
+        <ThemeSwitcher />
       </div>
 
       <div className="flex items-center gap-2 shrink-0">

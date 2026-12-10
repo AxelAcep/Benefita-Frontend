@@ -26,6 +26,7 @@ import type { LokasiSekolahFormData } from "./card-lokasi-sekolah";
 import type { InformasiSekolahDetailFormData } from "./card-infromasi-sekolah-detail";
 
 import type FormState from "../[id]/page";
+import { useRole } from "@/hooks/use-role";
 
 // ─────────────────────────────────────────────
 // SHARED UI PRIMITIVES
@@ -578,6 +579,8 @@ export function ModalPropertiFinansial({
   onClose,
   onSave,
 }: ModalPropertiFinansialProps) {
+  // Prioritas MA/NN hanya boleh diubah Super Admin/Admin (dijaga juga di backend).
+  const { isAdmin } = useRole();
   const [form, setForm] = useState<PropertiFinansialFormData>(initialData);
 
   useEffect(() => {
@@ -675,6 +678,7 @@ export function ModalPropertiFinansial({
         label="Prioritas (MA/NN)"
         value={form.prioritasMANN}
         onChange={(v) => setField("prioritasMANN", v)}
+        disabled={!isAdmin}
         placeholder="Belum ada data"
       />
       <FormInput

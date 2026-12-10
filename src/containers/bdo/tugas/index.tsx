@@ -28,17 +28,21 @@ export default function TugasContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_v, _row, i) => (m.page - 1) * pageSize + i + 1,
     },
     {
       key: "tanggalInput",
       label: "Tanggal",
+      sticky: 96,
       render: (_v, row) => tanggal(row.tanggalInput),
     },
-    { key: "kegiatan", label: "Kegiatan", className: "whitespace-normal" },
+    // No sampai PIC nempel di kiri; sisanya scroll ke samping.
+    { key: "kegiatan", label: "Kegiatan", sticky: "clamp(180px, 22vw, 340px)", className: "whitespace-normal" },
     {
       key: "pic",
       label: "PIC",
+      sticky: 140,
       // picNama menyimpan nama mentah data lama, dipakai bila pegawainya
       // tidak ketemu saat migrasi.
       render: (_v, row) => row.pic?.nama ?? row.picNama ?? "-",
@@ -115,6 +119,7 @@ export default function TugasContainer() {
       {m.error ? <p className="mb-3 text-sm text-red-600">{m.error}</p> : null}
 
       <DataTable
+        fitScreen
         columns={columns}
         data={m.data}
         isLoading={m.loading}

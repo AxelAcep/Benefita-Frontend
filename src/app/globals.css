@@ -123,6 +123,11 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* Semua link bergaris bawah supaya jelas bisa diklik. Link yang tampil
+     sebagai tombol/menu (sidebar, tombol solid) pakai `no-underline`. */
+  a {
+    @apply underline underline-offset-2;
+  }
 }
 
 .scrollbar-custom::-webkit-scrollbar {
@@ -140,4 +145,143 @@
 
 .scrollbar-custom::-webkit-scrollbar-thumb:hover {
   background: #d4d4d8;
+}
+/* ── Tema "Berwarna" ─────────────────────────────────────────────
+   Menimpa palet Tailwind v4 (semua utility membaca --color-*), jadi
+   komponen tidak perlu diubah. Abu-abu diberi rona biru-ungu, aksen
+   dibuat lebih pekat. */
+html[data-theme="warna"] {
+  /* Putih murni diganti putih berona supaya card/header menyatu dengan latar. */
+  --color-white: oklch(0.985 0.012 265);
+  --background: oklch(0.985 0.012 265);
+  --card: oklch(0.985 0.012 265);
+  --popover: oklch(0.985 0.012 265);
+  --sidebar: oklch(0.965 0.025 265);
+  --secondary: oklch(0.95 0.03 265);
+  --muted: oklch(0.95 0.03 265);
+  --border: oklch(0.9 0.045 265);
+  --input: oklch(0.9 0.045 265);
+  --color-zinc-50: oklch(0.975 0.015 265);
+  --color-zinc-100: oklch(0.95 0.03 265);
+  --color-zinc-200: oklch(0.9 0.045 265);
+  --color-zinc-300: oklch(0.83 0.06 265);
+  --color-zinc-400: oklch(0.62 0.09 265);
+  --color-zinc-500: oklch(0.5 0.1 265);
+  --color-zinc-600: oklch(0.42 0.11 265);
+  --color-zinc-700: oklch(0.36 0.11 265);
+  --color-zinc-800: oklch(0.28 0.1 265);
+  --color-zinc-900: oklch(0.22 0.08 265);
+  --color-emerald-50: oklch(0.96 0.05 165);
+  --color-emerald-100: oklch(0.92 0.1 165);
+  --color-emerald-500: oklch(0.65 0.2 160);
+  --color-emerald-600: oklch(0.56 0.19 160);
+  --color-emerald-700: oklch(0.47 0.16 160);
+  --color-blue-100: oklch(0.9 0.07 250);
+  --color-blue-700: oklch(0.45 0.22 262);
+  --color-purple-100: oklch(0.9 0.08 305);
+  --color-yellow-100: oklch(0.95 0.12 100);
+}
+
+/* ── Tema "Gelap" ────────────────────────────────────────────────
+   Skala zinc dibalik (100 = latar halaman, white = card), latar pastel
+   (x-50/100/200) jadi gelap berona, teks berwarna (x-700/800/900) jadi
+   terang. Warna 300–600 dibiarkan karena sudah terbaca di dua latar. */
+html[data-theme="gelap"] {
+  color-scheme: dark;
+  --color-white: oklch(0.3 0.006 265);
+  --color-zinc-50: oklch(0.33 0.006 265);
+  --color-zinc-100: oklch(0.255 0.005 265);
+  --color-zinc-200: oklch(0.39 0.008 265);
+  --color-zinc-300: oklch(0.47 0.01 265);
+  --color-zinc-400: oklch(0.62 0.012 265);
+  --color-zinc-500: oklch(0.7 0.012 265);
+  --color-zinc-600: oklch(0.78 0.01 265);
+  --color-zinc-700: oklch(0.86 0.008 265);
+  --color-zinc-800: oklch(0.92 0.005 265);
+  --color-zinc-900: oklch(0.96 0.003 265);
+  --background: oklch(0.255 0.005 265);
+  --foreground: oklch(0.96 0.003 265);
+  --card: oklch(0.3 0.006 265);
+  --card-foreground: oklch(0.96 0.003 265);
+  --popover: oklch(0.3 0.006 265);
+  --popover-foreground: oklch(0.96 0.003 265);
+  --sidebar: oklch(0.28 0.006 265);
+  --sidebar-foreground: oklch(0.9 0.005 265);
+  --secondary: oklch(0.35 0.008 265);
+  --muted: oklch(0.35 0.008 265);
+  --muted-foreground: oklch(0.7 0.012 265);
+  --border: oklch(0.39 0.008 265);
+  --input: oklch(0.39 0.008 265);
+  --color-emerald-50: oklch(0.33 0.03 165);
+  --color-emerald-100: oklch(0.37 0.05 165);
+  --color-emerald-200: oklch(0.44 0.07 165);
+  --color-emerald-700: oklch(0.8 0.12 165);
+  --color-emerald-800: oklch(0.86 0.1 165);
+  --color-emerald-900: oklch(0.92 0.07 165);
+  --color-green-50: oklch(0.33 0.03 150);
+  --color-green-100: oklch(0.37 0.05 150);
+  --color-green-200: oklch(0.44 0.07 150);
+  --color-green-700: oklch(0.8 0.12 150);
+  --color-green-800: oklch(0.86 0.1 150);
+  --color-green-900: oklch(0.92 0.07 150);
+  --color-teal-50: oklch(0.33 0.03 185);
+  --color-teal-100: oklch(0.37 0.05 185);
+  --color-teal-200: oklch(0.44 0.07 185);
+  --color-teal-700: oklch(0.8 0.12 185);
+  --color-teal-800: oklch(0.86 0.1 185);
+  --color-teal-900: oklch(0.92 0.07 185);
+  --color-blue-50: oklch(0.33 0.03 255);
+  --color-blue-100: oklch(0.37 0.05 255);
+  --color-blue-200: oklch(0.44 0.07 255);
+  --color-blue-700: oklch(0.8 0.12 255);
+  --color-blue-800: oklch(0.86 0.1 255);
+  --color-blue-900: oklch(0.92 0.07 255);
+  --color-sky-50: oklch(0.33 0.03 235);
+  --color-sky-100: oklch(0.37 0.05 235);
+  --color-sky-200: oklch(0.44 0.07 235);
+  --color-sky-700: oklch(0.8 0.12 235);
+  --color-sky-800: oklch(0.86 0.1 235);
+  --color-sky-900: oklch(0.92 0.07 235);
+  --color-indigo-50: oklch(0.33 0.03 275);
+  --color-indigo-100: oklch(0.37 0.05 275);
+  --color-indigo-200: oklch(0.44 0.07 275);
+  --color-indigo-700: oklch(0.8 0.12 275);
+  --color-indigo-800: oklch(0.86 0.1 275);
+  --color-indigo-900: oklch(0.92 0.07 275);
+  --color-purple-50: oklch(0.33 0.03 300);
+  --color-purple-100: oklch(0.37 0.05 300);
+  --color-purple-200: oklch(0.44 0.07 300);
+  --color-purple-700: oklch(0.8 0.12 300);
+  --color-purple-800: oklch(0.86 0.1 300);
+  --color-purple-900: oklch(0.92 0.07 300);
+  --color-pink-50: oklch(0.33 0.03 350);
+  --color-pink-100: oklch(0.37 0.05 350);
+  --color-pink-200: oklch(0.44 0.07 350);
+  --color-pink-700: oklch(0.8 0.12 350);
+  --color-pink-800: oklch(0.86 0.1 350);
+  --color-pink-900: oklch(0.92 0.07 350);
+  --color-red-50: oklch(0.33 0.03 25);
+  --color-red-100: oklch(0.37 0.05 25);
+  --color-red-200: oklch(0.44 0.07 25);
+  --color-red-700: oklch(0.8 0.12 25);
+  --color-red-800: oklch(0.86 0.1 25);
+  --color-red-900: oklch(0.92 0.07 25);
+  --color-orange-50: oklch(0.33 0.03 50);
+  --color-orange-100: oklch(0.37 0.05 50);
+  --color-orange-200: oklch(0.44 0.07 50);
+  --color-orange-700: oklch(0.8 0.12 50);
+  --color-orange-800: oklch(0.86 0.1 50);
+  --color-orange-900: oklch(0.92 0.07 50);
+  --color-amber-50: oklch(0.33 0.03 75);
+  --color-amber-100: oklch(0.37 0.05 75);
+  --color-amber-200: oklch(0.44 0.07 75);
+  --color-amber-700: oklch(0.8 0.12 75);
+  --color-amber-800: oklch(0.86 0.1 75);
+  --color-amber-900: oklch(0.92 0.07 75);
+  --color-yellow-50: oklch(0.33 0.03 95);
+  --color-yellow-100: oklch(0.37 0.05 95);
+  --color-yellow-200: oklch(0.44 0.07 95);
+  --color-yellow-700: oklch(0.8 0.12 95);
+  --color-yellow-800: oklch(0.86 0.1 95);
+  --color-yellow-900: oklch(0.92 0.07 95);
 }

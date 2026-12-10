@@ -63,6 +63,7 @@ export default function AsapContainer() {
       ) : null}
 
       <DataTable
+        fitScreen
         columns={columns}
         data={m.data}
         isLoading={m.loading}

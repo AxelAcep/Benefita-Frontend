@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { Banknote, ChevronDown, Pencil } from "lucide-react";
 import FormInput from "@/components/base/form-input";
+import { useRole } from "@/hooks/use-role";
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -80,6 +81,8 @@ export default function CardPropertiFinansial({
   isEdit = false,
   onEdit,
 }: CardPropertiFinansialProps) {
+  // Prioritas MA/NN hanya boleh diubah Super Admin/Admin (dijaga juga di backend).
+  const { isAdmin } = useRole();
   const [isOpen, setIsOpen] = useState(true);
 
   const [form, setForm] = useState<PropertiFinansialFormData>({
@@ -260,7 +263,7 @@ export default function CardPropertiFinansial({
                 value={form.prioritasMANN}
                 onChange={(v) => setField("prioritasMANN", v)}
                 placeholder="Belum ada data"
-                disabled={isLocked}
+                disabled={isLocked || !isAdmin}
               />
               <FormInput
                 label="Prioritas (AE)"

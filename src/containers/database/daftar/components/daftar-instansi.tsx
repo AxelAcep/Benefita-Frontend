@@ -18,9 +18,17 @@ export function DaftarInstansi({ slug, label, jenisInstansi }: {
   const m = useResource<Perusahaan>(databaseDaftarService, { limit: pageSize, filter: { jenisInstansi, milikSaya: "" } });
   const base = `/database/${slug}`;
   const columns: ColumnDef<Perusahaan>[] = [
-    { key: "no", label: "No", render: (_v, _row, i) => (m.page - 1) * m.limit + i + 1 },
-    { key: "nama", label: "Perusahaan/Instansi", className: "font-medium min-w-48 whitespace-normal" },
-    { key: "alamatPusat", label: "Alamat Pusat", className: "min-w-48 whitespace-normal" },
+    { key: "no", label: "No", sticky: "auto", render: (_v, _row, i) => (m.page - 1) * m.limit + i + 1 },
+    // No sampai Perusahaan nempel di kiri saat tabel di-scroll ke samping.
+    { key: "nama", label: "Perusahaan/Instansi", sticky: "clamp(180px, 22vw, 340px)", className: "font-medium leading-relaxed" },
+    // Lebar dikunci di div (max-width pada <td> diabaikan browser) supaya
+    // alamat panjang turun ke bawah, bukan melebarkan tabel.
+    {
+      key: "alamatPusat",
+      label: "Alamat Pusat",
+      className: "whitespace-normal",
+      render: (v) => <div className="w-[280px] leading-relaxed wrap-anywhere">{String(v || "-")}</div>,
+    },
     { key: "noTelp", label: "No. Telp", className: "min-w-28 whitespace-normal break-words" },
     {
       key: "detail",
@@ -42,6 +50,7 @@ export function DaftarInstansi({ slug, label, jenisInstansi }: {
         </div>
       )}
       <DataTable
+        fitScreen
         columns={columns}
         data={m.error ? [] : m.data}
         totalData={m.error ? 0 : m.total}
@@ -56,7 +65,7 @@ export function DaftarInstansi({ slug, label, jenisInstansi }: {
         emptyMessage={m.error ? "Data gagal dimuat." : undefined}
         filterSlot={<MilikSayaToggle aktif={m.filter.milikSaya === "1"} onChange={(aktif) => m.setFilter("milikSaya", aktif ? "1" : "")} />}
         actionSlot={
-          <Link href={`${base}/create`} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
+          <Link href={`${base}/create`} className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-2 no-underline text-xs font-semibold text-white hover:bg-emerald-700">
             <Plus className="size-4" /> Tambah Data
           </Link>
         }

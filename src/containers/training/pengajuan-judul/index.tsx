@@ -32,6 +32,7 @@ export default function PengajuanJudulContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
           {(m.page - 1) * pageSize + i + 1}
@@ -42,15 +43,19 @@ export default function PengajuanJudulContainer() {
       key: "judulTraining",
       label: "Judul Training",
       sortable: true,
-      className: "max-w-[220px] whitespace-normal",
+      // No sampai Perusahaan nempel di kiri; judul maksimal 3 baris.
+      sticky: "clamp(200px, 22vw, 320px)",
       render: (v) => (
-        <span className="font-semibold text-zinc-700">{String(v)}</span>
+        <span className="line-clamp-3 leading-relaxed font-semibold text-zinc-700" title={String(v)}>
+          {String(v)}
+        </span>
       ),
     },
     {
       key: "jumlahHari",
       label: "Jml Hari",
       sortable: true,
+      sticky: 72,
       headerClassName: "text-center",
       className: "text-center",
     },
@@ -58,7 +63,8 @@ export default function PengajuanJudulContainer() {
       key: "perusahaan",
       label: "Perusahaan/Instansi",
       sortable: true,
-      className: "max-w-[180px] whitespace-normal",
+      sticky: "clamp(180px, 20vw, 300px)",
+      className: "leading-relaxed",
       render: (_v, row) => row.perusahaan ?? "-",
     },
     { key: "namaKontak", label: "Nama Kontak", render: (v) => String(v || "-") },
@@ -140,6 +146,7 @@ export default function PengajuanJudulContainer() {
 
       <div className="space-y-4">
         <DataTable
+          fitScreen
           columns={columns}
           data={m.data}
           totalData={m.total}

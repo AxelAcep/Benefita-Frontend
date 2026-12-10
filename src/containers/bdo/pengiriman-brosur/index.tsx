@@ -10,9 +10,10 @@ import { usePengirimanBrosurManage } from "./manage";
 const JUDUL = "Pengiriman Brosur (POS)";
 
 const columns: ColumnDef<PengirimanBrosur>[] = [
-  { key: "tanggalKirim", label: "Tanggal kirim", render: (_value, row) => row.tanggalKirim ? new Date(row.tanggalKirim).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" }) : "–" },
-  { key: "acc", label: "ACC", className: "font-medium" },
-  { key: "nama", label: "Nama" },
+  { key: "tanggalKirim", label: "Tanggal kirim", sticky: 96, render: (_value, row) => row.tanggalKirim ? new Date(row.tanggalKirim).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" }) : "–" },
+  { key: "acc", label: "ACC", sticky: 110, className: "font-medium" },
+  // Tanggal kirim sampai Nama nempel di kiri; sisanya scroll ke samping.
+  { key: "nama", label: "Nama", sticky: 180 },
   { key: "jabatan", label: "Jabatan" },
   { key: "perusahaan", label: "Perusahaan/Instansi", className: "font-semibold", render: (_value, row) => <PerusahaanLink {...row} label={row.perusahaan} /> },
   { key: "followUp", label: "Follow Up", className: "whitespace-normal" },
@@ -30,6 +31,7 @@ export default function PengirimanBrosurContainer() {
       </div>
       {m.error && <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p>}
       <DataTable
+        fitScreen
         columns={columns}
         data={m.error ? [] : m.data}
         isLoading={m.loading}

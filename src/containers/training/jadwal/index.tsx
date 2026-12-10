@@ -33,22 +33,36 @@ export default function JadwalTrainingContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
           {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
-    { key: "noJadwal", label: "No. Jadwal", sortable: true },
+    { key: "noJadwal", label: "No. Jadwal", sortable: true, sticky: 96 },
     {
       key: "tglMulai",
       label: "Tgl. Mulai",
       sortable: true,
+      sticky: 96,
       render: (v) => tanggal(v as string | null),
     },
-    { key: "kodePelatihan", label: "Kode", sortable: true },
-    { key: "jenisTraining", label: "Jenis", sortable: true },
-    { key: "judulLengkap", label: "Judul Training", sortable: true },
+    { key: "kodePelatihan", label: "Kode", sortable: true, sticky: 96 },
+    { key: "jenisTraining", label: "Jenis", sortable: true, sticky: 88 },
+    // No sampai Judul nempel di kiri. Judul turun baris, maksimal 3 baris;
+    // judul lengkap ada di tooltip.
+    {
+      key: "judulLengkap",
+      label: "Judul Training",
+      sortable: true,
+      sticky: "clamp(220px, 24vw, 360px)",
+      render: (v) => (
+        <span className="line-clamp-3 leading-relaxed" title={(v as string | null) ?? undefined}>
+          {(v as string | null) ?? "-"}
+        </span>
+      ),
+    },
     {
       key: "biaya",
       label: "Biaya (Rupiah)",
@@ -130,6 +144,7 @@ export default function JadwalTrainingContainer() {
     >
       <div className="space-y-4">
         <DataTable
+          fitScreen
           columns={columns}
           data={m.data}
           totalData={m.total}

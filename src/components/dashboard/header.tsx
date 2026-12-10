@@ -2,6 +2,7 @@
 import { LayoutList, BarChart2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { SidebarToggle } from "@/components/sidebar-toggle";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 type ViewMode = "table" | "chart";
 interface Props {
@@ -31,11 +32,12 @@ export default function DashboardHeader({ viewMode, onViewModeChange }: Props) {
       <div className="flex min-w-0 items-center gap-3">
         <SidebarToggle />
         <div className="min-w-0">
-        <h1 className="text-black font-bold text-base leading-tight">
+        <h1 className="text-zinc-900 font-bold text-base leading-tight">
           Dashboard
         </h1>
         <p className="text-zinc-400 text-xs mt-0.5 truncate">{today}</p>
         </div>
+        <ThemeSwitcher />
       </div>
 
       {/* Kanan: Switch + User */}

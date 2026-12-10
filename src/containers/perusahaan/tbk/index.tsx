@@ -9,6 +9,25 @@ import TablePagination from "@/components/base/table-pagination";
 import TableLoading from "@/components/base/table-loading";
 import { usePerusahaanTbkManage } from "./manage";
 
+// No, No Induk, Perusahaan, Acc nempel di kiri; sisanya scroll ke samping.
+// Lebar Perusahaan ikut layar (22vw) tapi dibatasi 180–340px; pakai vw
+// (bukan %) karena offset `left` kolom Acc dihitung dari nilai yang sama.
+const W_NO = 72; // muat nomor urut 5 digit
+const W_NO_INDUK = 100;
+const W_PERUSAHAAN = "clamp(180px, 22vw, 340px)";
+const W_ACC = 128;
+const fix = (w: number | string) => ({ width: w, minWidth: w, maxWidth: w });
+const STICKY = {
+  no: { left: 0, ...fix(W_NO) },
+  noInduk: { left: W_NO, ...fix(W_NO_INDUK) },
+  perusahaan: { left: W_NO + W_NO_INDUK, ...fix(W_PERUSAHAAN) },
+  acc: { left: `calc(${W_NO + W_NO_INDUK}px + ${W_PERUSAHAAN})`, ...fix(W_ACC) },
+};
+const stickyThCls = "sticky z-[5] bg-zinc-50";
+const stickyTdCls = "sticky z-[5] bg-white group-hover:bg-zinc-50";
+const stickyBatasCls =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+
 function formatTanggal(iso: string | null) {
   if (!iso) return <span className="text-zinc-300">-</span>;
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -45,7 +64,7 @@ export default function PerusahaanTbkContainer() {
         { label: "Daftar Perusahaan TBK" },
       ]}
     >
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         {/* Toolbar */}
         <div className="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="font-bold text-zinc-800 text-sm">
@@ -76,20 +95,20 @@ export default function PerusahaanTbkContainer() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[900px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
+                <th style={STICKY.no} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   No
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-24">
+                <th style={STICKY.noInduk} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   No Induk
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-44">
+                <th style={STICKY.perusahaan} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   Perusahaan/Instansi
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-center w-32">
+                <th style={STICKY.acc} className={`${stickyThCls} ${stickyBatasCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-center`}>
                   Acc
                 </th>
                 <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-44">
@@ -136,21 +155,21 @@ export default function PerusahaanTbkContainer() {
                 data.map((row, i) => (
                   <tr
                     key={row.noInduk}
-                    className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
+                    className="group border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
                   >
-                    <td className="px-4 py-3 text-xs text-zinc-400 align-top">
+                    <td style={STICKY.no} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-400 align-top`}>
                       {(page - 1) * pagination.pageSize + i + 1}
                     </td>
-                    <td className="px-4 py-3 text-xs align-top whitespace-nowrap">
+                    <td style={STICKY.noInduk} className={`${stickyTdCls} px-4 py-3 text-xs align-top wrap-anywhere`}>
                       <Anchor
                         name={row.noInduk}
                         route={`/database/perusahaan/${row.noInduk}`}
                       />
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-700 align-top max-w-[180px] truncate">
+                    <td style={STICKY.perusahaan} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-700 align-top leading-relaxed wrap-anywhere`}>
                       <Dash>{row.namaPerusahaan}</Dash>
                     </td>
-                    <td className="px-3 py-3 text-center text-xs text-zinc-600 align-top max-w-[160px] truncate">
+                    <td style={STICKY.acc} className={`${stickyTdCls} ${stickyBatasCls} px-3 py-3 text-center text-xs text-zinc-600 align-top wrap-anywhere`}>
                       <Dash>{row.acc}</Dash>
                     </td>
                     <td className="px-4 py-3 text-xs text-zinc-600 align-top whitespace-nowrap">

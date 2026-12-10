@@ -15,9 +15,11 @@ export default function RekapBulananContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_value, _row, i) => (m.page - 1) * m.pageSize + i + 1,
     },
-    { key: "nama", label: "Nama AE" },
+    // No sampai Nama AE nempel di kiri; kolom tanggal scroll ke samping.
+    { key: "nama", label: "Nama AE", sticky: 160 },
     ...m.hari.map((hari): ColumnDef<RekapDailyAE> => ({
       key: `hari-${hari}`,
       label: String(hari),
@@ -47,6 +49,7 @@ export default function RekapBulananContainer() {
       </div>
       {m.error && <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p>}
       <DataTable
+        fitScreen
         columns={columns}
         data={m.error ? [] : m.data}
         isLoading={m.loading}

@@ -37,6 +37,24 @@ export default function JadwalFix() {
             <Download className="w-3.5 h-3.5" />
             Download Flyer Jadwal Training
           </button>
+          <a
+            href="/jadwal-tahunan"
+            target="_blank"
+            rel="noopener"
+            className="mr-2 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-emerald-500 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors whitespace-nowrap no-underline"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Jadwal Tahunan
+          </a>
+          {/* ponytail: file statis di public/, ganti file-nya saat company profile diperbarui. */}
+          <a
+            href="/company-profile/Company Profile Benefita.pdf"
+            download
+            className="mr-2 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-emerald-500 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors whitespace-nowrap no-underline"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Company Profile
+          </a>
           {(["Q1", "Q2", "Q3", "Q4"] as Quarter[]).map((q) => (
             <button
               key={q}

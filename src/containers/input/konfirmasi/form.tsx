@@ -4,12 +4,16 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { SelectInput, TextInput } from "@/components/base/form-field";
+import { SelectInput, TextInput, TextArea } from "@/components/base/form-field";
 import type { PesertaTraining } from "@/lib/services/input.service";
+import { UnduhSuratKonfirmasi } from "./surat-konfirmasi";
 import type { Konfirmasi, UpdateKonfirmasiRequest } from "@/lib/types/konfirmasi";
 
 const schema = z.object({
   metode: z.string().trim().min(1, "Pilih metode."),
+  lokasiTraining: z.string().trim().max(2000),
+  alamatLokasi: z.string().trim().max(2000),
+  kotaTraining: z.string().trim().max(2000),
   tanggalPelatihan: z.union([z.literal(""), z.iso.date()]),
   kepada: z.string().trim(),
   jabatan: z.string().trim(),
@@ -28,10 +32,15 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
   const [error, setError] = useState<string | null>(null);
   const metode = konfirmasi?.metode || peserta.metode || peserta.jadwalTraining.metode || "Offline";
   const pilihan = [...new Set(["Offline", "Online", metode])];
+  const lokasiJadwal = peserta.jadwalTraining.lokasiDetail?.trim() || "";
+  const kotaJadwal = peserta.jadwalTraining.kota?.trim() || "";
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       metode,
+      lokasiTraining: konfirmasi ? konfirmasi.lokasiTraining ?? "" : lokasiJadwal.toLowerCase() === kotaJadwal.toLowerCase() ? "" : lokasiJadwal,
+      alamatLokasi: konfirmasi?.alamatLokasi ?? "",
+      kotaTraining: konfirmasi ? konfirmasi.kotaTraining ?? "" : kotaJadwal,
       tanggalPelatihan: (konfirmasi?.tanggalPelatihan ?? peserta.jadwalTraining.tglMulai)?.split("T")[0] ?? "",
       kepada: konfirmasi?.kepada ?? "Pimpinan",
       jabatan: konfirmasi?.jabatan ?? peserta.jabatan ?? "",
@@ -50,6 +59,9 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
     try {
       await simpan({
         metode: values.metode,
+        lokasiTraining: values.lokasiTraining,
+        alamatLokasi: values.alamatLokasi,
+        kotaTraining: values.kotaTraining,
         tanggalPelatihan: values.tanggalPelatihan || undefined,
         kepada: values.kepada || undefined,
         jabatan: values.jabatan || undefined,
@@ -69,6 +81,11 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
       <fieldset disabled={isSubmitting} className="grid gap-4 sm:grid-cols-2">
         <SelectInput label="Metode" opsi={pilihan.map((value) => ({ label: value, value }))} {...register("metode")} error={errors.metode?.message} />
         <TextInput label="Tanggal Pelatihan" type="date" optional {...register("tanggalPelatihan")} error={errors.tanggalPelatihan?.message} />
+        <TextInput label="Lokasi Training" placeholder="Nama hotel, gedung, atau tempat pelatihan" optional {...register("lokasiTraining")} error={errors.lokasiTraining?.message} />
+        <TextInput label="Kota Training" placeholder="Contoh: Jakarta" optional {...register("kotaTraining")} error={errors.kotaTraining?.message} />
+        <div className="sm:col-span-2">
+          <TextArea label="Alamat Lokasi" placeholder="Alamat lengkap lokasi training" optional {...register("alamatLokasi")} error={errors.alamatLokasi?.message} />
+        </div>
         <TextInput label="Kepada" optional {...register("kepada")} />
         <TextInput label="Jabatan" optional {...register("jabatan")} />
         <TextInput label="Kontak" optional {...register("kontak")} />
@@ -85,9 +102,12 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
       </fieldset>
       {fileUrl && <a href={fileUrl} target="_blank" rel="noreferrer" className="block text-sm font-medium text-emerald-700 underline">Lihat lampiran tersimpan</a>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-      <button type="submit" disabled={isSubmitting} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
-        {isSubmitting ? "Menyimpan..." : "Simpan Konfirmasi"}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="submit" disabled={isSubmitting} className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+          {isSubmitting ? "Menyimpan..." : "Simpan Konfirmasi"}
+        </button>
+        {konfirmasi && <UnduhSuratKonfirmasi konfirmasiId={konfirmasi.id} />}
+      </div>
     </form>
   );
 }

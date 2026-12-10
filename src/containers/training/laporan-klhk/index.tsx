@@ -28,7 +28,7 @@ export default function LaporanKlhkContainer() {
         { label: "Laporan KLHK" },
       ]}
     >
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         <div className="px-5 py-3 border-b border-zinc-100 flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
             <div className="w-6 h-6 rounded-lg bg-emerald-50 flex items-center justify-center">
@@ -86,9 +86,9 @@ export default function LaporanKlhkContainer() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[720px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
                 <th className={`${TH} text-left w-10`}>No</th>
                 <th className={`${TH} text-left w-36`}>Tgl Ujian</th>

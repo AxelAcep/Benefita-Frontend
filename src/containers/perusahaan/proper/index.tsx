@@ -16,6 +16,28 @@ import { MilikSayaToggle } from "@/components/base/milik-saya-toggle";
 // Constants
 // ---------------------------------------------------------------------------
 
+// No sampai Acc nempel di kiri; sisanya scroll ke samping. Lebar Perusahaan
+// ikut layar (22vw) tapi dibatasi 180–340px; pakai vw (bukan %) karena offset
+// `left` kolom sesudahnya dihitung dari nilai yang sama.
+const W_PERUSAHAAN = "clamp(180px, 22vw, 340px)";
+const fix = (w: number | string) => ({ width: w, minWidth: w, maxWidth: w });
+// [No, No Induk] lalu Perusahaan, lalu [ENV, CSR, TSM, EPM, Acc]
+const W_KIRI = [72, 100];
+const W_KANAN = [56, 56, 56, 56, 112];
+const sumKiri = W_KIRI.reduce((a, b) => a + b, 0);
+const STICKY = [
+  ...W_KIRI.map((w, i) => ({ left: W_KIRI.slice(0, i).reduce((a, b) => a + b, 0), ...fix(w) })),
+  { left: sumKiri, ...fix(W_PERUSAHAAN) },
+  ...W_KANAN.map((w, i) => ({
+    left: `calc(${sumKiri + W_KANAN.slice(0, i).reduce((a, b) => a + b, 0)}px + ${W_PERUSAHAAN})`,
+    ...fix(w),
+  })),
+];
+const stickyThCls = "sticky z-[5]";
+const stickyTdCls = "sticky z-[5] bg-white group-hover:bg-zinc-50";
+const stickyBatasCls =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+
 const PERINGKAT_OPTIONS: { value: PeringkatProper; label: string }[] = [
   { value: "EMAS", label: "Emas" },
   { value: "HIJAU", label: "Hijau" },
@@ -82,7 +104,7 @@ export default function PerusahaanProperContainer() {
         { label: "Daftar Perusahaan PROPER" },
       ]}
     >
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         {/* Toolbar */}
         <div className="px-5 py-3 border-b border-zinc-100">
           <div className="flex flex-wrap items-center gap-4">
@@ -181,32 +203,32 @@ export default function PerusahaanProperContainer() {
         )}
 
         {/* Table */}
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[1200px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
+                <th style={STICKY[0]} className={`${stickyThCls} bg-zinc-50 px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   No
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-24">
+                <th style={STICKY[1]} className={`${stickyThCls} bg-zinc-50 px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   No Induk
                 </th>
-                <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-36">
+                <th style={STICKY[2]} className={`${stickyThCls} bg-zinc-50 px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                   Perusahaan/Instansi
                 </th>
-                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-blue-100 text-blue-700">
+                <th style={STICKY[3]} className={`${stickyThCls} px-3 py-2 text-[10px] font-bold text-center bg-blue-100 text-blue-700`}>
                   ENV
                 </th>
-                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-emerald-100 text-emerald-800">
+                <th style={STICKY[4]} className={`${stickyThCls} px-3 py-2 text-[10px] font-bold text-center bg-emerald-100 text-emerald-800`}>
                   CSR
                 </th>
-                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-purple-100 text-purple-800">
+                <th style={STICKY[5]} className={`${stickyThCls} px-3 py-2 text-[10px] font-bold text-center bg-purple-100 text-purple-800`}>
                   TSM
                 </th>
-                <th className="px-3 py-2 text-[10px] font-bold text-center w-14 bg-yellow-100 text-yellow-800">
+                <th style={STICKY[6]} className={`${stickyThCls} px-3 py-2 text-[10px] font-bold text-center bg-yellow-100 text-yellow-800`}>
                   EPM
                 </th>
-                <th className="px-3 py-2 text-[10px] font-semibold text-zinc-400 text-center w-28">
+                <th style={STICKY[7]} className={`${stickyThCls} ${stickyBatasCls} bg-zinc-50 px-3 py-2 text-[10px] font-semibold text-zinc-400 text-center`}>
                   Acc
                 </th>
                 <th className="px-3 py-2 text-[10px] font-semibold text-zinc-400 text-left w-80">
@@ -260,33 +282,33 @@ export default function PerusahaanProperContainer() {
                 data.map((row, i) => (
                   <tr
                     key={row.noInduk}
-                    className="border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
+                    className="group border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors"
                   >
-                    <td className="px-4 py-3 text-xs text-zinc-400 align-top">
+                    <td style={STICKY[0]} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-400 align-top`}>
                       {(page - 1) * pagination.pageSize + i + 1}
                     </td>
-                    <td className="px-4 py-3 text-xs align-top whitespace-nowrap">
+                    <td style={STICKY[1]} className={`${stickyTdCls} px-4 py-3 text-xs align-top wrap-anywhere`}>
                       <Anchor
                         name={row.noInduk}
                         route={`/database/perusahaan/${row.noInduk}`}
                       />
                     </td>
-                    <td className="px-4 py-3 text-xs text-zinc-700 align-top max-w-[140px] truncate">
+                    <td style={STICKY[2]} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-700 align-top leading-relaxed wrap-anywhere`}>
                       <Dash>{row.namaPerusahaan}</Dash>
                     </td>
-                    <td className="px-3 py-3 text-center align-top">
+                    <td style={STICKY[3]} className={`${stickyTdCls} px-3 py-3 text-center align-top`}>
                       <AksesBadge val={row.env} color={AKSES_COLOR.env} />
                     </td>
-                    <td className="px-3 py-3 text-center align-top">
+                    <td style={STICKY[4]} className={`${stickyTdCls} px-3 py-3 text-center align-top`}>
                       <AksesBadge val={row.csr} color={AKSES_COLOR.csr} />
                     </td>
-                    <td className="px-3 py-3 text-center align-top">
+                    <td style={STICKY[5]} className={`${stickyTdCls} px-3 py-3 text-center align-top`}>
                       <AksesBadge val={row.tsm} color={AKSES_COLOR.tsm} />
                     </td>
-                    <td className="px-3 py-3 text-center align-top">
+                    <td style={STICKY[6]} className={`${stickyTdCls} px-3 py-3 text-center align-top`}>
                       <AksesBadge val={row.epm} color={AKSES_COLOR.epm} />
                     </td>
-                    <td className="px-3 py-3 text-center text-xs text-zinc-600 align-top max-w-[160px] truncate">
+                    <td style={STICKY[7]} className={`${stickyTdCls} ${stickyBatasCls} px-3 py-3 text-center text-xs text-zinc-600 align-top wrap-anywhere`}>
                       <Dash>{row.acc}</Dash>
                     </td>
                     <td className="px-3 py-3 text-xs text-zinc-600 align-top leading-relaxed max-w-[320px]">

@@ -8,6 +8,19 @@ import Anchor from "@/components/base/anchor";
 import { usePermohonanHakAkses } from "@/hooks/use-perusahaan";
 import { useCan } from "@/hooks/use-can";
 
+// Kolom kiri nempel saat tabel di-scroll ke samping. Lebar Perusahaan ikut
+// layar (22vw) tapi dibatasi 180–340px; vw (bukan %) karena offset `left`
+// kolom sesudahnya dihitung dari nilai yang sama.
+const W_PERUSAHAAN = "clamp(180px, 22vw, 340px)";
+const fixW = (w: number | string) => ({ width: w, minWidth: w, maxWidth: w });
+const stickyThCls = "sticky z-[5] bg-zinc-50";
+const stickyTdCls = "sticky z-[5] bg-white";
+const stickyBatasCls =
+  "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
+const STICKY_NO = { left: 0, ...fixW(72) }; // muat nomor urut 5 digit
+const STICKY_INDUK = { left: 72, ...fixW(100) };
+const STICKY_INSTANSI = { left: 172, ...fixW(W_PERUSAHAAN) };
+
 export default function TabAlokasiAkun() {
   const {
     data,
@@ -39,7 +52,7 @@ export default function TabAlokasiAkun() {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
       {/* Toolbar */}
       <div className="px-5 py-4 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-3">
         <span className="font-bold text-zinc-800 text-sm flex items-center gap-2">
@@ -64,17 +77,17 @@ export default function TabAlokasiAkun() {
       )}
 
       {/* Table */}
-      <div className="overflow-x-auto">
+      <div className="min-h-0 flex-1 overflow-auto">
         <table className="w-full min-w-[900px]">
-          <thead>
+          <thead className="sticky top-0 z-10 bg-zinc-50">
             <tr className="border-b border-zinc-100 bg-zinc-50/60">
-              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
+              <th style={STICKY_NO} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                 No
               </th>
-              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+              <th style={STICKY_INDUK} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left`}>
                 No Induk
               </th>
-              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+              <th style={STICKY_INSTANSI} className={`${stickyThCls} px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left ${stickyBatasCls}`}>
                 Instansi
               </th>
               <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
@@ -125,12 +138,12 @@ export default function TabAlokasiAkun() {
                   key={row.id}
                   className="border-b border-zinc-50 hover:bg-zinc-50/40 transition-colors"
                 >
-                  <td className="px-4 py-3 text-xs text-zinc-400">
+                  <td style={STICKY_NO} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-400`}>
                     {(currentPage - 1) * pagination.limit + index + 1}
                   </td>
 
                   {/* No Induk */}
-                  <td className="px-4 py-3 text-xs">
+                  <td style={STICKY_INDUK} className={`${stickyTdCls} px-4 py-3 text-xs leading-relaxed wrap-anywhere`}>
                     <Anchor
                       name={row.kodePerusahaan}
                       route={`/database/perusahaan/${row.kodePerusahaan}`}
@@ -138,7 +151,7 @@ export default function TabAlokasiAkun() {
                   </td>
 
                   {/* Instansi */}
-                  <td className="px-4 py-3 text-xs text-zinc-700 font-medium">
+                  <td style={STICKY_INSTANSI} className={`${stickyTdCls} px-4 py-3 text-xs text-zinc-700 font-medium leading-relaxed wrap-anywhere ${stickyBatasCls}`}>
                     {row.namaPerusahaan}
                   </td>
 

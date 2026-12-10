@@ -63,13 +63,15 @@ export default function TabRekapDaily({ pribadi = false }: { pribadi?: boolean }
     {
       key: "createdAt",
       label: "Waktu",
-      className: "whitespace-nowrap",
+      sticky: 130,
       render: (_v, row) => formatWaktu.format(new Date(row.createdAt)),
     },
     {
       key: "perusahaan",
       label: "Perusahaan/Instansi",
-      className: "font-semibold whitespace-normal",
+      // Waktu sampai Perusahaan nempel di kiri.
+      sticky: "clamp(180px, 22vw, 340px)",
+      className: "font-semibold leading-relaxed",
       render: (_v, row) => {
         const nama = row.tabPerusahaan?.company ?? row.perusahaan ?? row.perusahaanId;
         return row.tabPerusahaan ? (
@@ -105,6 +107,7 @@ export default function TabRekapDaily({ pribadi = false }: { pribadi?: boolean }
     <>
       {m.error ? <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p> : null}
       <DataTable
+        fitScreen
         columns={columns}
         data={m.data}
         isLoading={m.loading}

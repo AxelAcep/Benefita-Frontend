@@ -4,6 +4,9 @@ export interface Konfirmasi {
   tanggalKonfirmasi: string;
   tanggalPelatihan: string | null;
   metode: string;
+  lokasiTraining: string | null;
+  alamatLokasi: string | null;
+  kotaTraining: string | null;
   kepada: string | null;
   kodePelatihan: string | null;
   namaPeserta: string;
@@ -14,7 +17,7 @@ export interface Konfirmasi {
   noIndukInstansi: string | null;
   noJadwal: string;
   pesertaTrainingId: number;
-  dibuatOlehId: string;
+  dibuatOlehId: string | null;
   createdAt: string;
   updatedAt: string;
   jadwalTraining: {
@@ -27,7 +30,7 @@ export interface Konfirmasi {
     tglSelesai: string | null;
   };
   pesertaTraining: { id: number; nama: string; jabatan: string | null };
-  dibuatOleh: { id: string; nama: string };
+  dibuatOleh: { id: string; nama: string } | null;
 }
 
 export interface KonfirmasiPagination {
@@ -45,6 +48,9 @@ export interface GetListKonfirmasiResponse {
 export interface CreateKonfirmasiRequest {
   pesertaTrainingId: number;
   metode: string;
+  lokasiTraining?: string;
+  alamatLokasi?: string;
+  kotaTraining?: string;
   tanggalPelatihan?: string;
   kepada?: string;
   namaPeserta?: string;

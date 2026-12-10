@@ -41,7 +41,7 @@ export default function ProperRingkasanContainer() {
         { label: "PROPER" },
       ]}
     >
-      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden flex flex-col max-h-[calc(100dvh-8rem)]">
         {/* Toolbar */}
         <div className="px-5 py-4 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
@@ -100,9 +100,9 @@ export default function ProperRingkasanContainer() {
         </div>
 
         {/* Table */}
-        <div className="overflow-x-auto">
+        <div className="min-h-0 flex-1 overflow-auto">
           <table className="w-full min-w-[700px]">
-            <thead>
+            <thead className="sticky top-0 z-10 bg-zinc-50">
               <tr className="border-b border-zinc-100 bg-zinc-50/60">
                 <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left w-10">
                   No

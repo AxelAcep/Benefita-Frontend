@@ -97,6 +97,7 @@ export interface TrainingRow {
   jenis: string;
   status: string;
   isHot: boolean;
+  judulLengkap: string;
   metode: string;
   lokasi: string;
   lokasiType: "hybrid" | "online" | "hotel";
@@ -104,6 +105,9 @@ export interface TrainingRow {
   biaya: number;
   ten: number;
   fix: number;
+  /** Bagian dari ten/fix yang ujian-nya "Refresh & Ujian". */
+  tenRefUji: number;
+  fixRefUji: number;
   peserta: number;
   trainers: string[];
   tglMulai: string | null;
@@ -134,6 +138,25 @@ export async function getKalenderTraining(
   return { data: data.data, total: data.total };
 }
 
+/** Toggle prioritas jadwal. Backend hanya mengizinkan SUPER_ADMIN dan ADMIN. */
+export async function setPrioritasJadwal(
+  noJadwal: string,
+  isHot: boolean,
+): Promise<void> {
+  const res = await fetchWithAuth(
+    `${API_URL}/api/dashboard/kalender-training/${encodeURIComponent(noJadwal)}/prioritas`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isHot }),
+    },
+  );
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.message || "Gagal mengubah prioritas");
+  }
+}
+
 export interface FlyerJadwalItem {
   noJadwal: string;
   kode: string;
@@ -156,3 +179,29 @@ export interface FlyerJadwalResponse {
 /** Jadwal untuk flyer: sumber sama dengan kalender bulanan, hari ini s.d. akhir bulan depan. */
 export const getFlyerJadwal = () =>
   apiGetResponse<FlyerJadwalResponse>("/api/dashboard/flyer-jadwal", undefined, "Gagal mengambil data flyer.");
+
+export interface JadwalTahunanItem {
+  kode: string;
+  judul: string;
+  online: number;
+  offline: number;
+  biayaUji: number;
+  /** 12 bulan; tiap bulan daftar jadwal, mis. { tanggal: "11-13", lokasi: "CKR" }. */
+  bulan: { tanggal: string; lokasi: string }[][];
+}
+
+export interface JadwalTahunanResponse {
+  tahun: number;
+  kelompok: { kode: string; nama: string; items: JadwalTahunanItem[] }[];
+  byRequest: { kode: string; judul: string }[];
+  /** User yang login, untuk kolom WA/Phone dan e-mail. */
+  kontak: { nama: string; phone: string; email: string };
+}
+
+/** Jadwal pelatihan setahun (matriks judul × bulan). Tanpa `tahun` = tahun depan. */
+export const getJadwalTahunan = (tahun?: number) =>
+  apiGetResponse<JadwalTahunanResponse>(
+    "/api/dashboard/jadwal-tahunan",
+    { tahun },
+    "Gagal mengambil jadwal tahunan.",
+  );

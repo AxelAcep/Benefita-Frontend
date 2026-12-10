@@ -26,18 +26,25 @@ export default function JudulTrainingContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_v, _row, i) => (
         <span className="text-zinc-400 font-medium">
           {(m.page - 1) * pageSize + i + 1}
         </span>
       ),
     },
-    { key: "kode", label: "Kode", sortable: true },
+    { key: "kode", label: "Kode", sortable: true, sticky: 96 },
     {
       key: "judulTraining",
       label: "Judul Training",
       sortable: true,
-      className: "max-w-[300px] whitespace-normal",
+      // No sampai Judul nempel di kiri; judul turun baris, maksimal 3 baris.
+      sticky: "clamp(220px, 24vw, 360px)",
+      render: (v) => (
+        <span className="line-clamp-3 leading-relaxed" title={(v as string | null) ?? undefined}>
+          {(v as string | null) ?? "-"}
+        </span>
+      ),
     },
     { key: "tipe", label: "Tipe", sortable: true },
     {
@@ -120,6 +127,7 @@ export default function JudulTrainingContainer() {
 
       <div className="space-y-4">
         <DataTable
+          fitScreen
           columns={columns}
           data={m.data}
           totalData={m.total}

@@ -45,7 +45,6 @@ function PenawaranInstansi({ id, slug }: { id: string; slug: keyof typeof ENTITA
           onSearch={m.setSearch}
           onEdit={m.setEditTarget}
           onDelete={m.remove}
-          onUpload={m.uploadFile}
           onRetry={m.refetch}
         />
         {m.editTarget && (

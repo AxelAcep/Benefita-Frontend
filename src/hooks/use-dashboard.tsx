@@ -85,5 +85,5 @@ export function useKalenderTraining(params: KalenderParams) {
       .finally(() => setLoading(false));
   }, [params.bulan, params.tahun, params.search]);
 
-  return { data, total, loading, error };
+  return { data, total, loading, error, setData };
 }

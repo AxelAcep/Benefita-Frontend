@@ -48,13 +48,16 @@ export default function AkunPerusahaanContainer() {
     {
       key: "no",
       label: "No",
+      sticky: "auto",
       render: (_value, _row, i) => (m.page - 1) * m.pageSize + i + 1,
     },
-    { key: "noInduk", label: "No Induk", className: "font-medium", render: (_value, row) => <PerusahaanLink {...row} label={row.noInduk} /> },
-    { key: "perusahaan", label: "Perusahaan/Instansi", className: "font-semibold", render: (_value, row) => <PerusahaanLink {...row} label={row.perusahaan} /> },
-    { key: "waktu", label: "Waktu" },
-    { key: "action", label: "Action", className: "text-center" },
-    ...columnsAkun,
+    { key: "noInduk", label: "No Induk", sticky: 100, className: "font-medium", render: (_value, row) => <PerusahaanLink {...row} label={row.noInduk} /> },
+    { key: "perusahaan", label: "Perusahaan/Instansi", sticky: "clamp(180px, 22vw, 340px)", className: "font-semibold", render: (_value, row) => <PerusahaanLink {...row} label={row.perusahaan} /> },
+    { key: "waktu", label: "Waktu", sticky: 96 },
+    { key: "action", label: "Action", sticky: 96, className: "text-center" },
+    // No sampai ACC ENV nempel di kiri; kolom akun lain scroll ke samping.
+    { ...columnsAkun[0], sticky: 110 },
+    ...columnsAkun.slice(1),
     {
       key: "hp",
       label: "HP",
@@ -82,6 +85,7 @@ export default function AkunPerusahaanContainer() {
       {m.optionsError && <p role="alert" className="mb-3 text-sm text-red-600">{m.optionsError}</p>}
       {m.error && <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p>}
       <DataTable
+        fitScreen
         columns={columns}
         data={m.error ? [] : m.data}
         isLoading={m.loading}

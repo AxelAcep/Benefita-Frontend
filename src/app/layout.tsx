@@ -32,7 +32,14 @@ export default function RootLayout({
   return (
     <>
       <Toaster position="top-right" richColors />
-      <html lang="id">
+      <html lang="id" suppressHydrationWarning>
+        <head>
+          <script
+            dangerouslySetInnerHTML={{
+              __html: `try{document.documentElement.dataset.theme=localStorage.getItem("tema")||"default"}catch(e){}`,
+            }}
+          />
+        </head>
         <body
           className={`${geistSans.variable} ${geistMono.variable} antialiased`}
         >
