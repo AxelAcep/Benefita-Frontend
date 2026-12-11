@@ -7,6 +7,7 @@ import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { SelectInput } from "@/components/base/form-field";
 import type { AkunPerusahaan } from "./data";
 import { AKUN, JENIS_INSTANSI, KATEGORI_AKUN, useAkunPerusahaanManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const JUDUL = "Akun Perusahaan (BDO)";
 
@@ -15,7 +16,9 @@ const JUDUL = "Akun Perusahaan (BDO)";
  * AM) ditampilkan redup supaya tidak terbaca sebagai nama orang.
  */
 function Pemilik({ nama, status }: { nama: string | null; status: string | null }) {
-  if (nama) return <span className="font-semibold text-zinc-800">{nama}</span>;
+  const tampil = usePrefixPegawai();
+  // nama berisi satu atau beberapa pemilik dipisah koma; tampilkan prefixnya.
+  if (nama) return <span className="font-semibold text-zinc-800" title={nama}>{nama.split(",").map((n) => tampil(n.trim())).join(", ")}</span>;
   if (status && status !== "-") {
     return (
       <span className="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] text-zinc-500" title="Status akun, belum ada pemilik">

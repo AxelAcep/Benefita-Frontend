@@ -7,6 +7,7 @@ import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { jenisTugas, type Tugas } from "@/lib/types/bdo";
 import { TugasForm } from "./form";
 import { useTugasManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const JUDUL = "Tugas dan Pelaporan";
 
@@ -21,6 +22,7 @@ const tanggal = (nilai: string | null) =>
   nilai ? formatTanggal.format(new Date(nilai)) : "-";
 
 export default function TugasContainer() {
+  const tampil = usePrefixPegawai();
   const [pageSize, setPageSize] = useTablePageSize();
   const m = useTugasManage(pageSize);
 
@@ -45,7 +47,7 @@ export default function TugasContainer() {
       sticky: 140,
       // picNama menyimpan nama mentah data lama, dipakai bila pegawainya
       // tidak ketemu saat migrasi.
-      render: (_v, row) => row.pic?.nama ?? row.picNama ?? "-",
+      render: (_v, row) => tampil(row.pic ?? row.picNama) || "-",
     },
     {
       key: "dueDate",

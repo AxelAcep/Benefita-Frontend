@@ -5,6 +5,7 @@ import AppLayout from "@/components/app-layout";
 import TablePagination from "@/components/base/table-pagination";
 import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { useUmkManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 type SortBy =
   | "noUmk"
@@ -59,6 +60,7 @@ const cols = [
 ];
 
 export default function UmkContainer() {
+  const tampil = usePrefixPegawai();
   const [pageSize, setPageSize] = useTablePageSize();
   const {
     router,
@@ -371,7 +373,7 @@ export default function UmkContainer() {
                         {row.tujuanUmk}
                       </td>
                       <td className="px-4 py-3 text-xs text-zinc-600">
-                        {row.pic?.nama || "-"}
+                        {tampil(row.pic) || "-"}
                       </td>
                       <td className="px-4 py-3 text-xs text-zinc-700">
                         {formatRupiah(row.jumlahUmk)}

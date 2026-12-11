@@ -22,6 +22,7 @@ import DetailRumahSakit from "@/app/database/rumah-sakit/(tabs)/tab-detail-perus
 import DetailInstansiDaerah from "@/app/database/instansi-daerah/(tabs)/tab-detail-perusahaan";
 import DetailSekolah from "@/app/database/sekolah/(tabs)/tab-detail-perusahaan";
 import DatabaseSearch from "./components/database-search";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const DETAIL = {
   "perusahaan": DetailPerusahaan,
@@ -45,6 +46,7 @@ export default function DetailInstansiContainer({ slug }: { slug: keyof typeof D
 }
 
 function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL }) {
+  const tampil = usePrefixPegawai();
   const router = useRouter();
   // Tombol Edit hak akses ENV/CSR/TSM/EPM. Dulu
   //   isAdmin={slug !== "perusahaan" || isAdmin}
@@ -108,7 +110,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
               // Ambil kode/prefix dari semua pegawai di akses ENV
               kode: data.akses
                 .filter((a) => a.jenisAkses === "ENV")
-                .map((a: any) => a.pegawai?.nama || a.pegawai?.kode || ""),
+                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
             },
             csr: {
               status: mapStatus(
@@ -116,7 +118,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
               ),
               kode: data.akses
                 .filter((a) => a.jenisAkses === "CSR")
-                .map((a: any) => a.pegawai?.nama || a.pegawai?.kode || ""),
+                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
             },
             tsm: {
               status: mapStatus(
@@ -124,7 +126,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
               ),
               kode: data.akses
                 .filter((a) => a.jenisAkses === "TSM")
-                .map((a: any) => a.pegawai?.nama || a.pegawai?.kode || ""),
+                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
             },
             epm: {
               status: mapStatus(
@@ -132,7 +134,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
               ),
               kode: data.akses
                 .filter((a) => a.jenisAkses === "EPM")
-                .map((a: any) => a.pegawai?.nama || a.pegawai?.kode || ""),
+                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
             },
           }}
           onEdit={() => setModalOpen(true)}

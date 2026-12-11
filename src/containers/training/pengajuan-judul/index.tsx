@@ -14,6 +14,7 @@ import {
 import { PengajuanForm } from "./form";
 import { ApprovalForm } from "./approval-form";
 import { usePengajuanManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 function tanggal(iso: string) {
   return new Date(iso).toLocaleDateString("id-ID", {
@@ -25,6 +26,7 @@ function tanggal(iso: string) {
 }
 
 export default function PengajuanJudulContainer() {
+  const tampil = usePrefixPegawai();
   const [pageSize, setPageSize] = useTablePageSize();
   const m = usePengajuanManage(pageSize);
 
@@ -84,7 +86,7 @@ export default function PengajuanJudulContainer() {
       render: (_v, row) => (
         <div>
           <p className="font-semibold text-zinc-700 text-[11px]">
-            {row.inputOleh?.nama ?? "-"}
+            {tampil(row.inputOleh) || "-"}
           </p>
           <p className="text-zinc-400 text-[10px]">
             {tanggal(row.tanggalPengajuan)}

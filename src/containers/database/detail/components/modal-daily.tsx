@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { X, Save } from "lucide-react";
 import type { DailyActivityItem } from "@/lib/services/perusahaan.service";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -68,6 +69,7 @@ export default function ModalDailyActivity({
   onClose,
   onSubmit,
 }: ModalDailyActivityProps) {
+  const tampil = usePrefixPegawai();
   const isEdit = data !== null;
 
   const [form, setForm] = useState<DailyActivityFormData>(
@@ -143,7 +145,7 @@ export default function ModalDailyActivity({
             <label className="text-xs font-medium text-zinc-600">Nama kontak</label>
             <input value={form.nama} onChange={(e) => set("nama", e.target.value)} disabled={isSaving} maxLength={255} required className="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-800" />
           </div>
-          {data && <p className="text-xs text-zinc-600">F-UP: {data.followUp || data.pegawai?.nama || "-"}</p>}
+          {data && <p className="text-xs text-zinc-600">F-UP: {data.followUp || tampil(data.pegawai) || "-"}</p>}
           {/* Row 1: Kontak + Jenis Training */}
           <div className="grid grid-cols-2 gap-4">
             <div className="flex flex-col gap-1.5">

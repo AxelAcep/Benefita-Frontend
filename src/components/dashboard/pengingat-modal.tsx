@@ -18,6 +18,7 @@ import { AlarmClock, ArrowRight } from "lucide-react";
 import { BaseModal } from "@/components/base/base-modal";
 import { getPengingat } from "@/lib/services/bdo.service";
 import type { Pengingat } from "@/lib/types/bdo";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const KUNCI_SESI = "pengingat-bdo-ditutup";
 
@@ -55,6 +56,7 @@ function LabelTenggat({ dueDate }: { dueDate: string | null }) {
 }
 
 export default function PengingatModal() {
+  const tampil = usePrefixPegawai();
   const [data, setData] = useState<Pengingat | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -143,7 +145,7 @@ export default function PengingatModal() {
                   <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs">
                     <LabelTenggat dueDate={t.dueDate} />
                     <span className="text-zinc-400">
-                      PIC {t.pic?.nama ?? t.picNama ?? "-"}
+                      PIC {tampil(t.pic ?? t.picNama) || "-"}
                     </span>
                     {t.penerima?.nama ?? t.penerimaNama ? (
                       <span className="text-zinc-400">

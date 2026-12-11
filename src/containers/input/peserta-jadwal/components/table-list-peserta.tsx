@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Users, Plus } from "lucide-react";
 import { TablePagination } from "@/components/base/table-pagination";
 import type { PesertaTrainingListItem } from "@/lib/types/input-peserta";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -110,6 +111,7 @@ export default function TableListPeserta({
   aksiHandlers = {},
   jenisTraining,
 }: TableListPesertaProps) {
+  const tampil = usePrefixPegawai();
   return (
     <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm overflow-hidden">
       {/* Toolbar */}
@@ -298,7 +300,7 @@ export default function TableListPeserta({
                     {row.pegawaiKonfirmasi ? (
                       <div className="flex flex-col">
                         <span className="text-xs text-zinc-600">
-                          KONFIRMASI OLEH {row.pegawaiKonfirmasi.nama}
+                          KONFIRMASI OLEH {tampil(row.pegawaiKonfirmasi)}
                         </span>
                         <span className="text-[10px] text-zinc-400">
                           {row.konTgl
@@ -334,7 +336,7 @@ export default function TableListPeserta({
                   <td className="px-3 py-3 align-top">
                     <div className="flex flex-col">
                       <span className="text-xs text-zinc-600">
-                        {row.pegawaiInput?.nama ?? "-"}
+                        {tampil(row.pegawaiInput) || "-"}
                       </span>
                       <span className="text-[10px] text-zinc-400">
                         {row.tglInput
@@ -346,7 +348,7 @@ export default function TableListPeserta({
                   <td className="px-3 py-3 align-top">
                     <div className="flex flex-col">
                       <span className="text-xs text-zinc-600">
-                        {row.pegawaiUpdate?.nama ?? "-"}
+                        {tampil(row.pegawaiUpdate) || "-"}
                       </span>
                       <span className="text-[10px] text-zinc-400">
                         {row.tglUpdate

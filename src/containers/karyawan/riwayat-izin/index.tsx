@@ -7,6 +7,7 @@ import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { DetailModal } from "@/components/karyawan/DetailModal";
 import type { KaryawanCutiItem, RiwayatIzinItem } from "@/lib/types/cuti";
 import { useKaryawanCutiManage, useRiwayatIzinManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const JUDUL = "Riwayat Cuti/Sakit";
 const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
@@ -23,11 +24,12 @@ function ListError({ error, retry }: { error: string; retry: () => void }) {
 }
 
 function RiwayatTab() {
+  const tampil = usePrefixPegawai();
   const m = useRiwayatIzinManage();
   const columns: ColumnDef<RiwayatIzinItem>[] = [
     { key: "no", label: "No", render: (_v, _row, i) => (m.page - 1) * m.limit + i + 1 },
     { key: "createdAt", label: "Tanggal Pengajuan", render: (_v, row) => tanggal(row.createdAt) },
-    { key: "nama", label: "Nama", render: (_v, row) => row.pegawai?.nama ?? "–" },
+    { key: "nama", label: "Nama", render: (_v, row) => tampil(row.pegawai) || "–" },
     { key: "jenisIzin", label: "Jenis Izin" },
     { key: "periode", label: "Periode", render: (_v, row) => `${tanggal(row.tanggalMulai)} – ${tanggal(row.tanggalSelesai)}` },
     { key: "alasan", label: "Alasan", className: "min-w-40 whitespace-normal" },

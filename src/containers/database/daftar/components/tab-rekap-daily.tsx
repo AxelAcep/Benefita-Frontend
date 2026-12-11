@@ -15,6 +15,7 @@ import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import PerusahaanLink from "@/components/base/perusahaan-link";
 import { useResource } from "@/hooks/use-resource";
 import { apiList, type ListParams } from "@/lib/api/client";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 interface RekapDaily {
   id: string;
@@ -53,6 +54,7 @@ const formatWaktu = new Intl.DateTimeFormat("id-ID", {
 });
 
 export default function TabRekapDaily({ pribadi = false }: { pribadi?: boolean }) {
+  const tampil = usePrefixPegawai();
   const m = useResource<RekapDaily, string>(pribadi ? servicePribadi : service, {
     limit: 200,
     filter: { tanggal: "" },
@@ -88,7 +90,7 @@ export default function TabRekapDaily({ pribadi = false }: { pribadi?: boolean }
     {
       key: "pelaksana",
       label: "Follow Up Oleh",
-      render: (_v, row) => row.pegawai?.nama ?? row.followUp ?? "-",
+      render: (_v, row) => tampil(row.pegawai) || row.followUp || "-",
     },
     { key: "nama", label: "Kontak Dihubungi", render: (_v, row) => row.nama || "-" },
     { key: "kontak", label: "Via", render: (_v, row) => row.kontak || "-" },

@@ -10,10 +10,12 @@ import ConfirmModal from "@/components/base/confirm-modal";
 import type { Asesor } from "@/lib/types/asesor";
 import { AsesorForm } from "./form";
 import { useAsesorManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const teks = (v: unknown) => (v ? String(v) : "-");
 
 export default function AsesorContainer() {
+  const tampil = usePrefixPegawai();
   const [pageSize, setPageSize] = useTablePageSize();
   const m = useAsesorManage(pageSize);
 
@@ -28,7 +30,7 @@ export default function AsesorContainer() {
     {
       key: "pegawai",
       label: "Updater",
-      render: (_v, row) => row.pegawai?.nama ?? "-",
+      render: (_v, row) => tampil(row.pegawai) || "-",
     },
     {
       key: "aksi",

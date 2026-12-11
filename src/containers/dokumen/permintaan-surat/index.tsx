@@ -9,6 +9,7 @@ import type { PermintaanNomorSurat, TipeSurat } from "@/lib/types/surat";
 import { SuratForm } from "./form";
 import { Can } from "@/components/base/can";
 import { useSuratManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const LABEL_TIPE: Record<TipeSurat, string> = {
   umum: "Umum",
@@ -17,6 +18,7 @@ const LABEL_TIPE: Record<TipeSurat, string> = {
 };
 
 export default function PermintaanSuratContainer({ tipe }: { tipe: TipeSurat }) {
+  const tampil = usePrefixPegawai();
   const m = useSuratManage(tipe);
   const judul = `Permintaan Nomor Surat (${LABEL_TIPE[tipe]})`;
 
@@ -34,7 +36,7 @@ export default function PermintaanSuratContainer({ tipe }: { tipe: TipeSurat }) 
       label: "Tanggal",
       render: (_value, row) => new Date(row.tanggalKirim).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" }),
     },
-    { key: "pengirim", label: "Pengirim", render: (_value, row) => row.pengirimNama || row.pengirim?.nama || "-" },
+    { key: "pengirim", label: "Pengirim", render: (_value, row) => tampil(row.pengirim ?? row.pengirimNama) || "-" },
     {
       key: "aksi",
       label: "Aksi",

@@ -10,6 +10,7 @@ import ConfirmModal from "@/components/base/confirm-modal";
 import type { TUK } from "@/lib/types/tuk";
 import { TUKForm } from "./form";
 import { useTUKManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 function tanggal(iso: string | null) {
   if (!iso) return "-";
@@ -23,6 +24,7 @@ function tanggal(iso: string | null) {
 const teks = (v: unknown) => (v ? String(v) : "-");
 
 export default function TUKContainer() {
+  const tampil = usePrefixPegawai();
   const [pageSize, setPageSize] = useTablePageSize();
   const m = useTUKManage(pageSize);
 
@@ -45,7 +47,7 @@ export default function TUKContainer() {
     {
       key: "pegawai",
       label: "Updater",
-      render: (_v, row) => row.pegawai?.nama ?? "-",
+      render: (_v, row) => tampil(row.pegawai) || "-",
     },
     {
       key: "aksi",

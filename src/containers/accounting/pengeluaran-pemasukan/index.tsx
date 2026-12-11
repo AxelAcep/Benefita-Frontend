@@ -8,6 +8,7 @@ import { RejectRequestModal } from "@/components/training/RejectRequestModal";
 import TablePagination from "@/components/base/table-pagination";
 import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePengeluaranPemasukanManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -49,6 +50,7 @@ interface NotifState {
 }
 
 export default function PengeluaranPemasukanContainer() {
+  const tampil = usePrefixPegawai();
   const [pageSize, setPageSize] = useTablePageSize();
   const {
     isFinance,
@@ -381,7 +383,7 @@ export default function PengeluaranPemasukanContainer() {
                           <td className="px-4 py-3 text-xs text-zinc-500">{i + 1}</td>
                           <td className="px-4 py-3 text-xs font-medium text-emerald-600 whitespace-nowrap">{umk.noUmk}</td>
                           <td className="px-4 py-3 text-xs text-zinc-700 max-w-xs truncate">{umk.tujuanUmk}</td>
-                          <td className="px-4 py-3 text-xs text-zinc-600">{umk.pic?.nama || "-"}</td>
+                          <td className="px-4 py-3 text-xs text-zinc-600">{tampil(umk.pic) || "-"}</td>
                           <td className="px-4 py-3 text-xs text-zinc-700 text-right whitespace-nowrap">
                             {formatRupiah(String(umk.jumlahUmk))}
                           </td>

@@ -15,6 +15,7 @@ import TableListPeserta from "./components/table-list-peserta";
 import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePesertaJadwalManage } from "./manage";
 import { urlBrosur } from "@/lib/types/judul-training";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const tanggal = (value: string | null) =>
   value
@@ -26,6 +27,7 @@ const tanggal = (value: string | null) =>
     : "–";
 
 function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
+  const tampil = usePrefixPegawai();
   const href = `/input/${encodeURIComponent(noJadwal)}`;
   const router = useRouter();
   const [pageSize, setPageSize] = useTablePageSize();
@@ -191,9 +193,9 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         initialData={m.initialForm}
         perusahaan={m.detail?.perusahaan}
         tanggalInvoice={m.detail?.tanggalInvoice}
-        inputOleh={m.detail?.pegawaiInput?.nama}
+        inputOleh={tampil(m.detail?.pegawaiInput) || undefined}
         tanggalInput={m.detail?.tglInput?.split("T")[0]}
-        updateOleh={m.detail?.pegawaiUpdate?.nama}
+        updateOleh={tampil(m.detail?.pegawaiUpdate) || undefined}
         tanggalUpdate={m.detail?.tglUpdate?.split("T")[0]}
       />
       <DaftarkanUjiModal

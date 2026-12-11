@@ -7,6 +7,7 @@ import SearchInput from "@/components/base/search-input";
 import Anchor from "@/components/base/anchor";
 import { usePermohonanHakAkses } from "@/hooks/use-perusahaan";
 import { useCan } from "@/hooks/use-can";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 // Kolom kiri nempel saat tabel di-scroll ke samping. Lebar Perusahaan ikut
 // layar (22vw) tapi dibatasi 180–340px; vw (bukan %) karena offset `left`
@@ -22,6 +23,7 @@ const STICKY_INDUK = { left: 72, ...fixW(100) };
 const STICKY_INSTANSI = { left: 172, ...fixW(W_PERUSAHAAN) };
 
 export default function TabAlokasiAkun() {
+  const tampil = usePrefixPegawai();
   const {
     data,
     pagination,
@@ -212,7 +214,7 @@ export default function TabAlokasiAkun() {
                   <td className="px-4 py-3 text-xs text-zinc-600">
                     {row.diprosesOleh ? (
                       <>
-                        <span className="font-medium text-zinc-700">{row.diprosesOleh.nama}</span>
+                        <span className="font-medium text-zinc-700">{tampil(row.diprosesOleh)}</span>
                         {row.tanggalKeputusan && (
                           <span className="block text-[10px] text-zinc-400">
                             {new Date(row.tanggalKeputusan).toLocaleDateString("id-ID", {

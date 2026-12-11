@@ -9,6 +9,7 @@ import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { useCan } from "@/hooks/use-can";
 import type { JadwalTrainingListItem } from "@/lib/types/jadwal-training";
 import { useJadwalManage } from "./manage";
+import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const selectCls =
   "h-9 pl-2 pr-6 border border-zinc-200 rounded-lg text-xs text-zinc-600 outline-none focus:border-emerald-300 bg-white cursor-pointer";
@@ -23,6 +24,7 @@ function tanggal(iso: string | null) {
 }
 
 export default function JadwalTrainingContainer() {
+  const tampil = usePrefixPegawai();
   const router = useRouter();
   const [pageSize, setPageSize] = useTablePageSize();
   const m = useJadwalManage(pageSize);
@@ -102,7 +104,7 @@ export default function JadwalTrainingContainer() {
       sortable: true,
       render: (_v, row) => (
         <div className="flex flex-col">
-          <span>{row.pegawai?.nama ?? "-"}</span>
+          <span>{tampil(row.pegawai) || "-"}</span>
           <span className="text-[10px] text-zinc-400">
             {/* Dulu memakai toISOString(), yang selalu UTC dan bisa
                 menggeser tanggal satu hari bagi pembaca di WIB. */}
