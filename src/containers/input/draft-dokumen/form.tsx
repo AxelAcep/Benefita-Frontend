@@ -1,4 +1,5 @@
 "use client";
+import { angkaRibuan, hanyaDigit } from "@/lib/utils";
 import { useState } from "react";
 import { TextInput } from "@/components/base/form-field";
 import { useCan } from "@/hooks/use-can";
@@ -191,11 +192,13 @@ export function DraftDokumenForm({ data, jenis, noJadwal, idPeserta }: { data: D
         || (invoice && ["subtotal", "total"].includes(name))
         || (!invoice && ["harga", "ppn", "diskon", "total"].includes(name));
       return (
-        <TextInput key={name} label={label} aria-label={label} value={isian[name]} readOnly={readOnly}
-          type={name === "tanggal" ? "date" : monetary.includes(name) || name === "jumlahPeserta" ? "number" : "text"}
+        <TextInput key={name} label={label} aria-label={label}
+          value={monetary.includes(name) ? angkaRibuan(isian[name]) : isian[name]} readOnly={readOnly}
+          type={name === "tanggal" ? "date" : name === "jumlahPeserta" ? "number" : "text"}
+          inputMode={monetary.includes(name) ? "numeric" : undefined}
           min={name === "jumlahPeserta" ? 1 : 0} step={1}
           placeholder={name === "nomor" ? "Nomor dibuat saat simpan" : undefined}
-          onChange={(e) => set(name, e.target.value)} />
+          onChange={(e) => set(name, monetary.includes(name) ? hanyaDigit(e.target.value) : e.target.value)} />
       );
     });
   }

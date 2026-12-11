@@ -1,4 +1,5 @@
 "use client";
+import { angkaRibuan, hanyaDigit } from "@/lib/utils";
 
 import React, { useState, useEffect } from "react";
 import { X, Save } from "lucide-react";
@@ -532,40 +533,40 @@ export default function ModalTambahPeserta({
                 <Label>Diskon</Label>
                 <TextInput
                   placeholder="Masukkan diskon"
-                  value={form.diskon}
-                  onChange={(v) => setField("diskon", v)}
+                  value={angkaRibuan(form.diskon)}
+                  onChange={(v) => setField("diskon", hanyaDigit(v))}
                 />
               </div>
               <div>
                 <Label>PPn</Label>
                 <TextInput
                   placeholder="Masukkan PPn"
-                  value={form.ppn}
-                  onChange={(v) => setField("ppn", v)}
+                  value={angkaRibuan(form.ppn)}
+                  onChange={(v) => setField("ppn", hanyaDigit(v))}
                 />
               </div>
               <div>
                 <Label>Cashback</Label>
                 <TextInput
                   placeholder="Masukkan cashback"
-                  value={form.cashback}
-                  onChange={(v) => setField("cashback", v)}
+                  value={angkaRibuan(form.cashback)}
+                  onChange={(v) => setField("cashback", hanyaDigit(v))}
                 />
               </div>
               <div>
                 <Label>Harga Total</Label>
                 <TextInput
                   placeholder="Masukkan harga"
-                  value={form.hargaTotal}
-                  onChange={(v) => setField("hargaTotal", v)}
+                  value={angkaRibuan(form.hargaTotal)}
+                  onChange={(v) => setField("hargaTotal", hanyaDigit(v))}
                 />
               </div>
               <div>
                 <Label>Bayar</Label>
                 <TextInput
                   placeholder="Masukkan nominal"
-                  value={form.bayar}
-                  onChange={(v) => setField("bayar", v)}
+                  value={angkaRibuan(form.bayar)}
+                  onChange={(v) => setField("bayar", hanyaDigit(v))}
                 />
               </div>
               <div>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
+import { angkaRibuan, hanyaDigit } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SelectInput, TextInput, TextArea } from "@/components/base/form-field";
@@ -34,7 +35,7 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
   const pilihan = [...new Set(["Offline", "Online", metode])];
   const lokasiJadwal = peserta.jadwalTraining.lokasiDetail?.trim() || "";
   const kotaJadwal = peserta.jadwalTraining.kota?.trim() || "";
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
+  const { register, control, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: {
       metode,
@@ -94,9 +95,18 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
       <fieldset disabled={isSubmitting} className="rounded-xl border border-zinc-200 p-4">
         <legend className="px-1 text-xs font-semibold text-zinc-600">Harga (diteruskan ke Invoice)</legend>
         <div className="grid gap-4 sm:grid-cols-3">
-          <TextInput label="Biaya per Peserta (Rp)" type="number" min={0} step={1} {...register("biaya")} error={errors.biaya?.message} />
-          <TextInput label="Diskon (Rp)" type="number" min={0} step={1} {...register("diskon")} error={errors.diskon?.message} />
-          <TextInput label="Cashback (Rp)" type="number" min={0} step={1} {...register("cashback")} error={errors.cashback?.message} />
+          <Controller name="biaya" control={control} render={({ field }) => (
+            <TextInput label="Biaya per Peserta (Rp)" inputMode="numeric" name={field.name} ref={field.ref} onBlur={field.onBlur}
+              value={angkaRibuan(field.value)} onChange={(e) => field.onChange(hanyaDigit(e.target.value))} error={errors.biaya?.message} />
+          )} />
+          <Controller name="diskon" control={control} render={({ field }) => (
+            <TextInput label="Diskon (Rp)" inputMode="numeric" name={field.name} ref={field.ref} onBlur={field.onBlur}
+              value={angkaRibuan(field.value)} onChange={(e) => field.onChange(hanyaDigit(e.target.value))} error={errors.diskon?.message} />
+          )} />
+          <Controller name="cashback" control={control} render={({ field }) => (
+            <TextInput label="Cashback (Rp)" inputMode="numeric" name={field.name} ref={field.ref} onBlur={field.onBlur}
+              value={angkaRibuan(field.value)} onChange={(e) => field.onChange(hanyaDigit(e.target.value))} error={errors.cashback?.message} />
+          )} />
         </div>
         <p className="mt-2 text-xs text-zinc-500">Diisi AE. Biaya dan diskon otomatis dipakai saat Finance membuat invoice peserta ini.</p>
       </fieldset>
