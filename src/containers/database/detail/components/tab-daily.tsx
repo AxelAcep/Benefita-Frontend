@@ -33,6 +33,8 @@ import { useTablePageSize } from "@/hooks/use-table-page-size";
 // ─────────────────────────────────────────────
 
 interface TabDailyProps {
+  /** Jenis akses yang dipegang user yang login di perusahaan ini. */
+  aksesSaya?: string[];
   id: string;
 }
 
@@ -40,7 +42,7 @@ interface TabDailyProps {
 // COMPONENT
 // ─────────────────────────────────────────────
 
-export default function TabDaily({ id }: TabDailyProps) {
+export default function TabDaily({ id, aksesSaya }: TabDailyProps) {
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -502,6 +504,7 @@ export default function TabDaily({ id }: TabDailyProps) {
           data={isEditMode ? (isLoadingOne ? null : (editData ?? null)) : null}
           isLoading={isEditMode && (isLoadingOne || !editData)}
           isSaving={isSaving}
+          aksesSaya={aksesSaya}
           onClose={handleModalClose}
           onSubmit={handleModalSubmit}
         />

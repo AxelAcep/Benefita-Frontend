@@ -24,9 +24,18 @@ interface ModalDailyActivityProps {
   data: DailyActivityItem | null;
   isLoading?: boolean;
   isSaving?: boolean;
+  /**
+   * Jenis akses yang dipegang user yang login DI perusahaan ini (aksesSaya).
+   * Kategori dibatasi ke itu saja. Tidak diisi berarti tidak dibatasi.
+   */
+  aksesSaya?: string[];
   onClose: () => void;
   onSubmit: (form: DailyActivityFormData) => void;
 }
+
+/** KEU bukan jenis hak akses, jadi selalu tersedia. */
+const KATEGORI_AKSES = ["ENV", "CSR", "TSM", "EPM"];
+const KATEGORI_SELALU = ["KEU"];
 
 // ─────────────────────────────────────────────
 // HELPERS
@@ -66,11 +75,20 @@ export default function ModalDailyActivity({
   data,
   isLoading = false,
   isSaving = false,
+  aksesSaya,
   onClose,
   onSubmit,
 }: ModalDailyActivityProps) {
   const tampil = usePrefixPegawai();
   const isEdit = data !== null;
+
+  // Tanpa akses sama sekali, semua kategori tetap ditampilkan supaya input
+  // tidak terkunci; catatan di bawah select menjelaskan sebabnya.
+  const dipegang = (aksesSaya ?? []).map((a) => a.toUpperCase());
+  const pilihanKategori = [
+    ...(dipegang.length ? KATEGORI_AKSES.filter((k) => dipegang.includes(k)) : KATEGORI_AKSES),
+    ...KATEGORI_SELALU,
+  ];
 
   const [form, setForm] = useState<DailyActivityFormData>(
     isEdit ? toForm(data) : EMPTY_FORM,
@@ -197,13 +215,18 @@ export default function ModalDailyActivity({
                 className="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition bg-white appearance-none disabled:opacity-50 disabled:bg-zinc-50"
               >
                 <option value="">Pilih Kategori</option>
-                {form.kategori && !["ENV", "CSR", "TSM", "EPM", "KEU"].includes(form.kategori) && <option value={form.kategori}>{form.kategori}</option>}
-                <option value="ENV">ENV</option>
-                <option value="CSR">CSR</option>
-                <option value="TSM">TSM</option>
-                <option value="EPM">EPM</option>
-                <option value="KEU">KEU</option>
+                {form.kategori && !pilihanKategori.includes(form.kategori) && (
+                  <option value={form.kategori}>{form.kategori}</option>
+                )}
+                {pilihanKategori.map((k) => (
+                  <option key={k} value={k}>{k}</option>
+                ))}
               </select>
+              {aksesSaya && aksesSaya.length === 0 && (
+                <p className="text-[11px] text-amber-700">
+                  Anda tidak memegang akun di perusahaan ini, jadi semua kategori ditampilkan.
+                </p>
+              )}
             </div>
             <div className="flex flex-col gap-1.5">
               <label className="text-xs font-medium text-zinc-600">

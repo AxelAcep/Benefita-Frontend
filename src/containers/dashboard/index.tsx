@@ -10,6 +10,7 @@ import KalenderTraining from "@/components/dashboard/kalender";
 import MarketingChart from "@/components/dashboard/MarketingChart";
 import MarketingStatCards from "@/components/dashboard/MarketingStatCards";
 import JadwalFIXChart from "@/components/dashboard/JadwalFixChart";
+import FIXvsTENChart from "@/components/dashboard/FIXvsTENChart";
 import PengingatModal from "@/components/dashboard/pengingat-modal";
 
 export default function DashboardContainer() {
@@ -36,6 +37,7 @@ export default function DashboardContainer() {
             <MarketingStatCards />
             <MarketingChart />
             <JadwalFIXChart />
+            <FIXvsTENChart />
           </>
         )}
         <KalenderTraining />

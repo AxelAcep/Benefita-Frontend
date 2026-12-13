@@ -3,21 +3,23 @@
 import { useEffect, useRef, useState } from "react";
 import { Download, Loader2, Minus, Plus, RotateCcw } from "lucide-react";
 import BaseModal from "@/components/base/base-modal";
-import { getFlyerJadwal, type FlyerJadwalResponse } from "@/lib/services/dashboard.service";
+import { getFlyerJadwal, type FlyerJadwalItem, type FlyerJadwalResponse } from "@/lib/services/dashboard.service";
 import { gambarFlyer, labelPeriode } from "./flyer-jadwal-canvas";
 import { canvasKeJpg, jpgKePdf, unduhBlob } from "@/lib/unduh";
 
 /** Jenis yang masuk flyer publik. Pemilihan manual tersedia di ./flyer-jadwal-pilih. */
 const JENIS_FLYER = ["REG", "Regular"];
+/** Baris per halaman flyer. Lebih dari ini dipecah jadi halaman berikutnya. */
+const PER_HALAMAN = 25;
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 4;
 
 export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [res, setRes] = useState<FlyerJadwalResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string[] | null>(null);
   const [zoom, setZoom] = useState(1);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement[]>([]);
   const viewRef = useRef<HTMLDivElement | null>(null);
   const geser = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
 
@@ -32,13 +34,21 @@ export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onC
       .then(async (r) => {
         if (batal) return;
         setRes(r);
-        const canvas = canvasRef.current ?? (canvasRef.current = document.createElement("canvas"));
-        await gambarFlyer(canvas, {
-          jadwal: r.data.filter((j) => JENIS_FLYER.includes(j.jenis)),
-          periode: r.periode,
-          kontak: r.kontak,
-        });
-        if (!batal) setPreview(canvas.toDataURL("image/jpeg", 0.9));
+        const dipakai = r.data.filter((j) => JENIS_FLYER.includes(j.jenis));
+        const halaman: FlyerJadwalItem[][] = [];
+        for (let i = 0; i < dipakai.length; i += PER_HALAMAN) halaman.push(dipakai.slice(i, i + PER_HALAMAN));
+        if (halaman.length === 0) halaman.push([]);
+        const canvases = halaman.map(() => document.createElement("canvas"));
+        canvasRef.current = canvases;
+        for (const [i, isi] of halaman.entries()) {
+          await gambarFlyer(canvases[i], {
+            jadwal: isi,
+            periode: r.periode,
+            kontak: r.kontak,
+            mulaiNomor: i * PER_HALAMAN + 1,
+          });
+        }
+        if (!batal) setPreview(canvases.map((c) => c.toDataURL("image/jpeg", 0.9)));
       })
       .catch((err: unknown) => { if (!batal) setError(err instanceof Error ? err.message : "Gagal membuat flyer."); });
     return () => { batal = true; };
@@ -78,11 +88,13 @@ export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onC
   }, [preview]);
 
   async function unduh(format: "jpg" | "pdf") {
-    const canvas = canvasRef.current;
-    if (!canvas || !res) return;
+    const canvases = canvasRef.current;
+    if (canvases.length === 0 || !res) return;
     const nama = `Flyer Jadwal Training ${labelPeriode(res.periode.dari, res.periode.sampai)}`;
-    const hal = await canvasKeJpg(canvas);
-    unduhBlob(format === "jpg" ? hal.blob : jpgKePdf([hal]), `${nama}.${format}`);
+    const hal = await Promise.all(canvases.map((c) => canvasKeJpg(c)));
+    if (format === "pdf") return unduhBlob(jpgKePdf(hal), `${nama}.pdf`);
+    // JPG tidak bisa multi-halaman: satu berkas per halaman.
+    hal.forEach((h, i) => unduhBlob(h.blob, hal.length === 1 ? `${nama}.jpg` : `${nama} - Hal ${i + 1}.jpg`));
   }
 
   const tombol = "flex h-7 w-7 items-center justify-center rounded-lg border border-zinc-200 text-zinc-500 hover:bg-zinc-50 disabled:opacity-40";
@@ -121,7 +133,7 @@ export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onC
     >
       {error ? (
         <p role="alert" className="py-10 text-center text-sm text-red-600">{error}</p>
-      ) : !preview ? (
+      ) : !preview || preview.length === 0 ? (
         <p className="flex items-center justify-center gap-2 py-10 text-xs text-zinc-400">
           <Loader2 className="w-4 h-4 animate-spin" /> Menyiapkan flyer…
         </p>
@@ -146,18 +158,21 @@ export default function FlyerJadwalModal({ open, onClose }: { open: boolean; onC
           onPointerUp={() => { geser.current = null; }}
           onPointerCancel={() => { geser.current = null; }}
         >
-          <img
-            src={preview}
-            alt="Preview flyer jadwal training"
-            draggable={false}
-            style={{ height: `${zoom * 100}%` }}
-            className="mx-auto block max-w-none"
-          />
+          {preview.map((src, i) => (
+            <img
+              key={i}
+              src={src}
+              alt={`Preview flyer jadwal training halaman ${i + 1}`}
+              draggable={false}
+              style={{ height: `${zoom * 100}%` }}
+              className="mx-auto block max-w-none"
+            />
+          ))}
         </div>
       )}
       {preview && (
         <p className="mt-2 text-center text-[11px] text-zinc-400">
-          Geser untuk memindahkan · Ctrl + scroll atau klik dua kali untuk zoom
+          {preview.length > 1 ? `${preview.length} halaman · ` : ""}Geser untuk memindahkan · Ctrl + scroll atau klik dua kali untuk zoom
         </p>
       )}
     </BaseModal>

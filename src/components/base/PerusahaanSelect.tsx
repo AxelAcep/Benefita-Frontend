@@ -12,7 +12,8 @@ import {
 interface PerusahaanSelectProps {
   value?: string; // noInduk ATAU teks manual
   initialOption?: PerusahaanOption | null;
-  onChange: (noInduk: string, company: string) => void;
+  /** `opsi` hanya terisi saat memilih dari daftar, bukan saat ketik manual. */
+  onChange: (noInduk: string, company: string, opsi?: PerusahaanOption) => void;
   placeholder?: string;
   disabled?: boolean;
   error?: string;
@@ -20,6 +21,14 @@ interface PerusahaanSelectProps {
   // getListPerusahaanPublic untuk halaman public (mis. /biodata/[id]) yang
   // tidak punya session.
   fetchFn?: (search: string) => Promise<PerusahaanOption[]>;
+  /**
+   * Izinkan "Lainnya (ketik manual)", yang mengirim teks ketikan sebagai
+   * `value`. Hanya boleh untuk kolom teks bebas seperti tujuan surat.
+   * Kolom yang isinya kunci asing ke TabPerusahaan (mis. noIndukPerusahaan
+   * pada peserta dan biodata) wajib `manual={false}`: backend menolak teks
+   * manual dengan "Perusahaan tidak ditemukan".
+   */
+  manual?: boolean;
 }
 
 export function PerusahaanSelect({
@@ -30,6 +39,7 @@ export function PerusahaanSelect({
   disabled = false,
   error,
   fetchFn = getListPerusahaan,
+  manual = true,
 }: PerusahaanSelectProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
@@ -95,20 +105,22 @@ export function PerusahaanSelect({
       if (match) {
         setSelected(match);
         setManualMode(false);
-      } else {
+      } else if (manual) {
         // Beneran gak ketemu → berarti value ini teks manual
         setManualMode(true);
+      } else {
+        setSelected(null);
       }
     }).catch(() => {
       if (!cancelled) setSelected(null);
     });
     return () => { cancelled = true; };
-  }, [value, fetchFn, initialOption]);
+  }, [value, fetchFn, initialOption, manual]);
 
   const handleSelect = (option: PerusahaanOption) => {
     setSelected(option);
     setManualMode(false);
-    onChange(option.noInduk, option.company ?? "");
+    onChange(option.noInduk, option.company ?? "", option);
     setOpen(false);
     setSearch("");
   };
@@ -226,14 +238,16 @@ export function PerusahaanSelect({
           </div>
 
           {/* Pinned option: Lainnya / manual */}
-          <button
-            type="button"
-            onClick={switchToManual}
-            className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-xs text-emerald-700 bg-emerald-50/50 hover:bg-emerald-50 border-b border-zinc-100 transition-colors"
-          >
-            <Pencil className="w-3.5 h-3.5 shrink-0" />
-            <span className="font-medium">Lainnya (ketik manual)</span>
-          </button>
+          {manual && (
+            <button
+              type="button"
+              onClick={switchToManual}
+              className="w-full flex items-center gap-2 text-left px-3 py-2.5 text-xs text-emerald-700 bg-emerald-50/50 hover:bg-emerald-50 border-b border-zinc-100 transition-colors"
+            >
+              <Pencil className="w-3.5 h-3.5 shrink-0" />
+              <span className="font-medium">Lainnya (ketik manual)</span>
+            </button>
+          )}
 
           {/* Options */}
           <div className="max-h-48 overflow-y-auto">

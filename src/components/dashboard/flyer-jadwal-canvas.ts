@@ -88,9 +88,11 @@ export interface FlyerInput {
   jadwal: FlyerJadwalItem[];
   periode: { dari: string; sampai: string };
   kontak: { nama: string; phone: string };
+  /** Nomor baris pertama. Dipakai agar penomoran lanjut antar halaman: 1, 26, 51, … */
+  mulaiNomor?: number;
 }
 
-export async function gambarFlyer(canvas: HTMLCanvasElement, { jadwal, periode, kontak }: FlyerInput) {
+export async function gambarFlyer(canvas: HTMLCanvasElement, { jadwal, periode, kontak, mulaiNomor = 1 }: FlyerInput) {
   const [header, footer] = await Promise.all([muatGambar("/flyer/header.jpg"), muatGambar("/flyer/footer.jpg")]);
   canvas.width = W;
   canvas.height = H;
@@ -174,7 +176,8 @@ export async function gambarFlyer(canvas: HTMLCanvasElement, { jadwal, periode, 
 
     // Nomor dalam lingkaran berwarna.
     const cx = (KOLOM.no[0] + KOLOM.no[1]) / 2;
-    ctx.fillStyle = WARNA_NOMOR[i % WARNA_NOMOR.length];
+    const nomor = mulaiNomor + i;
+    ctx.fillStyle = WARNA_NOMOR[(nomor - 1) % WARNA_NOMOR.length];
     ctx.beginPath();
     ctx.arc(cx, tengah, 25 * s, 0, Math.PI * 2);
     ctx.fill();
@@ -182,7 +185,7 @@ export async function gambarFlyer(canvas: HTMLCanvasElement, { jadwal, periode, 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = `bold ${31 * s}px ${SANS}`;
-    ctx.fillText(String(i + 1), cx, tengah + 1);
+    ctx.fillText(String(nomor), cx, tengah + 1);
 
     // Judul + kode.
     ctx.textAlign = "left";

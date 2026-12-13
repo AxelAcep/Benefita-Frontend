@@ -149,6 +149,7 @@ export default function BiodataContainer() {
               onChange={handlePerusahaanChange}
               placeholder="Pilih atau cari instansi..."
               fetchFn={getListPerusahaanPublic}
+              manual={false}
             />
           </div>
 

@@ -107,34 +107,46 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
               status: mapStatus(
                 data.akses.find((a) => a.jenisAkses === "ENV")?.status,
               ),
-              // Ambil kode/prefix dari semua pegawai di akses ENV
-              kode: data.akses
+              // Nama pemegang + tanggal mulai memegang, dari akses ENV
+              pemegang: data.akses
                 .filter((a) => a.jenisAkses === "ENV")
-                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
+                .map((a: any) => ({
+                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
+                  tanggal: a.tanggalDibuat ?? null,
+                })),
             },
             csr: {
               status: mapStatus(
                 data.akses.find((a) => a.jenisAkses === "CSR")?.status,
               ),
-              kode: data.akses
+              pemegang: data.akses
                 .filter((a) => a.jenisAkses === "CSR")
-                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
+                .map((a: any) => ({
+                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
+                  tanggal: a.tanggalDibuat ?? null,
+                })),
             },
             tsm: {
               status: mapStatus(
                 data.akses.find((a) => a.jenisAkses === "TSM")?.status,
               ),
-              kode: data.akses
+              pemegang: data.akses
                 .filter((a) => a.jenisAkses === "TSM")
-                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
+                .map((a: any) => ({
+                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
+                  tanggal: a.tanggalDibuat ?? null,
+                })),
             },
             epm: {
               status: mapStatus(
                 data.akses.find((a) => a.jenisAkses === "EPM")?.status,
               ),
-              kode: data.akses
+              pemegang: data.akses
                 .filter((a) => a.jenisAkses === "EPM")
-                .map((a: any) => tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || ""),
+                .map((a: any) => ({
+                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
+                  tanggal: a.tanggalDibuat ?? null,
+                })),
             },
           }}
           onEdit={() => setModalOpen(true)}
@@ -439,7 +451,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
           )}
           {activeTab === "peserta" && <TabPeserta key={id} id={id} />}
           {activeTab === "contact-person" && <TabContactPerson id={id} />}
-          {activeTab === "daily" && <TabDaily key={id} id={id} />}
+          {activeTab === "daily" && <TabDaily key={id} id={id} aksesSaya={data.aksesSaya} />}
           {activeTab === "riwayat" && <TabRiwayat id={id} />}
         </div>
       </div>

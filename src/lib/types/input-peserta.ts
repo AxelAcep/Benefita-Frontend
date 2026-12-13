@@ -63,6 +63,16 @@ export interface PesertaTraining extends PesertaTrainingListItem {
   };
 }
 
+export interface RekapPesertaFix {
+  /** Nilai PesertaTraining.ujian, atau "Tidak diisi" kalau kosong. */
+  jenis: string;
+  online: number;
+  offline: number;
+  /** Metode tidak bisa ditentukan: jadwal Hybrid atau jadwal tanpa metode. */
+  tanpaMetode: number;
+  total: number;
+}
+
 export interface JadwalSummary {
   brosur: string | null;
   batch: number | null;
@@ -84,6 +94,8 @@ export interface JadwalSummary {
   kota: string;
   pesertaFixOffline: number;
   pesertaFixOnline: number;
+  /** Rekap peserta FIX per jenis ujian. Barisnya ikut jenis yang ada di jadwal. */
+  pesertaFix: RekapPesertaFix[];
 }
 
 export interface PesertaTrainingPagination {

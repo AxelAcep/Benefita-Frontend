@@ -11,9 +11,16 @@ import type { ReactNode } from "react";
 
 export type AkunStatus = "MA" | "MU" | "AM" | "-";
 
+export interface Pemegang {
+  /** Nama pegawai, atau kode dua huruf kalau pegawainya tidak ada di sistem. */
+  nama: string;
+  /** Tanggal mulai memegang (ISO). Null kalau sumbernya tidak punya tanggal. */
+  tanggal: string | null;
+}
+
 export interface AkunItem {
   status: AkunStatus;
-  kode: string[]; // maks 4
+  pemegang: Pemegang[]; // maks 4
 }
 
 export interface AkunGroup {
@@ -72,9 +79,23 @@ type BadgeKey = keyof typeof BADGE_CONFIG;
 // SUB COMPONENT — Akun Column
 // ─────────────────────────────────────────────
 
+/**
+ * "4 Agu 2026". CRM lama menulisnya sebagai "CF260804"; di sini kode dan
+ * tanggalnya dipisah supaya terbaca.
+ */
+function tanggalPendek(iso: string | null) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+
 function AkunColumn({ type, item }: { type: BadgeKey; item: AkunItem }) {
   const config = BADGE_CONFIG[type];
-  const visible = item.kode.slice(0, 4);
+  // Baris tanpa nama adalah baris status (MA/MU/AM) hasil migrasi: tidak ada
+  // pemegangnya, dan tanggalnya cuma default now() saat migrasi dijalankan.
+  // Jangan dirender, supaya tidak tampil nama kosong bertanggal hari ini.
+  const visible = item.pemegang.filter((p) => p.nama.trim()).slice(0, 4);
 
   return (
     <div className="flex-1 min-w-0">
@@ -89,11 +110,29 @@ function AkunColumn({ type, item }: { type: BadgeKey; item: AkunItem }) {
         </span>
       </div>
 
-      {/* Kode items + status sejajar di kanan */}
+      {/* Pemegang + tanggal mulai memegang */}
       <div className="flex items-start justify-between gap-2 px-1">
-        <div className="text-[11px] text-zinc-500 leading-relaxed">
+        <div className="text-[11px] text-zinc-500 leading-relaxed w-full">
           {visible.length > 0 ? (
-            visible.join(" | ")
+            <ul className="space-y-0.5">
+              {visible.map((p, i) => {
+                const tgl = tanggalPendek(p.tanggal);
+                return (
+                  <li key={`${p.nama}-${i}`} className="flex items-baseline justify-between gap-2">
+                    <span className="truncate">{p.nama}</span>
+                    {tgl && (
+                      <time
+                        dateTime={p.tanggal ?? undefined}
+                        title={`Memegang sejak ${tgl}`}
+                        className="shrink-0 text-[10px] text-zinc-400 tabular-nums"
+                      >
+                        {tgl}
+                      </time>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
             <span className="text-zinc-300">—</span>
           )}

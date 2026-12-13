@@ -205,3 +205,28 @@ export const getJadwalTahunan = (tahun?: number) =>
     { tahun },
     "Gagal mengambil jadwal tahunan.",
   );
+
+export interface PesertaBulananItem {
+  /** "Jan" … "Des". */
+  bulan: string;
+  nomorBulan: number;
+  tentatif: number;
+  fix: number;
+}
+
+export interface PesertaBulananResponse {
+  tahun: number;
+  data: PesertaBulananItem[];
+  total: { tentatif: number; fix: number };
+}
+
+/**
+ * Jumlah peserta Tentatif dan Fix per bulan, hanya jadwal publik
+ * (reguler + refreshment). Tanpa `tahun` = tahun berjalan.
+ */
+export const getPesertaBulanan = (tahun?: number) =>
+  apiGetResponse<PesertaBulananResponse>(
+    "/api/dashboard/peserta-bulanan",
+    { tahun },
+    "Gagal mengambil jumlah peserta per bulan.",
+  );

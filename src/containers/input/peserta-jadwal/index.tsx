@@ -6,12 +6,14 @@ import ConfirmModal from "@/components/base/confirm-modal";
 import type { PesertaTrainingListItem } from "@/lib/types/input-peserta";
 import { Can } from "@/components/base/can";
 import { PindahSemuaTentatif } from "./components/pindah-semua-tentatif";
-import { Download } from "lucide-react";
+import { Download, Pencil, Users } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import AppLayout from "@/components/app-layout";
 import DaftarkanUjiModal from "./components/daftarkan-uji-modal";
 import ModalTambahPeserta from "./components/modal-tambah-peserta";
 import TableListPeserta from "./components/table-list-peserta";
+import { CetakJadwal } from "./components/cetak-jadwal";
+import TrainerHariModal from "@/components/dashboard/trainer-hari-modal";
 import { useTablePageSize } from "@/hooks/use-table-page-size";
 import { usePesertaJadwalManage } from "./manage";
 import { urlBrosur } from "@/lib/types/judul-training";
@@ -35,6 +37,8 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
   // Tandai/batalkan Final lewat konfirmasi dulu, tidak langsung kirim.
   const [calonFinal, setCalonFinal] = useState<PesertaTrainingListItem | null>(null);
   const [simpanFinal, setSimpanFinal] = useState(false);
+  // Modal yang sama dengan yang dipakai kalender dashboard.
+  const [trainerOpen, setTrainerOpen] = useState(false);
   const list = m.list;
   const jadwal = list.jadwal;
   const brosurUrl = urlBrosur(jadwal?.brosur ?? null);
@@ -97,10 +101,26 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
                 },
                 {
                   label: "Peserta FIX",
-                  value: <div className="flex flex-wrap gap-x-4 gap-y-1 text-zinc-600 tabular-nums">
-                    <span>Online: <strong className="font-medium text-zinc-800">{jadwal.pesertaFixOnline}</strong></span>
-                    <span>Offline: <strong className="font-medium text-zinc-800">{jadwal.pesertaFixOffline}</strong></span>
-                  </div>,
+                  value: jadwal.pesertaFix.length === 0 ? null : (
+                    <div className="space-y-1 text-zinc-600 tabular-nums">
+                      {jadwal.pesertaFix.map((b) => (
+                        <div key={b.jenis} className="flex flex-wrap gap-x-4 gap-y-1">
+                          <span className="text-zinc-500">{b.jenis}</span>
+                          <span>Online: <strong className="font-medium text-zinc-800">{b.online}</strong></span>
+                          <span>Offline: <strong className="font-medium text-zinc-800">{b.offline}</strong></span>
+                          {b.tanpaMetode > 0 && (
+                            <span
+                              title={jadwal.metode?.toLowerCase() === "hybrid"
+                                ? "Jadwal hybrid: metode tiap peserta belum ditentukan"
+                                : "Metode peserta kosong dan jadwalnya juga tidak punya metode"}
+                            >
+                              Tanpa metode: <strong className="font-medium text-amber-700">{b.tanpaMetode}</strong>
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ),
                 },
               ].map(({ label, value }) => (
                 <div key={label} className={`grid min-w-0 grid-cols-1 content-start items-start gap-1.5 sm:grid-cols-[6rem_minmax(0,1fr)] sm:gap-3 ${label === "Judul" ? "xl:col-span-2" : ""}`}>
@@ -147,6 +167,22 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
               Download Brosur
             </button>
           )}
+          <CetakJadwal noJadwal={noJadwal} />
+          <button
+            type="button"
+            onClick={() => setTrainerOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+          >
+            <Users className="h-3.5 w-3.5" aria-hidden="true" />
+            Alokasi Trainer
+          </button>
+          <Link
+            href={`/training/jadwal/edit/${encodeURIComponent(noJadwal)}`}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 no-underline"
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            Edit Jadwal
+          </Link>
         </nav>
         {list.error && (
           <div role="alert" className="flex gap-3 text-sm text-red-700">
@@ -229,6 +265,12 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
             setCalonFinal(null);
           }
         }}
+      />
+      <TrainerHariModal
+        noJadwal={noJadwal}
+        judulFallback={jadwal?.judulLengkap ?? ""}
+        open={trainerOpen}
+        onOpenChange={setTrainerOpen}
       />
     </AppLayout>
   );

@@ -7,6 +7,12 @@ import { fetchWithAuth } from "./login.service";
 export interface PerusahaanOption {
   noInduk: string;
   company: string | null;
+  /**
+   * Kode owner ENV perusahaan (dua huruf, mis. "SL"), diturunkan backend dari
+   * TabPerusahaan.acc. Dipakai mengisi Own Env peserta otomatis. Endpoint
+   * public tidak mengirimnya.
+   */
+  ownEnv?: string | null;
 }
 
 export async function getListPerusahaan(

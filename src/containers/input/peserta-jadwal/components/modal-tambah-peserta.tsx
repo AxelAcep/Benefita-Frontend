@@ -355,7 +355,17 @@ export default function ModalTambahPeserta({
               <PerusahaanSelect
                 value={form.noIndukPerusahaan}
                 initialOption={perusahaan}
-                onChange={(noInduk) => setField("noIndukPerusahaan", noInduk)}
+                onChange={(noInduk, _company, opsi) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    noIndukPerusahaan: noInduk,
+                    // Own Env ikut owner perusahaan. Masih bisa ditimpa manual
+                    // setelahnya; perusahaan tanpa owner tidak mengosongkan
+                    // isian yang sudah ada.
+                    ownEnv: opsi?.ownEnv ?? prev.ownEnv,
+                  }));
+                }}
+                manual={false}
               />
             </div>
           </div>
