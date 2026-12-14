@@ -11,16 +11,28 @@ import type { ReactNode } from "react";
 
 export type AkunStatus = "MA" | "MU" | "AM" | "-";
 
-export interface Pemegang {
-  /** Nama pegawai, atau kode dua huruf kalau pegawainya tidak ada di sistem. */
-  nama: string;
-  /** Tanggal mulai memegang (ISO). Null kalau sumbernya tidak punya tanggal. */
+/** Satu langkah alih tangan pada satu bidang. */
+export interface LangkahAkses {
+  /**
+   * Nama pegawai, atau kode dua huruf kalau pegawainya tidak ada di sistem.
+   * null berarti pada langkah ini bidangnya tidak dipegang siapa pun.
+   */
+  nama: string | null;
+  /**
+   * Status akun saat nama kosong: MA/MU/AM/-. Ditampilkan apa adanya supaya
+   * riwayatnya terbaca sama seperti kolom acc di CRM lama.
+   */
+  status: AkunStatus;
+  /** Tanggal mulai (ISO). null kalau sumbernya memang tidak punya tanggal. */
   tanggal: string | null;
 }
 
 export interface AkunItem {
   status: AkunStatus;
-  pemegang: Pemegang[]; // maks 4
+  /** Pemegang sekarang. null berarti bidangnya sedang kosong. */
+  pemegang: LangkahAkses | null;
+  /** Langkah sebelumnya, terbaru lebih dulu. Tidak termasuk pemegang sekarang. */
+  riwayat: LangkahAkses[];
 }
 
 export interface AkunGroup {
@@ -92,54 +104,70 @@ function tanggalPendek(iso: string | null) {
 
 function AkunColumn({ type, item }: { type: BadgeKey; item: AkunItem }) {
   const config = BADGE_CONFIG[type];
-  // Baris tanpa nama adalah baris status (MA/MU/AM) hasil migrasi: tidak ada
-  // pemegangnya, dan tanggalnya cuma default now() saat migrasi dijalankan.
-  // Jangan dirender, supaya tidak tampil nama kosong bertanggal hari ini.
-  const visible = item.pemegang.filter((p) => p.nama.trim()).slice(0, 4);
+  const tglSekarang = tanggalPendek(item.pemegang?.tanggal ?? null);
 
   return (
     <div className="flex-1 min-w-0">
-      {/* Label */}
-      <div
-        className={`${config.bg} ${config.border} border rounded-md px-3 py-1.5 mb-2`}
-      >
-        <span
-          className={`text-[11px]  tracking-widest uppercase block text-center ${config.text}`}
-        >
+      <div className={`${config.bg} ${config.border} border rounded-md px-3 py-1.5 mb-2`}>
+        <span className={`text-[11px] tracking-widest uppercase block text-center ${config.text}`}>
           {config.label}
         </span>
       </div>
 
-      {/* Pemegang + tanggal mulai memegang */}
-      <div className="flex items-start justify-between gap-2 px-1">
-        <div className="text-[11px] text-zinc-500 leading-relaxed w-full">
-          {visible.length > 0 ? (
-            <ul className="space-y-0.5">
-              {visible.map((p, i) => {
-                const tgl = tanggalPendek(p.tanggal);
+      {/* Pemegang sekarang */}
+      <div className="px-1">
+        {item.pemegang?.nama ? (
+          <>
+            <p className="truncate text-xs font-semibold text-zinc-700" title={item.pemegang.nama}>
+              {item.pemegang.nama}
+            </p>
+            <p className="text-[10px] text-zinc-400 tabular-nums">
+              {tglSekarang ? (
+                <>
+                  sejak{" "}
+                  <time dateTime={item.pemegang.tanggal ?? undefined}>{tglSekarang}</time>
+                </>
+              ) : (
+                "tanggal tidak diketahui"
+              )}
+            </p>
+          </>
+        ) : (
+          <>
+            <p className="text-xs font-semibold text-zinc-400">{item.status}</p>
+            <p className="text-[10px] text-zinc-400 tabular-nums">
+              {tglSekarang ? <>sejak {tglSekarang}</> : item.status}
+            </p>
+          </>
+        )}
+
+        {/* Riwayat. <details> dipakai supaya tidak perlu state atau pustaka. */}
+        {item.riwayat.length > 0 && (
+          <details className="group mt-1.5">
+            <summary className="cursor-pointer list-none text-[10px] text-zinc-400 hover:text-zinc-600">
+              Riwayat ({item.riwayat.length})
+              <span className="ml-0.5 inline-block transition-transform group-open:rotate-90">›</span>
+            </summary>
+            <ol className="mt-1 space-y-0.5 border-l border-zinc-200 pl-2">
+              {item.riwayat.map((l, i) => {
+                const tgl = tanggalPendek(l.tanggal);
                 return (
-                  <li key={`${p.nama}-${i}`} className="flex items-baseline justify-between gap-2">
-                    <span className="truncate">{p.nama}</span>
-                    {tgl && (
-                      <time
-                        dateTime={p.tanggal ?? undefined}
-                        title={`Memegang sejak ${tgl}`}
-                        className="shrink-0 text-[10px] text-zinc-400 tabular-nums"
-                      >
-                        {tgl}
-                      </time>
-                    )}
+                  <li key={i} className="flex items-baseline justify-between gap-1.5 text-[10px]">
+                    <span className={`truncate ${l.nama ? "text-zinc-500" : "text-zinc-400 font-medium"}`}>
+                      {l.nama ?? l.status}
+                    </span>
+                    <time
+                      dateTime={l.tanggal ?? undefined}
+                      className="shrink-0 text-zinc-400 tabular-nums"
+                    >
+                      {tgl ?? "–"}
+                    </time>
                   </li>
                 );
               })}
-            </ul>
-          ) : (
-            <span className="text-zinc-300">—</span>
-          )}
-        </div>
-        {/* <span className={`text-[11px] font-bold shrink-0 ${config.text}`}>
-          {item.status}
-        </span> */}
+            </ol>
+          </details>
+        )}
       </div>
     </div>
   );

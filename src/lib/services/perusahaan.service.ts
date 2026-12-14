@@ -652,17 +652,34 @@ export interface GetHakAksesPerusahaanResponse {
     userId: string;
     name: string;
   };
-  akses: Array<{
-    jenisAkses: string;
-    status: string | null;
-    pegawai: Array<{
-      id: string;
-      nama: string;
-      jabatan: string;
-    }>;
-  }>;
-  /** Jenis akses yang dipegang akun yang login. */
+  /**
+   * Riwayat hak akses, bukan hanya keadaan sekarang. Satu elemen = satu
+   * langkah alih tangan, diurutkan per jenisAkses lalu urutan menaik.
+   * Satu bidang hanya dipegang satu orang pada satu waktu.
+   */
+  akses: AksesRiwayatItem[];
+  /** Jenis akses yang dipegang akun yang login SAAT INI. */
   aksesSaya?: string[];
+}
+
+export interface AksesRiwayatItem {
+  jenisAkses: string;
+  /** Terisi MA/MU/AM/- bila pada langkah ini bidangnya tidak dipegang siapa pun. */
+  status: string | null;
+  /** 0 = langkah terbaru alias keadaan sekarang. */
+  urutan: number;
+  sekarang: boolean;
+  /** Tanggal mulai. null berarti tidak diketahui (token riwayat lama tanpa tanggal). */
+  tanggalDibuat: string | null;
+  /** Kode pemegang lama yang pegawainya sudah tidak ada di sistem, mis. "RA". */
+  kodePegawai: string | null;
+  pegawai: {
+    id: string;
+    nama: string;
+    jabatan: string | null;
+    kode: string | null;
+    prefix: string | null;
+  } | null;
 }
 
 /** Lepas hak akses milik sendiri; tanpa persetujuan. */
@@ -692,7 +709,8 @@ export interface UpdateHakAksesPayload {
   perusahaanId: string;
   akses: Array<{
     jenisAkses: string; // ENV, CSR, TSM, EPM
-    pegawaiIds: string[]; // Array of pegawai IDs
+    /** Maksimal satu orang: satu bidang hanya dipegang satu sales. Kosong = lepas. */
+    pegawaiIds: string[];
   }>;
 }
 

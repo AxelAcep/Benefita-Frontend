@@ -30,11 +30,14 @@ export function useDetailInstansiManage(id: string) {
     epm: { status: "-" as AkunStatus, pegawaiIds: [] as string[] },
   });
 
+  // Bidang yang tidak dipegang siapa pun ditulis MA, sama seperti kolom acc
+  // di CRM lama. Bawaannya MA, bukan "-", supaya status kosong selalu
+  // terbaca satu cara saja.
   const mapStatus = (status: string | null | undefined): AkunStatus => {
     const validStatuses: AkunStatus[] = ["MA", "MU", "AM", "-"];
     return status && validStatuses.includes(status as AkunStatus)
       ? (status as AkunStatus)
-      : "-";
+      : "MA";
   };
 
   const handleRequestPosisiSubmit = async (jenisAkses: string) => {
@@ -85,43 +88,36 @@ export function useDetailInstansiManage(id: string) {
 
   useEffect(() => {
     if (data && data.akses) {
-      const getIdsByJenis = (jenis: string) => {
-        return (
-          data.akses
-            .filter((a) => a.jenisAkses === jenis)
-
-            .map((a) => {
-              if (Array.isArray(a.pegawai)) {
-                return a.pegawai[0]?.id; // Jika array, ambil index 0
-              }
-              return (a.pegawai as any)?.id; // Jika object, ambil id
-            })
-            .filter((id) => id !== undefined) as string[]
-        );
-      };
+      // data.akses adalah riwayat; form hanya mengisi pemegang SEKARANG.
+      // Satu bidang satu orang, jadi hasilnya paling banyak satu id.
+      const getIdsByJenis = (jenis: string) =>
+        data.akses
+          .filter((a) => a.jenisAkses === jenis && a.sekarang)
+          .map((a) => a.pegawai?.id)
+          .filter((id): id is string => Boolean(id));
 
       setFormData({
         env: {
           status: mapStatus(
-            data.akses.find((a) => a.jenisAkses === "ENV")?.status,
+            data.akses.find((a) => a.jenisAkses === "ENV" && a.sekarang)?.status,
           ),
           pegawaiIds: getIdsByJenis("ENV"),
         },
         csr: {
           status: mapStatus(
-            data.akses.find((a) => a.jenisAkses === "CSR")?.status,
+            data.akses.find((a) => a.jenisAkses === "CSR" && a.sekarang)?.status,
           ),
           pegawaiIds: getIdsByJenis("CSR"),
         },
         tsm: {
           status: mapStatus(
-            data.akses.find((a) => a.jenisAkses === "TSM")?.status,
+            data.akses.find((a) => a.jenisAkses === "TSM" && a.sekarang)?.status,
           ),
           pegawaiIds: getIdsByJenis("TSM"),
         },
         epm: {
           status: mapStatus(
-            data.akses.find((a) => a.jenisAkses === "EPM")?.status,
+            data.akses.find((a) => a.jenisAkses === "EPM" && a.sekarang)?.status,
           ),
           pegawaiIds: getIdsByJenis("EPM"),
         },

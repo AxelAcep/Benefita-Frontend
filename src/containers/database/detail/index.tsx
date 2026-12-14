@@ -7,7 +7,11 @@ import Notification from "@/components/base/notifications";
 import { Button } from "@/components/ui/button";
 import { useRole } from "@/hooks/use-role";
 import { useState } from "react";
-import CardDetailPerusahaan, { type AkunStatus } from "./components/card-overview";
+import CardDetailPerusahaan, {
+  type AkunStatus,
+  type AkunItem,
+  type LangkahAkses,
+} from "./components/card-overview";
 import TabPeserta from "./components/tab-peserta";
 import TabContactPerson from "./components/tab-contact-person";
 import TabDaily from "./components/tab-daily";
@@ -67,6 +71,37 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
     handleRequestPosisiSubmit, handleModalSubmit,
   } = useDetailInstansiManage(id);
 
+  /**
+   * Riwayat satu bidang jadi bentuk yang dipakai kartu akun.
+   *
+   * data.akses adalah riwayat penuh, sudah urut per jenisAkses lalu urutan
+   * menaik, dan backend menandai langkah terbaru dengan sekarang: true.
+   * Satu bidang hanya dipegang satu orang pada satu waktu; langkah yang
+   * namanya kosong berarti bidang itu sedang tidak dipegang siapa pun.
+   */
+  const akunBidang = (
+    sumber: NonNullable<typeof data>,
+    jenis: string,
+  ): AkunItem => {
+    const langkah: LangkahAkses[] = sumber.akses
+      .filter((a) => a.jenisAkses === jenis)
+      .sort((a, b) => a.urutan - b.urutan)
+      .map((a) => ({
+        nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || null,
+        // Langkah tanpa nama berarti bidangnya kosong; kodenya ditampilkan
+        // apa adanya, bawaan MA kalau sumbernya tidak menyebutkan apa pun.
+        status: mapStatus(a.status),
+        tanggal: a.tanggalDibuat ?? null,
+      }));
+
+    const sekarang = sumber.akses.find((a) => a.jenisAkses === jenis && a.sekarang);
+    return {
+      status: mapStatus(sekarang?.status),
+      pemegang: langkah[0]?.nama ? langkah[0] : null,
+      riwayat: langkah.slice(1),
+    };
+  };
+
   const breadcrumbs = [
     { label: "Database", href: "/database" },
     { label: data?.company ?? id },
@@ -103,51 +138,10 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
           inputBy={data.inputter?.name ?? "–"}
           namaPerusahaan={data.company}
           akun={{
-            env: {
-              status: mapStatus(
-                data.akses.find((a) => a.jenisAkses === "ENV")?.status,
-              ),
-              // Nama pemegang + tanggal mulai memegang, dari akses ENV
-              pemegang: data.akses
-                .filter((a) => a.jenisAkses === "ENV")
-                .map((a: any) => ({
-                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
-                  tanggal: a.tanggalDibuat ?? null,
-                })),
-            },
-            csr: {
-              status: mapStatus(
-                data.akses.find((a) => a.jenisAkses === "CSR")?.status,
-              ),
-              pemegang: data.akses
-                .filter((a) => a.jenisAkses === "CSR")
-                .map((a: any) => ({
-                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
-                  tanggal: a.tanggalDibuat ?? null,
-                })),
-            },
-            tsm: {
-              status: mapStatus(
-                data.akses.find((a) => a.jenisAkses === "TSM")?.status,
-              ),
-              pemegang: data.akses
-                .filter((a) => a.jenisAkses === "TSM")
-                .map((a: any) => ({
-                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
-                  tanggal: a.tanggalDibuat ?? null,
-                })),
-            },
-            epm: {
-              status: mapStatus(
-                data.akses.find((a) => a.jenisAkses === "EPM")?.status,
-              ),
-              pemegang: data.akses
-                .filter((a) => a.jenisAkses === "EPM")
-                .map((a: any) => ({
-                  nama: tampil(a.pegawai) || a.kodePegawai || a.pegawai?.kode || "",
-                  tanggal: a.tanggalDibuat ?? null,
-                })),
-            },
+            env: akunBidang(data, "ENV"),
+            csr: akunBidang(data, "CSR"),
+            tsm: akunBidang(data, "TSM"),
+            epm: akunBidang(data, "EPM"),
           }}
           onEdit={() => setModalOpen(true)}
           isAdmin={bolehUbahAkses}
@@ -208,12 +202,12 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
                             </label>
                             <span
                               className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                                currentData.pegawaiIds.length >= 4
-                                  ? "bg-orange-100 text-orange-600"
-                                  : "bg-emerald-100 text-emerald-600"
+                                currentData.pegawaiIds.length > 0
+                                  ? "bg-emerald-100 text-emerald-600"
+                                  : "bg-zinc-100 text-zinc-500"
                               }`}
                             >
-                              {currentData.pegawaiIds.length}/4
+                              {currentData.pegawaiIds.length > 0 ? "Dipegang" : "Kosong"}
                             </span>
                           </div>
 
@@ -244,53 +238,34 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
                             const isChecked = currentData.pegawaiIds.includes(
                               p.id,
                             );
-                            const isMaxReached =
-                              currentData.pegawaiIds.length >= 4;
 
                             return (
                               <label
                                 key={p.id}
-                                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border transition-all ${
+                                className={`flex items-center gap-2 px-2.5 py-2 rounded-lg border transition-all cursor-pointer ${
                                   isChecked
                                     ? "bg-emerald-50 border-emerald-200 shadow-sm"
-                                    : isMaxReached
-                                      ? "opacity-30 cursor-not-allowed border-transparent"
-                                      : "bg-transparent border-transparent hover:bg-zinc-100 cursor-pointer"
+                                    : "bg-transparent border-transparent hover:bg-zinc-100"
                                 }`}
                               >
                                 <div className="relative flex items-center justify-center flex-shrink-0">
+                                  {/* Satu bidang hanya boleh dipegang satu orang,
+                                      jadi memilih nama lain menggantikan yang
+                                      sekarang. Klik nama yang sudah terpilih
+                                      untuk mengosongkan bidangnya. */}
                                   <input
                                     type="checkbox"
-                                    className="peer appearance-none w-4 h-4 rounded-md border border-zinc-300 checked:bg-emerald-500 checked:border-emerald-500 transition-all cursor-pointer disabled:cursor-not-allowed"
+                                    className="peer appearance-none w-4 h-4 rounded-full border border-zinc-300 checked:bg-emerald-500 checked:border-emerald-500 transition-all cursor-pointer"
                                     checked={isChecked}
-                                    disabled={!isChecked && isMaxReached}
-                                    onChange={(e) => {
-                                      if (e.target.checked) {
-                                        if (currentData.pegawaiIds.length < 4) {
-                                          setFormData((prev) => ({
-                                            ...prev,
-                                            [jenis]: {
-                                              ...currentData,
-                                              pegawaiIds: [
-                                                ...currentData.pegawaiIds,
-                                                p.id,
-                                              ],
-                                            },
-                                          }));
-                                        }
-                                      } else {
-                                        setFormData((prev) => ({
-                                          ...prev,
-                                          [jenis]: {
-                                            ...currentData,
-                                            pegawaiIds:
-                                              currentData.pegawaiIds.filter(
-                                                (id) => id !== p.id,
-                                              ),
-                                          },
-                                        }));
-                                      }
-                                    }}
+                                    onChange={(e) =>
+                                      setFormData((prev) => ({
+                                        ...prev,
+                                        [jenis]: {
+                                          ...currentData,
+                                          pegawaiIds: e.target.checked ? [p.id] : [],
+                                        },
+                                      }))
+                                    }
                                   />
                                   <svg
                                     className="absolute w-2.5 h-2.5 pointer-events-none hidden peer-checked:block text-white"
