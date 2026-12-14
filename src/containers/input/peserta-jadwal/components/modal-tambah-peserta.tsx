@@ -4,6 +4,7 @@ import { angkaRibuan, hanyaDigit } from "@/lib/utils";
 import React, { useState, useEffect } from "react";
 import { X, Save } from "lucide-react";
 import { PerusahaanSelect } from "@/components/base/PerusahaanSelect";
+import { useRole } from "@/hooks/use-role";
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -283,6 +284,12 @@ export default function ModalTambahPeserta({
   updateOleh,
 }: ModalTambahPesertaProps) {
   const [form, setForm] = useState<TambahPesertaFormData>(INITIAL_FORM);
+  // Acc. Executive menentukan sales mana yang dikreditkan. Saat mengedit
+  // peserta yang sudah ada, hanya ADMIN/SUPER_ADMIN yang boleh menggantinya,
+  // sama dengan penjagaan di updatePesertaTraining. Saat menambah peserta
+  // baru kolomnya tetap terbuka.
+  const { isAdmin } = useRole();
+  const accTerkunci = Boolean(isEditMode) && !isAdmin;
 
   useEffect(() => {
     if (isOpen) {
@@ -449,7 +456,13 @@ export default function ModalTambahPeserta({
                 placeholder="Masukkan nama AE"
                 value={form.accExecutive}
                 onChange={(v) => setField("accExecutive", v)}
+                disabled={accTerkunci}
               />
+              {accTerkunci && (
+                <p className="mt-1 text-[10px] text-zinc-400">
+                  Hanya Admin yang dapat mengubah Acc. Executive.
+                </p>
+              )}
             </div>
             <div>
               <Label required>Status</Label>
