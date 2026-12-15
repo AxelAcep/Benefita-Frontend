@@ -150,7 +150,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
 
         {/* --- MODAL BARU (BLUR & COMPACT) --- */}
         {isModalOpen && (
-          <div className="fixed inset-0 z-[99] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[99] flex items-start justify-center overflow-y-auto p-4 [&>*]:my-auto">
             {/* Backdrop dengan Blur */}
             <div
               className="absolute inset-0 bg-zinc-900/40 backdrop-blur-sm transition-opacity"
