@@ -42,7 +42,7 @@ export function useDetailInstansiManage(id: string) {
 
   // Bidang yang sudah ada pemegangnya atau sudah diajukan akun ini tidak
   // ditawarkan lagi: backend menolaknya, jadi menampilkannya hanya menipu.
-  // Sisanya dibedakan per status: AM boleh diambil langsung, MA dan MU harus
+  // Sisanya dibedakan per status: MA boleh diambil langsung, MU dan AM harus
   // menunggu persetujuan admin.
   const permohonanPending = data?.permohonanSaya ?? [];
   const jenisAksesTersedia = (["ENV", "CSR", "TSM", "EPM"] as const)
@@ -56,7 +56,7 @@ export function useDetailInstansiManage(id: string) {
       const status =
         data?.akses?.find((a) => a.jenisAkses === jenis && a.sekarang)?.status ??
         null;
-      return { jenis, status, langsung: status === "AM" };
+      return { jenis, status, langsung: status === "MA" };
     });
 
   const handleRequestPosisiSubmit = async (jenisAkses: string) => {

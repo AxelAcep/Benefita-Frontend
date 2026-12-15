@@ -14,7 +14,7 @@ interface ModalRequestPosisiProps {
   isSaving?: boolean;
   /**
    * Bidang yang belum ada pemegangnya dan belum diajukan akun ini.
-   * `langsung` = berstatus AM, hak aksesnya terpasang tanpa menunggu admin.
+   * `langsung` = berstatus MA, hak aksesnya terpasang tanpa menunggu admin.
    */
   opsi: readonly { jenis: JenisAkses; status: string | null; langsung: boolean }[];
   /** Permohonan akun ini yang masih menunggu keputusan admin. */
@@ -128,7 +128,7 @@ export default function ModalRequestPosisi({
           <div className="px-6 -mt-2 pb-4">
             <p className="text-[11px] text-zinc-500">
               {terpilih.langsung
-                ? `${terpilih.jenis} berstatus AM, jadi hak aksesnya langsung menjadi milik Anda setelah disimpan.`
+                ? `${terpilih.jenis} berstatus MA, jadi hak aksesnya langsung menjadi milik Anda setelah disimpan.`
                 : `${terpilih.jenis} berstatus ${terpilih.status ?? "-"}, jadi permohonan menunggu persetujuan admin.`}
             </p>
           </div>
