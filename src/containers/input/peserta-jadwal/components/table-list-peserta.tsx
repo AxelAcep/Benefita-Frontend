@@ -348,7 +348,10 @@ export default function TableListPeserta({
                   <td className="px-3 py-3 align-top">
                     <div className="flex flex-col">
                       <span className="text-xs text-zinc-600">
-                        {tampil(row.pegawaiUpdate) || "-"}
+                        {/* Biodata diisi peserta sendiri: updateOleh dikosongkan
+                            backend, jadi pembaruan terakhir memang dari peserta. */}
+                        {tampil(row.pegawaiUpdate) ||
+                          (row.biodataTglIsi ? "peserta" : "-")}
                       </span>
                       <span className="text-[10px] text-zinc-400">
                         {row.tglUpdate

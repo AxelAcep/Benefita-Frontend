@@ -5,6 +5,10 @@ import React, { useState, useEffect } from "react";
 import { X, Save } from "lucide-react";
 import { PerusahaanSelect } from "@/components/base/PerusahaanSelect";
 import { useRole } from "@/hooks/use-role";
+import {
+  getAccExecutiveOptions,
+  type AccExecutiveOption,
+} from "@/lib/services/dropdown.service";
 
 // ─────────────────────────────────────────────
 // TYPES
@@ -74,6 +78,9 @@ interface ModalTambahPesertaProps {
   tanggalInput?: string;
   tanggalUpdate?: string;
   updateOleh?: string;
+  /** Saat mengedit: hak pengguna atas peserta ini, dari backend. */
+  bolehEdit?: boolean;
+  bolehUbahPerusahaan?: boolean;
 }
 // ─────────────────────────────────────────────
 // INITIAL STATE
@@ -182,17 +189,20 @@ function SelectInput({
   value,
   onChange,
   options,
+  disabled,
 }: {
   placeholder: string;
   value: string;
   onChange: (v: string) => void;
   options: { label: string; value: string }[];
+  disabled?: boolean;
 }) {
   return (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full px-3 py-2 text-xs text-zinc-700 border border-zinc-200 rounded-lg outline-none focus:border-emerald-300 transition-all bg-white appearance-none cursor-pointer"
+      disabled={disabled}
+      className="w-full px-3 py-2 text-xs text-zinc-700 border border-zinc-200 rounded-lg outline-none focus:border-emerald-300 transition-all bg-white appearance-none cursor-pointer disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed"
       style={{
         backgroundImage:
           "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")",
@@ -282,6 +292,8 @@ export default function ModalTambahPeserta({
   tanggalInput,
   tanggalUpdate,
   updateOleh,
+  bolehEdit = true,
+  bolehUbahPerusahaan = true,
 }: ModalTambahPesertaProps) {
   const [form, setForm] = useState<TambahPesertaFormData>(INITIAL_FORM);
   // Acc. Executive menentukan sales mana yang dikreditkan. Saat mengedit
@@ -290,6 +302,31 @@ export default function ModalTambahPeserta({
   // baru kolomnya tetap terbuka.
   const { isAdmin } = useRole();
   const accTerkunci = Boolean(isEditMode) && !isAdmin;
+  // Seluruh formulir baca-saja kalau backend bilang pengguna ini bukan
+  // pemilik/AE/Finance/Admin peserta tersebut.
+  const readOnly = Boolean(isEditMode) && !bolehEdit;
+  // Perusahaan peserta hanya boleh diganti Admin/Super Admin.
+  const perusahaanTerkunci = Boolean(isEditMode) && !bolehUbahPerusahaan;
+  const [daftarAE, setDaftarAE] = useState<AccExecutiveOption[]>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    getAccExecutiveOptions()
+      .then(setDaftarAE)
+      .catch(() => setDaftarAE([]));
+  }, [isOpen]);
+
+  // Nilai tersimpan milik marketing yang sudah tidak aktif tetap tampil,
+  // supaya mengedit peserta lama tidak diam-diam menghapusnya.
+  const opsiAE = [
+    ...daftarAE
+      .filter((p) => p.userData)
+      .map((p) => ({ label: `${p.nama} (${p.userData})`, value: p.userData as string })),
+    ...(form.accExecutive &&
+    !daftarAE.some((p) => p.userData === form.accExecutive)
+      ? [{ label: `${form.accExecutive} (nonaktif)`, value: form.accExecutive }]
+      : []),
+  ];
 
   useEffect(() => {
     if (isOpen) {
@@ -334,8 +371,16 @@ export default function ModalTambahPeserta({
           </button>
         </div>
 
-        {/* Scrollable Body */}
-        <div className="overflow-y-auto flex-1 px-6 py-5">
+        {/* Scrollable Body. fieldset disabled mematikan seluruh isian
+            sekaligus saat pengguna hanya berhak membaca. */}
+        <fieldset disabled={readOnly} className="overflow-y-auto flex-1 px-6 py-5 min-w-0">
+          {readOnly && (
+            <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700">
+              Anda hanya dapat melihat data peserta ini. Perubahan hanya dapat
+              dilakukan oleh pemilik (Own Env), Acc. Executive, Finance, Admin,
+              atau Super Admin.
+            </p>
+          )}
           {/* ── BAGIAN 1 ── */}
           <SectionTitle>Bagian 1 — Data Peserta</SectionTitle>
 
@@ -373,6 +418,7 @@ export default function ModalTambahPeserta({
                   }));
                 }}
                 manual={false}
+                disabled={perusahaanTerkunci}
               />
             </div>
           </div>
@@ -452,10 +498,11 @@ export default function ModalTambahPeserta({
           <div className="grid grid-cols-3 gap-3 mb-4">
             <div>
               <Label>Acc. Executive</Label>
-              <TextInput
-                placeholder="Masukkan nama AE"
+              <SelectInput
+                placeholder="Pilih Acc. Executive"
                 value={form.accExecutive}
                 onChange={(v) => setField("accExecutive", v)}
+                options={opsiAE}
                 disabled={accTerkunci}
               />
               {accTerkunci && (
@@ -478,12 +525,9 @@ export default function ModalTambahPeserta({
               />
             </div>
             <div>
-              <Label>Own Env</Label>
-              <TextInput
-                placeholder="Masukkan own env"
-                value={form.ownEnv}
-                onChange={(v) => setField("ownEnv", v)}
-              />
+              {/* Diisi otomatis backend: pemegang hak akses perusahaan pada
+                  bidang yang sama dengan tipe pelatihan (ENV/CSR/TSM/EPM). */}
+              <ReadOnlyField label="Own Env" value={form.ownEnv} />
             </div>
           </div>
 
@@ -682,7 +726,7 @@ export default function ModalTambahPeserta({
               />
             </div>
           </div>
-        </div>
+        </fieldset>
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-zinc-100 flex items-center justify-end gap-2 shrink-0">
@@ -694,7 +738,8 @@ export default function ModalTambahPeserta({
           </button>
           <button
             onClick={handleSimpan}
-            disabled={isLoading}
+            disabled={isLoading || readOnly}
+            hidden={readOnly}
             className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors"
           >
             <Save className="w-3.5 h-3.5" />

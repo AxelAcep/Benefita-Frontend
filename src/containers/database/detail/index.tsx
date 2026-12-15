@@ -67,6 +67,7 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
     data, loading, error, refetch, pegawaiOptions, updating, updateError,
     activeTab, setActiveTab, isPosModalOpen, setPosModalOpen, creatingPermohonan,
     isRequestPosisiOpen, setRequestPosisiOpen, notification, setNotification,
+    jenisAksesTersedia, permohonanPending,
     isModalOpen, setModalOpen, formData, setFormData, mapStatus,
     handleRequestPosisiSubmit, handleModalSubmit,
   } = useDetailInstansiManage(id);
@@ -405,6 +406,8 @@ function DetailInstansi({ id, slug }: { id: string; slug: keyof typeof DETAIL })
             <ModalRequestPosisi
               perusahaanId={id}
               isSaving={creatingPermohonan}
+              opsi={jenisAksesTersedia}
+              pending={permohonanPending}
               onClose={() => setRequestPosisiOpen(false)}
               onSubmit={handleRequestPosisiSubmit}
             />

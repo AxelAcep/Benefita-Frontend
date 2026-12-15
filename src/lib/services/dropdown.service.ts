@@ -96,3 +96,23 @@ export async function getTrainerOptions(): Promise<TrainerOption[]> {
 
   return data.data;
 }
+
+/** Marketing aktif, untuk dropdown Acc. Executive peserta. */
+export interface AccExecutiveOption {
+  id: string;
+  nama: string;
+  userData: string | null;
+  jabatan: string | null;
+}
+
+export async function getAccExecutiveOptions(): Promise<AccExecutiveOption[]> {
+  const res = await fetchWithAuth(`${API_URL}/api/input/acc-executive/list`, {
+    method: "GET",
+  });
+
+  const data = await res.json();
+  if (!res.ok)
+    throw new Error(data.message || "Gagal mengambil opsi Acc. Executive");
+
+  return data.data;
+}

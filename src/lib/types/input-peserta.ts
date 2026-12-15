@@ -22,6 +22,9 @@ export interface PesertaTrainingListItem {
   catatan: string | null;
   tglInput: string;
   tglUpdate: string;
+  /** Terisi berarti peserta sendiri yang mengisi biodatanya. */
+  biodataTglIsi?: string | null;
+  namaPerusahaanBiodata?: string | null;
   pegawaiInput: { id: string; nama: string } | null;
   pegawaiUpdate: { id: string; nama: string } | null;
   pegawaiKonfirmasi: { id: string; nama: string } | null;
@@ -29,6 +32,10 @@ export interface PesertaTrainingListItem {
 }
 
 export interface PesertaTraining extends PesertaTrainingListItem {
+  /** Hak pengguna yang login atas peserta ini; ditegakkan backend juga. */
+  bolehEdit?: boolean;
+  bolehUbahPerusahaan?: boolean;
+  bolehKonfirmasi?: boolean;
   /** Biaya per peserta (diisi AE di surat konfirmasi; dipakai invoice). */
   biaya?: number | null;
   tanggalInvoice: string | null;

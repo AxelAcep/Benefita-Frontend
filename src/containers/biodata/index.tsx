@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import { Loader2, Save, User, Building2, Phone, Mail } from "lucide-react";
-import { PerusahaanSelect } from "@/components/base/PerusahaanSelect";
-import { getListPerusahaanPublic } from "@/lib/services/dropdown.service";
 import Notification from "@/components/base/notifications";
 import { useBiodataManage } from "./manage";
 
@@ -24,7 +22,7 @@ export default function BiodataContainer() {
     isSubmitting,
     handleChange,
     handleSubmit,
-    handlePerusahaanChange,
+    sudahIsi,
     clearNotification,
   } = useBiodataManage();
 
@@ -42,6 +40,23 @@ export default function BiodataContainer() {
         <p className="text-sm text-red-500 text-center">
           {error ?? "Data peserta tidak ditemukan"}
         </p>
+      </div>
+    );
+  }
+
+  // Satu peserta hanya boleh mengisi satu kali; backend menolak kiriman kedua.
+  if (sudahIsi) {
+    return (
+      <div className="min-h-screen bg-zinc-50 py-10 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white border border-zinc-200 rounded-2xl p-6 text-center">
+          <p className="text-sm font-semibold text-zinc-800">
+            Biodata sudah diterima
+          </p>
+          <p className="mt-2 text-xs text-zinc-500">
+            Formulir ini hanya dapat diisi satu kali. Hubungi Account Executive
+            Anda bila ada data yang perlu diperbaiki.
+          </p>
+        </div>
       </div>
     );
   }
@@ -144,25 +159,18 @@ export default function BiodataContainer() {
 
           <div>
             <label className={labelCls}>Nama Instansi</label>
-            <PerusahaanSelect
-              value={form.noIndukPerusahaan}
-              onChange={handlePerusahaanChange}
-              placeholder="Pilih atau cari instansi..."
-              fetchFn={getListPerusahaanPublic}
-              manual={false}
+            <input
+              type="text"
+              value={form.namaPerusahaanBiodata}
+              onChange={handleChange("namaPerusahaanBiodata")}
+              placeholder="Tulis nama PT tempat Anda bekerja"
+              className={`${inputCls} ${borderCls} bg-white`}
             />
+            <p className="mt-1 text-[11px] text-zinc-400">
+              Tulis nama perusahaan tempat Anda benar-benar bekerja. Nama ini
+              yang dipakai pada sertifikat.
+            </p>
           </div>
-
-          {(data.perusahaan?.alamat || data.perusahaan?.telp) && (
-            <div className="bg-zinc-50 border border-zinc-100 rounded-xl px-3 py-2.5 text-[11px] text-zinc-500 space-y-1">
-              {data.perusahaan?.alamat && (
-                <p>Alamat: {data.perusahaan.alamat}</p>
-              )}
-              {data.perusahaan?.telp && (
-                <p>Telp Kantor: {data.perusahaan.telp}</p>
-              )}
-            </div>
-          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>

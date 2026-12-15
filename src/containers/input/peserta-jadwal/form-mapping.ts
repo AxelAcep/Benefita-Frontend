@@ -18,7 +18,8 @@ export function toRequest(formData: TambahPesertaFormData): CreatePesertaTrainin
     metode: formData.metode,
     ujian: formData.ujian,
     industri: formData.industri,
-    ownEnv: formData.ownEnv,
+    // ownEnv tidak dikirim: backend menurunkannya dari pemegang hak akses
+    // perusahaan pada bidang yang sama dengan tipe pelatihan.
     diskon: formData.diskon ? parseInt(formData.diskon) : undefined,
     ppn: formData.ppn ? parseInt(formData.ppn) : undefined,
     cashback: formData.cashback ? parseInt(formData.cashback) : undefined,

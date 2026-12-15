@@ -231,8 +231,13 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         tanggalInvoice={m.detail?.tanggalInvoice}
         inputOleh={tampil(m.detail?.pegawaiInput) || undefined}
         tanggalInput={m.detail?.tglInput?.split("T")[0]}
-        updateOleh={tampil(m.detail?.pegawaiUpdate) || undefined}
+        updateOleh={
+          tampil(m.detail?.pegawaiUpdate) ||
+          (m.detail?.biodataTglIsi ? "peserta" : undefined)
+        }
         tanggalUpdate={m.detail?.tglUpdate?.split("T")[0]}
+        bolehEdit={m.detail?.bolehEdit ?? true}
+        bolehUbahPerusahaan={m.detail?.bolehUbahPerusahaan ?? false}
       />
       <DaftarkanUjiModal
         open={Boolean(m.pesertaUji)}

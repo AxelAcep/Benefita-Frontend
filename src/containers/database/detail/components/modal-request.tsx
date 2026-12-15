@@ -7,15 +7,29 @@ import { X, Save } from "lucide-react";
 // TYPES
 // ─────────────────────────────────────────────
 
-const JENIS_AKSES_OPTIONS = ["ENV", "CSR", "TSM", "EPM"] as const;
-type JenisAkses = (typeof JENIS_AKSES_OPTIONS)[number];
+type JenisAkses = "ENV" | "CSR" | "TSM" | "EPM";
 
 interface ModalRequestPosisiProps {
   perusahaanId: string;
   isSaving?: boolean;
+  /**
+   * Bidang yang belum ada pemegangnya dan belum diajukan akun ini.
+   * `langsung` = berstatus AM, hak aksesnya terpasang tanpa menunggu admin.
+   */
+  opsi: readonly { jenis: JenisAkses; status: string | null; langsung: boolean }[];
+  /** Permohonan akun ini yang masih menunggu keputusan admin. */
+  pending?: { id: string; jenisAkses: string; tanggal: string }[];
   onClose: () => void;
   onSubmit: (jenisAkses: JenisAkses) => void;
 }
+
+const tanggalId = (nilai: string) =>
+  new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(nilai));
 
 // ─────────────────────────────────────────────
 // COMPONENT
@@ -24,10 +38,13 @@ interface ModalRequestPosisiProps {
 export default function ModalRequestPosisi({
   perusahaanId,
   isSaving = false,
+  opsi,
+  pending = [],
   onClose,
   onSubmit,
 }: ModalRequestPosisiProps) {
   const [jenisAkses, setJenisAkses] = useState<JenisAkses | "">("");
+  const terpilih = opsi.find((o) => o.jenis === jenisAkses) ?? null;
 
   const handleSubmit = () => {
     if (!jenisAkses) return;
@@ -64,24 +81,58 @@ export default function ModalRequestPosisi({
         <div className="border-t border-zinc-100 mx-6" />
 
         {/* ── Body ── */}
-        <div className="px-6 py-5">
+        <div className="px-6 py-5 space-y-4">
+          {pending.length > 0 && (
+            <div className="rounded-lg bg-amber-50 border border-amber-100 px-3 py-2.5">
+              <p className="text-[11px] font-semibold text-amber-700">
+                Menunggu persetujuan admin
+              </p>
+              <ul className="mt-1 space-y-0.5">
+                {pending.map((p) => (
+                  <li key={p.id} className="text-[11px] text-amber-700">
+                    {p.jenisAkses} — diajukan {tanggalId(p.tanggal)}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           <div className="flex flex-col gap-1.5">
             <label className="text-xs font-medium text-zinc-600">Jenis</label>
-            <select
-              value={jenisAkses}
-              onChange={(e) => setJenisAkses(e.target.value as JenisAkses)}
-              disabled={isSaving}
-              className="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition bg-white appearance-none disabled:opacity-50 disabled:bg-zinc-50"
-            >
-              <option value="">Pilih Jenis Akses</option>
-              {JENIS_AKSES_OPTIONS.map((j) => (
-                <option key={j} value={j}>
-                  {j}
-                </option>
-              ))}
-            </select>
+            {opsi.length === 0 ? (
+              <p className="text-xs text-zinc-500">
+                Tidak ada bidang yang bisa diajukan di perusahaan ini: semuanya
+                sudah ada pemegangnya atau sudah Anda ajukan.
+              </p>
+            ) : (
+              <select
+                value={jenisAkses}
+                onChange={(e) => setJenisAkses(e.target.value as JenisAkses)}
+                disabled={isSaving}
+                className="w-full border border-zinc-200 rounded-lg px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-emerald-400/40 focus:border-emerald-400 transition bg-white appearance-none disabled:opacity-50 disabled:bg-zinc-50"
+              >
+                <option value="">Pilih Jenis Akses</option>
+                {opsi.map((o) => (
+                  <option key={o.jenis} value={o.jenis}>
+                    {o.jenis} — {o.langsung
+                      ? "bisa langsung diambil"
+                      : `${o.status ?? "-"}, perlu persetujuan admin`}
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
         </div>
+
+        {terpilih && (
+          <div className="px-6 -mt-2 pb-4">
+            <p className="text-[11px] text-zinc-500">
+              {terpilih.langsung
+                ? `${terpilih.jenis} berstatus AM, jadi hak aksesnya langsung menjadi milik Anda setelah disimpan.`
+                : `${terpilih.jenis} berstatus ${terpilih.status ?? "-"}, jadi permohonan menunggu persetujuan admin.`}
+            </p>
+          </div>
+        )}
 
         {/* ── Footer ── */}
         <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-zinc-100">

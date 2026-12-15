@@ -660,6 +660,14 @@ export interface GetHakAksesPerusahaanResponse {
   akses: AksesRiwayatItem[];
   /** Jenis akses yang dipegang akun yang login SAAT INI. */
   aksesSaya?: string[];
+  /** Permohonan akun yang login yang masih menunggu keputusan. */
+  permohonanSaya?: PermohonanPendingItem[];
+}
+
+export interface PermohonanPendingItem {
+  id: string;
+  jenisAkses: string;
+  tanggal: string;
 }
 
 export interface AksesRiwayatItem {
@@ -1025,10 +1033,14 @@ export interface PermohonanPaginationResponse {
 }
 
 // ── CREATE ──
+/**
+ * `langsung: true` berarti bidangnya berstatus AM dan hak aksesnya langsung
+ * terpasang tanpa menunggu admin.
+ */
 export async function createPermohonanHakAkses(data: {
   perusahaanId: string;
   jenisAkses: string;
-}): Promise<PermohonanHakAkses> {
+}): Promise<PermohonanHakAkses & { langsung?: boolean }> {
   const res = await fetchWithAuth(
     `${API_URL}/api/database/permohonan-hak-akses`,
     {

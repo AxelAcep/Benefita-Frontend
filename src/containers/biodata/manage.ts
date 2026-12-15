@@ -9,8 +9,7 @@ interface FormState {
   tempatLahir: string;
   tanggalLahir: string;
   jenisKelamin: string;
-  noIndukPerusahaan: string;
-  companyLabel: string;
+  namaPerusahaanBiodata: string;
   jabatan: string;
   bidang: string;
   email: string;
@@ -22,8 +21,7 @@ const emptyForm: FormState = {
   tempatLahir: "",
   tanggalLahir: "",
   jenisKelamin: "",
-  noIndukPerusahaan: "",
-  companyLabel: "",
+  namaPerusahaanBiodata: "",
   jabatan: "",
   bidang: "",
   email: "",
@@ -33,7 +31,7 @@ const emptyForm: FormState = {
 export function useBiodataManage() {
   const { id } = useParams<{ id: string }>();
 
-  const { data, isLoading, error, submitBiodata, isSubmitting } =
+  const { data, isLoading, error, submitBiodata, isSubmitting, isSuccess } =
     usePesertaBiodata({ id });
 
   const [form, setForm] = useState<FormState>(emptyForm);
@@ -50,8 +48,9 @@ export function useBiodataManage() {
       tempatLahir: data.tempatLahir ?? "",
       tanggalLahir: data.tanggalLahir ? data.tanggalLahir.split("T")[0] : "",
       jenisKelamin: data.jenisKelamin ?? "",
-      noIndukPerusahaan: data.noIndukPerusahaan ?? "",
-      companyLabel: data.perusahaan?.company ?? "",
+      // Sengaja kosong: peserta menuliskan sendiri tempat ia bekerja, yang
+      // sering berbeda dari penulisan AE. Tidak menimpa perusahaan di database.
+      namaPerusahaanBiodata: data.namaPerusahaanBiodata ?? "",
       jabatan: data.jabatan ?? "",
       bidang: data.bidang ?? "",
       email: data.email ?? "",
@@ -73,7 +72,7 @@ export function useBiodataManage() {
       tempatLahir: form.tempatLahir,
       tanggalLahir: form.tanggalLahir,
       jenisKelamin: form.jenisKelamin,
-      noIndukPerusahaan: form.noIndukPerusahaan,
+      namaPerusahaanBiodata: form.namaPerusahaanBiodata,
       jabatan: form.jabatan,
       bidang: form.bidang,
       email: form.email,
@@ -94,14 +93,6 @@ export function useBiodataManage() {
     }
   }
 
-  function handlePerusahaanChange(noInduk: string, company: string) {
-    setForm((prev) => ({
-      ...prev,
-      noIndukPerusahaan: noInduk,
-      companyLabel: company,
-    }));
-  }
-
   return {
     data,
     isLoading,
@@ -111,7 +102,7 @@ export function useBiodataManage() {
     isSubmitting,
     handleChange,
     handleSubmit,
-    handlePerusahaanChange,
+    sudahIsi: Boolean(data?.sudahIsi) || isSuccess,
     clearNotification: () => setNotification(null),
   };
 }

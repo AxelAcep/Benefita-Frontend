@@ -114,6 +114,11 @@ export interface BiodataPeserta {
   email: string | null;
   noHp: string | null;
   noIndukPerusahaan: string | null;
+  /** Nama instansi yang ditulis peserta sendiri; kosong kalau belum diisi. */
+  namaPerusahaanBiodata: string | null;
+  biodataTglIsi: string | null;
+  /** True kalau formulir sudah pernah diisi: hanya boleh satu kali. */
+  sudahIsi: boolean;
   perusahaan: {
     noInduk: string;
     company: string;
@@ -127,7 +132,8 @@ export interface UpdateBiodataPesertaRequest {
   tempatLahir?: string;
   tanggalLahir?: string;
   jenisKelamin?: string;
-  noIndukPerusahaan?: string;
+  /** Peserta menulis nama instansinya sendiri; tidak mengganti perusahaan. */
+  namaPerusahaanBiodata?: string;
   jabatan?: string;
   bidang?: string;
   email?: string;

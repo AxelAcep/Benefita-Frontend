@@ -40,14 +40,36 @@ export function useDetailInstansiManage(id: string) {
       : "MA";
   };
 
+  // Bidang yang sudah ada pemegangnya atau sudah diajukan akun ini tidak
+  // ditawarkan lagi: backend menolaknya, jadi menampilkannya hanya menipu.
+  // Sisanya dibedakan per status: AM boleh diambil langsung, MA dan MU harus
+  // menunggu persetujuan admin.
+  const permohonanPending = data?.permohonanSaya ?? [];
+  const jenisAksesTersedia = (["ENV", "CSR", "TSM", "EPM"] as const)
+    .filter(
+      (jenis) =>
+        !data?.akses?.some(
+          (a) => a.jenisAkses === jenis && a.sekarang && a.pegawai,
+        ) && !permohonanPending.some((p) => p.jenisAkses === jenis),
+    )
+    .map((jenis) => {
+      const status =
+        data?.akses?.find((a) => a.jenisAkses === jenis && a.sekarang)?.status ??
+        null;
+      return { jenis, status, langsung: status === "AM" };
+    });
+
   const handleRequestPosisiSubmit = async (jenisAkses: string) => {
     try {
-      await create({ perusahaanId: id, jenisAkses });
+      const hasil = await create({ perusahaanId: id, jenisAkses });
       setNotification({
-        message: "Permohonan berhasil diajukan!",
+        message: hasil?.langsung
+          ? `Hak akses ${jenisAkses} langsung diberikan.`
+          : "Permohonan berhasil diajukan, menunggu persetujuan admin.",
         type: "success",
       });
       setRequestPosisiOpen(false);
+      refetch();
     } catch (err) {
       setNotification({
         message: err instanceof Error ? err.message : "Gagal mengajukan permohonan.",
@@ -130,6 +152,7 @@ export function useDetailInstansiManage(id: string) {
     activeTab, setActiveTab, isPosModalOpen, setPosModalOpen, creatingPermohonan,
     isRequestPosisiOpen, setRequestPosisiOpen, notification, setNotification,
     isModalOpen, setModalOpen, formData, setFormData, mapStatus,
+    jenisAksesTersedia, permohonanPending,
     handleRequestPosisiSubmit, handleModalSubmit,
   };
 }
