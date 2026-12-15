@@ -8,9 +8,8 @@ import {
   type JadwalTahunanResponse,
 } from "@/lib/services/dashboard.service";
 
-// ponytail: sementara pakai data 2026 karena data 2027 belum ditarik.
-// Setelah data tahun depan ada, ganti jadi `undefined` (backend default = tahun depan).
-const TAHUN_DEFAULT: number | undefined = 2026;
+// Ikut bawaan backend, yaitu tahun depan. Tahun lain lewat ?tahun=.
+const TAHUN_DEFAULT: number | undefined = undefined;
 
 /*
  * Jadwal Pelatihan setahun, meniru PDF "Jadwal Training PT Benefita

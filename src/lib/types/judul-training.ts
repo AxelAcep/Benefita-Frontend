@@ -10,6 +10,9 @@ export interface JudulTraining {
   biayaOnline: number;
   batch: number;
   brosur: string | null;
+  brosurJpg: string | null;
+  brosurPdf: string | null;
+  flyerWa: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -25,6 +28,10 @@ export interface JudulTrainingListItem {
   biayaOffline: number;
   batch: number;
   brosur: string | null;
+  /** Tiga macam materi per judul, berkas di server sendiri. */
+  brosurJpg: string | null;
+  brosurPdf: string | null;
+  flyerWa: string | null;
 }
 
 export interface CreateJudulTrainingRequest {

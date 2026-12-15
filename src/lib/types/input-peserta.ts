@@ -82,6 +82,9 @@ export interface RekapPesertaFix {
 
 export interface JadwalSummary {
   brosur: string | null;
+  brosurJpg?: string | null;
+  brosurPdf?: string | null;
+  flyerWa?: string | null;
   batch: number | null;
   trainer: string | null;
   biayaOnline: number;

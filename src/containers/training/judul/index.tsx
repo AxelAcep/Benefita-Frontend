@@ -74,7 +74,12 @@ export default function JudulTrainingContainer() {
       headerClassName: "text-center",
       className: "text-center",
       render: (_v, row) => {
-        const url = urlBrosur(row.brosur);
+        // Tiga macam materi; yang tidak ada tampil kelabu, bukan hilang.
+        const berkas: { label: string; url: string | null }[] = [
+          { label: "pdf", url: urlBrosur(row.brosurPdf ?? row.brosur) },
+          { label: "jpg", url: urlBrosur(row.brosurJpg) },
+          { label: "wa", url: urlBrosur(row.flyerWa) },
+        ];
         return (
           <div className="flex items-center justify-center gap-2">
             <Can modul="training" aksi="update">
@@ -87,21 +92,28 @@ export default function JudulTrainingContainer() {
                 edit
               </button>
             </Can>
-            {url ? (
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-500 hover:text-emerald-700 transition-colors"
-              >
-                <Download className="w-3 h-3" />
-                download
-              </a>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-300 cursor-not-allowed">
-                <Download className="w-3 h-3" />
-                download
-              </span>
+            {berkas.map(({ label, url }) =>
+              url ? (
+                <a
+                  key={label}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-500 hover:text-emerald-700 transition-colors"
+                >
+                  <Download className="w-3 h-3" />
+                  {label}
+                </a>
+              ) : (
+                <span
+                  key={label}
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-zinc-300 cursor-not-allowed"
+                >
+                  <Download className="w-3 h-3" />
+                  {label}
+                </span>
+              ),
             )}
           </div>
         );
