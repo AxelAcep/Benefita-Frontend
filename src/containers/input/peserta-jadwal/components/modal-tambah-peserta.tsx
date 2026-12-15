@@ -373,7 +373,7 @@ export default function ModalTambahPeserta({
 
         {/* Scrollable Body. fieldset disabled mematikan seluruh isian
             sekaligus saat pengguna hanya berhak membaca. */}
-        <fieldset disabled={readOnly} className="overflow-y-auto flex-1 px-6 py-5 min-w-0">
+        <fieldset disabled={readOnly} className="overflow-y-auto flex-1 px-6 py-5 min-h-0 min-w-0">
           {readOnly && (
             <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700">
               Anda hanya dapat melihat data peserta ini. Perubahan hanya dapat
