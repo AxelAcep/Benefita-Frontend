@@ -81,6 +81,8 @@ interface ModalTambahPesertaProps {
   /** Saat mengedit: hak pengguna atas peserta ini, dari backend. */
   bolehEdit?: boolean;
   bolehUbahPerusahaan?: boolean;
+  /** Tipe bidang judul pelatihan, untuk label Own ENV/CSR/TSM/EPM. */
+  tipeTraining?: string | null;
 }
 // ─────────────────────────────────────────────
 // INITIAL STATE
@@ -294,7 +296,9 @@ export default function ModalTambahPeserta({
   updateOleh,
   bolehEdit = true,
   bolehUbahPerusahaan = true,
+  tipeTraining,
 }: ModalTambahPesertaProps) {
+  const labelOwn = `Own ${(tipeTraining || "ENV").toUpperCase()}`;
   const [form, setForm] = useState<TambahPesertaFormData>(INITIAL_FORM);
   // Acc. Executive menentukan sales mana yang dikreditkan. Saat mengedit
   // peserta yang sudah ada, hanya ADMIN/SUPER_ADMIN yang boleh menggantinya,
@@ -378,7 +382,7 @@ export default function ModalTambahPeserta({
           {readOnly && (
             <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700">
               Anda hanya dapat melihat data peserta ini. Perubahan hanya dapat
-              dilakukan oleh pemilik (Own Env), Acc. Executive, Finance, Admin,
+              dilakukan oleh pemilik ({labelOwn}), Acc. Executive, Finance, Admin,
               atau Super Admin.
             </p>
           )}
@@ -528,7 +532,7 @@ export default function ModalTambahPeserta({
             <div>
               {/* Diisi otomatis backend: pemegang hak akses perusahaan pada
                   bidang yang sama dengan tipe pelatihan (ENV/CSR/TSM/EPM). */}
-              <ReadOnlyField label="Own Env" value={form.ownEnv} />
+              <ReadOnlyField label={labelOwn} value={form.ownEnv} />
             </div>
           </div>
 

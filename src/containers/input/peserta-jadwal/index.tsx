@@ -197,6 +197,7 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
           </div>
         )}
         <TableListPeserta
+          tipeTraining={jadwal?.tipe}
           data={list.rows}
           totalData={list.meta?.total ?? 0}
           currentPage={list.page}
@@ -238,6 +239,7 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         tanggalUpdate={m.detail?.tglUpdate?.split("T")[0]}
         bolehEdit={m.detail?.bolehEdit ?? true}
         bolehUbahPerusahaan={m.detail?.bolehUbahPerusahaan ?? false}
+        tipeTraining={jadwal?.tipe}
       />
       <DaftarkanUjiModal
         open={Boolean(m.pesertaUji)}

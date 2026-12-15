@@ -95,6 +95,8 @@ export interface JadwalSummary {
   biaya: number;
   status: string;
   jenisTraining: string;
+  /** Tipe bidang judul pelatihan: ENV/CSR/TSM/EPM/TPM. Dipakai memberi label Own <tipe>. */
+  tipe?: string | null;
   kodePelatihan: string;
   lokasiDetail: string | null;
   judulLengkap: string;

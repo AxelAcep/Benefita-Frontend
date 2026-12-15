@@ -34,6 +34,8 @@ interface TableListPesertaProps {
   isLoading?: boolean;
   onTambah?: () => void;
   aksiHandlers?: PesertaAksiHandlers;
+  /** Tipe bidang judul pelatihan, untuk judul kolom Own ENV/CSR/TSM/EPM. */
+  tipeTraining?: string | null;
   // Tombol "Daftarkan ke Uji" cuma muncul kalau jadwal ini jenisnya "UJI"
   jenisTraining?: string;
 }
@@ -109,6 +111,7 @@ export default function TableListPeserta({
   isLoading,
   onTambah,
   aksiHandlers = {},
+  tipeTraining,
   jenisTraining,
 }: TableListPesertaProps) {
   const tampil = usePrefixPegawai();
@@ -173,7 +176,7 @@ export default function TableListPeserta({
                 "Perusahaan",
                 "No. WA",
                 "AE",
-                "Own\nEnv",
+                `Own\n${(tipeTraining || "ENV").toUpperCase()}`,
                 "Status",
                 "Metode",
                 "Status\nUji",
