@@ -526,7 +526,7 @@ export default function TabGroup() {
       {/* Modal Tambah/Edit Group */}
       {groupModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40 p-4"
           onClick={() => setGroupModal(null)}
         >
           <div
@@ -600,7 +600,7 @@ export default function TabGroup() {
 
       {/* Confirm Delete Group */}
       {deleteGroupTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto">
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setDeleteGroupTarget(null)}
@@ -1130,7 +1130,7 @@ function DetailView({
       {/* Modal Tambahkan Perusahaan */}
       {isAddModalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40 p-4"
           onClick={() => setAddModalOpen(false)}
         >
           <div
@@ -1211,7 +1211,7 @@ function DetailView({
 
       {/* Confirm Remove */}
       {removeTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto">
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => setRemoveTarget(null)}

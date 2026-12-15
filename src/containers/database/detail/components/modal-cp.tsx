@@ -97,7 +97,7 @@ export default function ModalContactPerson({
   if (isLoading) {
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+        className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40 backdrop-blur-sm px-4"
         onClick={handleBackdropClick}
       >
         <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl p-6">
@@ -111,7 +111,7 @@ export default function ModalContactPerson({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40 backdrop-blur-sm px-4"
       onClick={handleBackdropClick}
     >
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">

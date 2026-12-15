@@ -167,7 +167,7 @@ export function JurnalModal({ open, akunList, saving, editData, onClose, onSubmi
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto p-4"
       style={{ backgroundColor: "rgba(0,0,0,0.35)" }}
       onClick={onClose}
     >

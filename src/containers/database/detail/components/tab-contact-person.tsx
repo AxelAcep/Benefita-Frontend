@@ -457,7 +457,7 @@ export default function TabContactPerson({ id }: TabContactPersonProps) {
 
       {/* ── Delete Confirmation Modal ── */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto">
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => !isDeleting && setDeleteTarget(null)}

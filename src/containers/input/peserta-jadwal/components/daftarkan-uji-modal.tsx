@@ -51,7 +51,7 @@ export default function DaftarkanUjiModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40 backdrop-blur-[2px] px-4"
       onClick={onClose}
     >
       <div

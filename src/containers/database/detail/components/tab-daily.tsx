@@ -453,7 +453,7 @@ export default function TabDaily({ id, aksesSaya }: TabDailyProps) {
 
       {/* ── Delete Confirmation ── */}
       {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto">
           <div
             className="absolute inset-0 bg-black/40"
             onClick={() => !isDeleting && setDeleteTarget(null)}
@@ -491,7 +491,7 @@ export default function TabDaily({ id, aksesSaya }: TabDailyProps) {
 
       {/* ── Create / Edit Modal ── */}
       {isModalOpen && editError && (
-        <div role="alert" className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+        <div role="alert" className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40">
           <div className="bg-white rounded-xl p-6 text-sm text-red-600">
             {editError}
             <button onClick={handleModalClose} className="block mt-4 underline">Tutup</button>

@@ -109,7 +109,7 @@ export default function ModalUmk({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/30 backdrop-blur-sm">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto p-6">
         <h2 className="text-lg font-bold text-zinc-800 mb-4">
           {editId ? "Edit UMK" : "Tambah UMK Baru"}

@@ -349,7 +349,7 @@ export default function ModalTambahPeserta({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-[2px] px-4"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/40 backdrop-blur-[2px] px-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -373,7 +373,8 @@ export default function ModalTambahPeserta({
 
         {/* Scrollable Body. fieldset disabled mematikan seluruh isian
             sekaligus saat pengguna hanya berhak membaca. */}
-        <fieldset disabled={readOnly} className="overflow-y-auto flex-1 px-6 py-5 min-h-0 min-w-0">
+        <div className="overflow-y-auto flex-1 min-h-0 min-w-0 px-6 py-5">
+        <fieldset disabled={readOnly} className="min-w-0">
           {readOnly && (
             <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-[11px] text-amber-700">
               Anda hanya dapat melihat data peserta ini. Perubahan hanya dapat
@@ -727,6 +728,7 @@ export default function ModalTambahPeserta({
             </div>
           </div>
         </fieldset>
+        </div>
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-zinc-100 flex items-center justify-end gap-2 shrink-0">

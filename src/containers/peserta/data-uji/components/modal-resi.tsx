@@ -71,7 +71,7 @@ export default function ModalResi({
   const labelClass = "block text-xs font-medium text-zinc-600 mb-1";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto py-6 [&>*]:my-auto bg-black/30">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-xl mx-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-zinc-100">
