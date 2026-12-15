@@ -10,6 +10,7 @@ interface FormState {
   tanggalLahir: string;
   jenisKelamin: string;
   namaPerusahaanBiodata: string;
+  alamat: string;
   jabatan: string;
   bidang: string;
   email: string;
@@ -22,6 +23,7 @@ const emptyForm: FormState = {
   tanggalLahir: "",
   jenisKelamin: "",
   namaPerusahaanBiodata: "",
+  alamat: "",
   jabatan: "",
   bidang: "",
   email: "",
@@ -51,6 +53,9 @@ export function useBiodataManage() {
       // Sengaja kosong: peserta menuliskan sendiri tempat ia bekerja, yang
       // sering berbeda dari penulisan AE. Tidak menimpa perusahaan di database.
       namaPerusahaanBiodata: data.namaPerusahaanBiodata ?? "",
+      // Terisi awal dari baris peserta, jatuh ke alamat perusahaan bila kosong.
+      // Apa pun yang disimpan peserta menimpa nilai lama.
+      alamat: data.alamat ?? data.perusahaan?.alamat ?? "",
       jabatan: data.jabatan ?? "",
       bidang: data.bidang ?? "",
       email: data.email ?? "",
@@ -73,6 +78,7 @@ export function useBiodataManage() {
       tanggalLahir: form.tanggalLahir,
       jenisKelamin: form.jenisKelamin,
       namaPerusahaanBiodata: form.namaPerusahaanBiodata,
+      alamat: form.alamat,
       jabatan: form.jabatan,
       bidang: form.bidang,
       email: form.email,

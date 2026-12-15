@@ -113,6 +113,8 @@ export interface BiodataPeserta {
   bidang: string | null;
   email: string | null;
   noHp: string | null;
+  /** Alamat pada baris peserta; dipakai mengisi awal field Alamat. */
+  alamat: string | null;
   noIndukPerusahaan: string | null;
   /** Nama instansi yang ditulis peserta sendiri; kosong kalau belum diisi. */
   namaPerusahaanBiodata: string | null;
@@ -134,6 +136,8 @@ export interface UpdateBiodataPesertaRequest {
   jenisKelamin?: string;
   /** Peserta menulis nama instansinya sendiri; tidak mengganti perusahaan. */
   namaPerusahaanBiodata?: string;
+  /** Alamat tulisan peserta; menimpa alamat lama pada barisnya. */
+  alamat?: string;
   jabatan?: string;
   bidang?: string;
   email?: string;

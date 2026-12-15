@@ -163,13 +163,18 @@ export default function BiodataContainer() {
               type="text"
               value={form.namaPerusahaanBiodata}
               onChange={handleChange("namaPerusahaanBiodata")}
-              placeholder="Tulis nama PT tempat Anda bekerja"
               className={`${inputCls} ${borderCls} bg-white`}
             />
-            <p className="mt-1 text-[11px] text-zinc-400">
-              Tulis nama perusahaan tempat Anda benar-benar bekerja. Nama ini
-              yang dipakai pada sertifikat.
-            </p>
+          </div>
+
+          <div>
+            <label className={labelCls}>Alamat</label>
+            <input
+              type="text"
+              value={form.alamat}
+              onChange={handleChange("alamat")}
+              className={`${inputCls} ${borderCls} bg-white`}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
