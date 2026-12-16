@@ -9,6 +9,7 @@ import { useKalenderTraining } from "@/hooks/use-dashboard";
 import { useRole } from "@/hooks/use-role";
 import { setPrioritasJadwal } from "@/lib/services/dashboard.service";
 import TrainerHariModal from "./trainer-hari-modal";
+import PesertaJadwalModal, { type PesertaModalTarget } from "./peserta-jadwal-modal";
 
 type CategoryType = "ENV" | "CSR" | "TSM" | "EPM" | "publik" | "inhouse";
 
@@ -135,6 +136,11 @@ export default function KalenderTraining() {
   >(null);
   const [trainerModalJudul, setTrainerModalJudul] = useState<string>("");
   const [trainerModalOpen, setTrainerModalOpen] = useState(false);
+
+  // Modal daftar peserta saat angka Ten/Fix diklik
+  const [pesertaTarget, setPesertaTarget] = useState<PesertaModalTarget | null>(
+    null,
+  );
 
   const monthPages = useMemo(
     () => getMonthPages(activeBulan, activeTahun),
@@ -562,12 +568,31 @@ export default function KalenderTraining() {
                           )}
                         </div>
                       </td>
-                      <td className="text-center px-3 py-3 text-zinc-600 whitespace-nowrap">
-                        <SelPeserta total={row.ten} refUji={row.tenRefUji} />
-                      </td>
-                      <td className="text-center px-3 py-3 text-zinc-600 whitespace-nowrap">
-                        <SelPeserta total={row.fix} refUji={row.fixRefUji} />
-                      </td>
+                      {(["TENTATIF", "FIX"] as const).map((st) => (
+                        <td
+                          key={st}
+                          className="text-center px-3 py-3 text-zinc-600 whitespace-nowrap"
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPesertaTarget({
+                                noJadwal: row.noJadwal,
+                                judul: row.judul,
+                                status: st,
+                                tglMulai: row.tglMulai,
+                                tglSelesai: row.tglSelesai,
+                              })
+                            }
+                            className="hover:underline cursor-pointer"
+                          >
+                            <SelPeserta
+                              total={st === "FIX" ? row.fix : row.ten}
+                              refUji={st === "FIX" ? row.fixRefUji : row.tenRefUji}
+                            />
+                          </button>
+                        </td>
+                      ))}
                       <td className="text-center px-3 py-3">
                         <div className="flex items-center justify-center gap-1">
                           <span
@@ -647,6 +672,11 @@ export default function KalenderTraining() {
           </div>
         </div>
       </div>
+
+      <PesertaJadwalModal
+        target={pesertaTarget}
+        onClose={() => setPesertaTarget(null)}
+      />
 
       <TrainerHariModal
         noJadwal={trainerModalNoJadwal}
