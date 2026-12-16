@@ -3,22 +3,11 @@ import { useState } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, LineChart, Line } from "recharts";
 import { generatePastelBg, generatePastelText } from "@/lib/pastelColor";
 
-interface KaryawanData {
-  initial: string;
-  name: string;
-  jabatan: string;
-  updateHariIni: number;
-  target: number;
-  env: number;
-  csr: number;
-  tsm: number;
-  epm: number;
-  harian: number[];
-  bulanan: { ten: number[]; fix: number[] };
-}
+import type { AERow } from "@/lib/services/dashboard.service";
 
 const hariLabels = ["Sen", "Sel", "Rab", "Kam", "Jum"];
-const bulanLabels = ["Jan", "Feb", "Mar"];
+const hariKey = ["senin", "selasa", "rabu", "kamis", "jumat"] as const;
+const mingguLabels = ["M-3", "M-2", "M-1", "7 Hr"];
 
 const categoryColor: Record<string, string> = {
   env: "#10b981",
@@ -27,15 +16,27 @@ const categoryColor: Record<string, string> = {
   epm: "#8b5cf6",
 };
 
-export default function IndividuKaryawanCard({ data }: { data: KaryawanData }) {
+export default function IndividuKaryawanCard({
+  data,
+  targetHarian,
+}: {
+  data: AERow;
+  targetHarian: number;
+}) {
   const [aktMode, setAktMode] = useState<"harian" | "mingguan">("harian");
 
-  const harianData = hariLabels.map((h, i) => ({ hari: h, val: data.harian[i] }));
-  const bulananData = bulanLabels.map((b, i) => ({
+  const aktivitasData =
+    aktMode === "harian"
+      ? hariLabels.map((h, i) => ({ hari: h, val: data[hariKey[i]] }))
+      : mingguLabels.map((h, i) => ({ hari: h, val: data.mingguan[i] ?? 0 }));
+  const bulananData = data.bulanan.label.map((b, i) => ({
     bulan: b,
     ten: data.bulanan.ten[i],
     fix: data.bulanan.fix[i],
   }));
+  const persenTarget = targetHarian
+    ? Math.min(100, Math.round((data.hariIni / targetHarian) * 100))
+    : 0;
 
   return (
     <div className="bg-white rounded-2xl border border-zinc-200 shadow-sm p-4 shrink-0 w-64 flex flex-col gap-3">
@@ -55,8 +56,8 @@ export default function IndividuKaryawanCard({ data }: { data: KaryawanData }) {
           </div>
         </div>
         <div className="text-right">
-          <p className="text-[10px] text-zinc-400 leading-tight">Update Hari Ini</p>
-          <p className="text-xs font-bold text-emerald-500">{data.updateHariIni}</p>
+          <p className="text-[10px] text-zinc-400 leading-tight">Daily Hari Ini</p>
+          <p className="text-xs font-bold text-emerald-500">{data.hariIni}</p>
         </div>
       </div>
 
@@ -64,12 +65,12 @@ export default function IndividuKaryawanCard({ data }: { data: KaryawanData }) {
       <div>
         <div className="flex justify-between mb-1">
           <span className="text-[10px] text-zinc-500">Progres Target Harian</span>
-          <span className="text-[10px] font-semibold text-zinc-700">{data.target}%</span>
+          <span className="text-[10px] font-semibold text-zinc-700">{data.hariIni}/{targetHarian} · {persenTarget}%</span>
         </div>
         <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
           <div
             className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-emerald-500 transition-all"
-            style={{ width: `${data.target}%` }}
+            style={{ width: `${persenTarget}%` }}
           />
         </div>
       </div>
@@ -107,7 +108,7 @@ export default function IndividuKaryawanCard({ data }: { data: KaryawanData }) {
           </div>
         </div>
         <ResponsiveContainer width={224} height={80}>
-          <BarChart data={harianData} barSize={14}>
+          <BarChart data={aktivitasData} barSize={14}>
             <XAxis dataKey="hari" tick={{ fontSize: 9, fill: "#a1a1aa" }} axisLine={false} tickLine={false} />
             <YAxis hide />
             <Tooltip contentStyle={{ fontSize: 10, borderRadius: 6 }} />

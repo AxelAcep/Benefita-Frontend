@@ -18,8 +18,31 @@ export interface AERow {
   csr: number;
   tsm: number;
   epm: number;
+  /** Log perubahan data perusahaan oleh AE ini, bulan berjalan. */
   updateData: number;
+  jabatan: string;
+  /** Daily hari ini (WIB). */
+  hariIni: number;
+  /** Daily per 7 hari bergulir, 4 jendela, terlama dulu. */
+  mingguan: number[];
+  /** Peserta Tentatif/Fix milik AE, 3 bulan terakhir (terlama dulu). */
+  bulanan: { label: string[]; ten: number[]; fix: number[] };
 }
+
+export interface MarketingActivityResponse {
+  data: AERow[];
+  /** Target daily per AE per hari. */
+  targetHarian: number;
+  /** Total daily 9 AE per tanggal, 30 hari terakhir. */
+  tren: { tanggal: string; val: number }[];
+}
+
+export const getMarketingActivityLengkap = () =>
+  apiGetResponse<MarketingActivityResponse>(
+    "/api/dashboard/marketing-activity",
+    undefined,
+    "Gagal mengambil data marketing activity",
+  );
 
 export interface AttendanceItem {
   initial: string;

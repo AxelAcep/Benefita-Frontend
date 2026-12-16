@@ -1,35 +1,26 @@
 "use client";
 import { useState } from "react";
+import { useJadwalFix, useKehadiran } from "@/hooks/use-dashboard";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { Icons } from "@/assets";
 import StatusKehadiranCard from "./StatusKehadiran";
 
-const attendanceData = [
-  { initial: "R", name: "Raka",  divisi: "Marketing", status: "Masuk" as const },
-  { initial: "L", name: "Lina",  divisi: "Marketing", status: "Masuk" as const },
-  { initial: "Z", name: "Zahra", divisi: "Marketing", status: "Sakit" as const },
-];
-
-const pieData = [
-  { name: "Masuk", value: 30, color: "#10b981" },
-  { name: "Sakit", value: 3,  color: "#f87171" },
-  { name: "Izin",  value: 2,  color: "#fbbf24" },
-];
-
-const generateLine = (base: number, variance: number) =>
-  Array.from({ length: 31 }, (_, i) => base + Math.floor(Math.sin(i * 0.4) * variance + variance * 0.5));
-
-const chartData = Array.from({ length: 31 }, (_, i) => ({
-  hari: i + 1,
-  januari:  generateLine(160, 20)[i],
-  februari: generateLine(175, 18)[i],
-  maret:    generateLine(185, 22)[i],
-}));
-
 type Quarter = "Q1" | "Q2" | "Q3" | "Q4";
 
+const WARNA_GARIS = ["#134e4a", "#10b981", "#6ee7b7"];
+
 export default function JadwalFIXChart() {
-  const [activeQ, setActiveQ] = useState<Quarter>("Q1");
+  const [activeQ, setActiveQ] = useState<Quarter>(
+    () => `Q${Math.floor(new Date(Date.now() + 7 * 3600_000).getUTCMonth() / 3) + 1}` as Quarter,
+  );
+  const { data: bulan, loading } = useJadwalFix(activeQ);
+  const kehadiran = useKehadiran();
+
+  // Satu baris per tanggal 1..31, satu kolom per bulan di kuartal.
+  const chartData = Array.from({ length: 31 }, (_, i) => ({
+    hari: i + 1,
+    ...Object.fromEntries(bulan.map((b) => [b.bulan, b.values[i] ?? undefined])),
+  }));
 
   return (
     <div className="flex flex-col lg:flex-row gap-4 px-4 pb-4">
@@ -66,18 +57,29 @@ export default function JadwalFIXChart() {
             <YAxis hide />
             <Tooltip contentStyle={{ fontSize: 11, borderRadius: 8, border: "1px solid #e4e4e7" }} />
             <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 11 }} />
-            <Line type="monotone" dataKey="januari"  stroke="#134e4a" strokeWidth={2} dot={false} name="Januari"  />
-            <Line type="monotone" dataKey="februari" stroke="#10b981" strokeWidth={2} dot={false} name="Februari" />
-            <Line type="monotone" dataKey="maret"    stroke="#6ee7b7" strokeWidth={2} dot={false} name="Maret"    />
+            {bulan.map((b, i) => (
+              <Line
+                key={b.bulan}
+                type="monotone"
+                dataKey={b.bulan}
+                stroke={WARNA_GARIS[i]}
+                strokeWidth={2}
+                dot={false}
+                name={b.bulan}
+                connectNulls={false}
+              />
+            ))}
           </LineChart>
         </ResponsiveContainer>
 
         <div className="text-center mt-2">
           <p className="text-xs font-semibold text-emerald-500">
-            5.2% bulan ini vs bulan Februari ↗
+            {loading
+              ? "Memuat..."
+              : bulan.map((b) => `${b.bulan}: ${b.totalFix}`).join(" · ")}
           </p>
           <p className="text-[10px] text-zinc-400 mt-0.5">
-            Menampilkan data Jadwal FIX selama 3 bulan terakhir (Jan-Mar)
+            Jumlah jadwal FIX per tanggal mulai, {activeQ} tahun ini
           </p>
         </div>
       </div>
@@ -85,9 +87,9 @@ export default function JadwalFIXChart() {
       {/* Status Kehadiran */}
       <div className="w-full lg:w-72 shrink-0">
         <StatusKehadiranCard
-          attendanceData={attendanceData}
-          pieData={pieData}
-          total={35}
+          attendanceData={kehadiran.attendanceData}
+          pieData={kehadiran.pieData}
+          total={kehadiran.total}
         />
       </div>
 
