@@ -215,7 +215,10 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
             onKonfirmasi: (p) => router.push(`${href}/konfirmasi/${p.id}`),
             onCetakKwitansi: (p) => router.push(`${href}/kwitansi/${p.id}`),
             onCetakInvoice: (p) => router.push(`${href}/invoice/${p.id}`),
-            onPesertaFinal: setCalonFinal,
+            // Menandai Final membuka modal detail dulu supaya datanya bisa
+            // diperiksa dan diperbaiki. Membatalkan Final tetap konfirmasi biasa.
+            onPesertaFinal: (p) =>
+              p.statusFinal ? setCalonFinal(p) : m.tinjauFinal(p),
             onDaftarkanUji: m.setPesertaUji,
           }}
         />
@@ -226,7 +229,8 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         onClose={m.close}
         onSimpan={m.save}
         isLoading={m.loadingDetail || m.saving}
-        isEditMode={m.modal === "edit"}
+        isEditMode={m.modal === "edit" || m.modal === "final"}
+        modeFinal={m.modal === "final"}
         initialData={m.initialForm}
         perusahaan={m.detail?.perusahaan}
         tanggalInvoice={m.detail?.tanggalInvoice}

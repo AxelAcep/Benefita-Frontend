@@ -98,6 +98,39 @@ const stickyKolom = (i: number) => {
 const stickyBatasCls =
   "border-r border-zinc-200 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.08)]";
 
+// Status uji dibedakan warnanya supaya "Pel & Ujian" tidak tertukar dengan
+// "Ujian" saat membaca cepat. Nilai di database hanya empat, plus satu baris
+// lama berspasi/ber-tab yang ikut dirapikan oleh normalisasi di bawah.
+const WARNA_UJI: Record<string, string> = {
+  pelatihan: "bg-sky-50 text-sky-700 ring-sky-200",
+  "pel & ujian": "bg-violet-50 text-violet-700 ring-violet-200",
+  ujian: "bg-amber-50 text-amber-700 ring-amber-200",
+  "refresh & ujian": "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  refresh: "bg-zinc-100 text-zinc-600 ring-zinc-200",
+};
+
+const SINGKAT: Record<string, string> = {
+  pelatihan: "Pel",
+  "pel & ujian": "Pel & Uji",
+  ujian: "Uji",
+  "refresh & ujian": "Ref & Uji",
+  refresh: "Ref",
+};
+
+function StatusUjiBadge({ nilai }: { nilai: string | null }) {
+  const kunci = (nilai ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+  if (!kunci) return <Dash>{null}</Dash>;
+  const warna = WARNA_UJI[kunci] ?? "bg-zinc-100 text-zinc-600 ring-zinc-200";
+  return (
+    <span
+      title={nilai ?? undefined}
+      className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${warna}`}
+    >
+      {SINGKAT[kunci] ?? nilai}
+    </span>
+  );
+}
+
 export default function TableListPeserta({
   data,
   totalData,
@@ -290,14 +323,8 @@ export default function TableListPeserta({
                       </span>
                     ) : <Dash>{null}</Dash>}
                   </td>
-                  <td className="px-3 py-3 text-xs text-zinc-600 align-top">
-                    <span title={row.ujian ?? undefined} className="whitespace-nowrap">
-                      <Dash>{row.ujian
-                        ?.replace(/\bRefresh\b/gi, "Ref")
-                        .replace(/\bUjian\b/gi, "Uji")
-                        .replace(/\bPelatihan\b/gi, "Pel")
-                        .trim()}</Dash>
-                    </span>
+                  <td className="px-3 py-3 text-xs align-top">
+                    <StatusUjiBadge nilai={row.ujian} />
                   </td>
                   <td className="px-3 py-3 align-top">
                     {row.pegawaiKonfirmasi ? (

@@ -83,6 +83,8 @@ interface ModalTambahPesertaProps {
   bolehUbahPerusahaan?: boolean;
   /** Tipe bidang judul pelatihan, untuk label Own ENV/CSR/TSM/EPM. */
   tipeTraining?: string | null;
+  /** Dibuka dari tombol Peserta Final: simpan sekaligus menandai Final. */
+  modeFinal?: boolean;
 }
 // ─────────────────────────────────────────────
 // INITIAL STATE
@@ -297,6 +299,7 @@ export default function ModalTambahPeserta({
   bolehEdit = true,
   bolehUbahPerusahaan = true,
   tipeTraining,
+  modeFinal = false,
 }: ModalTambahPesertaProps) {
   const labelOwn = `Own ${(tipeTraining || "ENV").toUpperCase()}`;
   const [form, setForm] = useState<TambahPesertaFormData>(INITIAL_FORM);
@@ -362,9 +365,17 @@ export default function ModalTambahPeserta({
         {/* Header */}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-start justify-between shrink-0">
           <div>
-            <h2 className="text-sm font-bold text-zinc-800">Tambah Peserta</h2>
+            <h2 className="text-sm font-bold text-zinc-800">
+              {modeFinal
+                ? "Periksa Data Peserta Final"
+                : isEditMode
+                  ? "Edit Peserta"
+                  : "Tambah Peserta"}
+            </h2>
             <p className="text-[11px] text-zinc-400 mt-0.5">
-              Lengkapi formulir di bawah ini untuk menambah peserta.
+              {modeFinal
+                ? "Periksa dan perbaiki data di bawah ini. Setelah disimpan, peserta ditandai Final."
+                : "Lengkapi formulir di bawah ini untuk menambah peserta."}
             </p>
           </div>
           <button
@@ -744,16 +755,18 @@ export default function ModalTambahPeserta({
           </button>
           <button
             onClick={handleSimpan}
-            disabled={isLoading || readOnly}
-            hidden={readOnly}
+            disabled={isLoading || (readOnly && !modeFinal)}
+            hidden={readOnly && !modeFinal}
             className="flex items-center gap-1.5 px-4 py-2 bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50 text-white text-xs font-semibold rounded-lg transition-colors"
           >
             <Save className="w-3.5 h-3.5" />
             {isLoading
               ? "Menyimpan..."
-              : isEditMode
-                ? "Update Data"
-                : "Simpan Data"}
+              : modeFinal
+                ? "Simpan & Tandai Final"
+                : isEditMode
+                  ? "Update Data"
+                  : "Simpan Data"}
           </button>
         </div>
       </div>

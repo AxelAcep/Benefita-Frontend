@@ -99,7 +99,16 @@ export default function TabAlokasiAkun() {
                 Posisi Acc
               </th>
               <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+                Status Posisi
+              </th>
+              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
                 Nama Pengaju
+              </th>
+              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+                Akun Pengaju<br />di Instansi Ini
+              </th>
+              <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
+                Total Instansi<br />Pengaju
               </th>
               <th className="px-4 py-2 text-[10px] font-semibold text-zinc-400 text-left">
                 Tanggal
@@ -119,7 +128,7 @@ export default function TabAlokasiAkun() {
             {loading ? (
               <tr>
                 <td
-                  colSpan={10}
+                  colSpan={13}
                   className="text-center py-8 text-xs text-zinc-400"
                 >
                   Memuat data...
@@ -128,7 +137,7 @@ export default function TabAlokasiAkun() {
             ) : data.length === 0 ? (
               <tr>
                 <td
-                  colSpan={10}
+                  colSpan={13}
                   className="text-center py-8 text-xs text-zinc-400"
                 >
                   Tidak ada data tersedia.
@@ -177,9 +186,54 @@ export default function TabAlokasiAkun() {
                     )}
                   </td>
 
+                  {/* Status Posisi: dipegang siapa, atau status MA/MU/AM */}
+                  <td className="px-4 py-3 text-xs">
+                    {row.pemegangSekarang ? (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-rose-50 text-rose-600 text-[10px] font-semibold">
+                        Dipegang {row.pemegangSekarang.nama}
+                      </span>
+                    ) : row.statusPosisi ? (
+                      <span
+                        className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold ${
+                          row.statusPosisi === "MA"
+                            ? "bg-emerald-50 text-emerald-600"
+                            : "bg-amber-50 text-amber-700"
+                        }`}
+                      >
+                        {row.statusPosisi}
+                        {row.statusPosisi === "MA" ? " · bisa langsung" : " · perlu persetujuan"}
+                      </span>
+                    ) : (
+                      <span className="text-zinc-300">—</span>
+                    )}
+                  </td>
+
                   {/* Nama Pengaju */}
                   <td className="px-4 py-3 text-xs text-zinc-600">
                     {row.pegawaiPengaju.nama}
+                  </td>
+
+                  {/* Akun yang sudah dipegang pengaju di instansi ini */}
+                  <td className="px-4 py-3 text-xs">
+                    {(row.aksesPengajuDiPerusahaan ?? []).length > 0 ? (
+                      <span className="inline-flex flex-wrap gap-1">
+                        {(row.aksesPengajuDiPerusahaan ?? []).map((j) => (
+                          <span
+                            key={j}
+                            className="inline-flex items-center px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-semibold"
+                          >
+                            {j}
+                          </span>
+                        ))}
+                      </span>
+                    ) : (
+                      <span className="text-zinc-300">—</span>
+                    )}
+                  </td>
+
+                  {/* Total instansi yang dipegang pengaju */}
+                  <td className="px-4 py-3 text-xs text-zinc-600 tabular-nums">
+                    {row.jumlahPerusahaanPengaju ?? 0}
                   </td>
 
                   {/* Tanggal */}

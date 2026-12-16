@@ -1014,6 +1014,14 @@ export interface PermohonanHakAkses {
   namaPerusahaan: string;
   jenisAkses: string;
   pegawaiAssigned: PegawaiSimple[];
+  /** Status bidang yang diminta bila sedang kosong: "MA"/"MU"/"AM"/"-". */
+  statusPosisi?: string | null;
+  /** Pemegang bidang yang diminta sekarang; kosong berarti tidak dipegang. */
+  pemegangSekarang?: PegawaiSimple | null;
+  /** Bidang lain di perusahaan yang sama yang sudah dipegang pengaju. */
+  aksesPengajuDiPerusahaan?: string[];
+  /** Berapa perusahaan yang dipegang pengaju, semua bidang. */
+  jumlahPerusahaanPengaju?: number;
   pegawaiPengaju: PegawaiSimple;
   tanggal: string;
   status: "pending" | "diterima" | "ditolak";

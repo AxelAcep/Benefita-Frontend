@@ -284,7 +284,10 @@ const navItems: NavItem[] = [
     label: "Pengaturan",
     modul: "pengaturan",
     icon: ShieldCheck,
-    children: [{ label: "Hak Akses", href: "/pengaturan/hak-akses" }],
+    children: [
+      { label: "Hak Akses", href: "/pengaturan/hak-akses" },
+      { label: "Jadwal & Flyer", href: "/pengaturan/materi" },
+    ],
   },
 ];
 

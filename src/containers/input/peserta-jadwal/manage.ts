@@ -17,7 +17,9 @@ function galat(error: unknown, fallback: string) {
 
 export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
   const list = useDaftarPesertaJadwal(noJadwal, pageSize);
-  const [modal, setModal] = useState<"tambah" | "edit" | null>(null);
+  // "final" = modal edit yang dibuka sebelum menandai Peserta Final: datanya
+  // boleh diperbaiki dulu, baru status Final dipasang saat disimpan.
+  const [modal, setModal] = useState<"tambah" | "edit" | "final" | null>(null);
   const [detail, setDetail] = useState<PesertaTraining | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,11 +36,14 @@ export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
     setModal(mode);
   }
 
-  async function edit(row: PesertaTrainingListItem) {
+  async function edit(
+    row: PesertaTrainingListItem,
+    mode: "edit" | "final" = "edit",
+  ) {
     const id = ++request.current;
     setLoadingDetail(true);
     setDetail(null);
-    setModal("edit");
+    setModal(mode);
     try {
       const data = await getPesertaTrainingById(String(row.id));
       if (id !== request.current) return;
@@ -55,7 +60,7 @@ export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
   }
 
   async function save(form: TambahPesertaFormData) {
-    if (!modal || saving || (modal === "edit" && !detail)) return;
+    if (!modal || saving || (modal !== "tambah" && !detail)) return;
     if (!form.nama.trim() || !form.noIndukPerusahaan.trim()) {
       toast.error("Nama dan perusahaan peserta wajib diisi.");
       return;
@@ -64,9 +69,29 @@ export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
     setSaving(true);
     try {
       const payload = toRequest(form);
-      if (detail) await updatePesertaTraining(String(detail.id), payload);
-      else await createPesertaTraining(noJadwal, payload);
-      toast.success(detail ? "Data peserta diperbarui." : "Peserta ditambahkan.");
+      // Yang berhak menandai Final belum tentu berhak mengedit peserta:
+      // dalam hal itu data dibiarkan apa adanya, hanya status Final dipasang.
+      const bolehTulis = modal !== "final" || (detail?.bolehEdit ?? true);
+      if (detail) {
+        if (bolehTulis) await updatePesertaTraining(String(detail.id), payload);
+      } else await createPesertaTraining(noJadwal, payload);
+
+      // Peserta Final dipasang setelah perbaikan data tersimpan, supaya
+      // sertifikat memakai data yang sudah diperiksa. Urutannya wajib begini:
+      // gagal di update peserta berarti status Final tidak jadi dipasang.
+      if (modal === "final" && detail) {
+        await updateStatusFinalPeserta(String(detail.id), true);
+      }
+
+      toast.success(
+        modal === "final"
+          ? bolehTulis
+            ? "Data peserta diperbarui dan ditandai Final."
+            : "Peserta ditandai Final."
+          : detail
+            ? "Data peserta diperbarui."
+            : "Peserta ditambahkan.",
+      );
       resetForm(null);
       list.refetch();
     } catch (err) {
@@ -109,6 +134,7 @@ export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
   return {
     list, modal, detail, initialForm, loadingDetail, saving, pesertaUji, setPesertaUji,
     registering, edit, save, toggleFinal, daftarUji,
+    tinjauFinal: (row: PesertaTrainingListItem) => edit(row, "final"),
     add: () => resetForm("tambah"),
     close: () => { if (!saving) resetForm(null); },
   };
