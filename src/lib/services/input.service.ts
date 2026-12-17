@@ -63,8 +63,24 @@ export const updatePesertaTraining = (id: string, payload: UpdatePesertaTraining
 export const deletePesertaTraining = (id: string) =>
   apiDelete(`/api/input/peserta/${encodeURIComponent(id)}`, "Gagal menghapus peserta.");
 
+export interface NomorSertifikat {
+  nomor: string | null;
+  /** Nomor sudah pernah terbit untuk peserta ini dan dipakai lagi. */
+  sudahAda: boolean;
+  /** Terisi bila peserta tidak mendapat nomor. */
+  alasan: string | null;
+}
+
+/** Nomor sertifikat yang akan terbit bila peserta ini di-Final-kan. */
+export const getNomorSertifikat = (id: string, ujian: string) =>
+  apiGet<NomorSertifikat>(
+    `/api/input/peserta/${encodeURIComponent(id)}/nomor-sertifikat`,
+    { ujian },
+    "Gagal mengambil nomor sertifikat.",
+  );
+
 export const updateStatusFinalPeserta = (id: string, statusFinal = true) =>
-  apiPatch<PesertaTraining>(
+  apiPatch<PesertaTraining & { nomorSertifikat: string | null }>(
     `/api/input/peserta/${encodeURIComponent(id)}/final`,
     { statusFinal },
     "Gagal mengubah status Final peserta.",

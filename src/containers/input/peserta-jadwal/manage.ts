@@ -79,8 +79,9 @@ export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
       // Peserta Final dipasang setelah perbaikan data tersimpan, supaya
       // sertifikat memakai data yang sudah diperiksa. Urutannya wajib begini:
       // gagal di update peserta berarti status Final tidak jadi dipasang.
+      let nomor: string | null = null;
       if (modal === "final" && detail) {
-        await updateStatusFinalPeserta(String(detail.id), true);
+        nomor = (await updateStatusFinalPeserta(String(detail.id), true)).nomorSertifikat;
       }
 
       toast.success(
@@ -91,6 +92,7 @@ export function usePesertaJadwalManage(noJadwal: string, pageSize: number) {
           : detail
             ? "Data peserta diperbarui."
             : "Peserta ditambahkan.",
+        nomor ? { description: `Terbentuk Nomor Sertifikat ${nomor}`, duration: 10000 } : undefined,
       );
       resetForm(null);
       list.refetch();

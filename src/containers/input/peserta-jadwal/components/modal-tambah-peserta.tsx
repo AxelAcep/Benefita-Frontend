@@ -1,4 +1,5 @@
 "use client";
+import NomorSertifikatInfo from "./nomor-sertifikat";
 import { angkaRibuan, hanyaDigit } from "@/lib/utils";
 
 import React, { useState, useEffect } from "react";
@@ -85,6 +86,8 @@ interface ModalTambahPesertaProps {
   tipeTraining?: string | null;
   /** Dibuka dari tombol Peserta Final: simpan sekaligus menandai Final. */
   modeFinal?: boolean;
+  /** Peserta yang di-Final-kan, untuk menampilkan nomor sertifikatnya. */
+  pesertaId?: number;
 }
 // ─────────────────────────────────────────────
 // INITIAL STATE
@@ -300,6 +303,7 @@ export default function ModalTambahPeserta({
   bolehUbahPerusahaan = true,
   tipeTraining,
   modeFinal = false,
+  pesertaId,
 }: ModalTambahPesertaProps) {
   const labelOwn = `Own ${(tipeTraining || "ENV").toUpperCase()}`;
   const [form, setForm] = useState<TambahPesertaFormData>(INITIAL_FORM);
@@ -747,6 +751,9 @@ export default function ModalTambahPeserta({
 
         {/* Footer */}
         <div className="px-6 py-4 border-t border-zinc-100 flex items-center justify-end gap-2 shrink-0">
+          {modeFinal && pesertaId !== undefined && (
+            <NomorSertifikatInfo pesertaId={pesertaId} ujian={form.ujian} />
+          )}
           <button
             onClick={onClose}
             className="px-4 py-2 text-xs font-semibold text-zinc-500 border border-zinc-200 rounded-lg hover:bg-zinc-50 transition-colors"

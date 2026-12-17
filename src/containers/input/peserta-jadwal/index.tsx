@@ -231,6 +231,7 @@ function PesertaJadwal({ noJadwal }: { noJadwal: string }) {
         isLoading={m.loadingDetail || m.saving}
         isEditMode={m.modal === "edit" || m.modal === "final"}
         modeFinal={m.modal === "final"}
+        pesertaId={m.detail?.id}
         initialData={m.initialForm}
         perusahaan={m.detail?.perusahaan}
         tanggalInvoice={m.detail?.tanggalInvoice}
