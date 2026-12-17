@@ -47,6 +47,9 @@ const WARNA_STATUS: Record<string, string> = {
   BATAL: "bg-red-100 text-red-700",
 };
 
+/** Sama dengan JENIS_PUBLIK di dashboard.controller.js, plus label lama. */
+const JENIS_PUBLIK = ["REG", "Regular", "RFM", "Refreshment"];
+
 const stickyThCls = "sticky top-0 z-10 bg-white";
 
 // Kolom Senin–Judul nempel di kiri (pola sama kayak Monitoring Aktivitas),
@@ -169,8 +172,11 @@ export default function KalenderTraining() {
   const trainingData = hanyaPrioritas
     ? semuaTraining.filter((r) => r.isHot)
     : semuaTraining;
-  const totalTen = trainingData.reduce((n, r) => n + r.ten, 0);
-  const totalFix = trainingData.reduce((n, r) => n + r.fix, 0);
+  // Total hanya dari training dan refreshment; jadwal in-house, uji, dan
+  // konsultasi tetap tampil di tabel tetapi tidak dihitung.
+  const jadwalPublik = trainingData.filter((r) => JENIS_PUBLIK.includes(r.jenis));
+  const jumlah = (k: "ten" | "fix" | "tenRefUji" | "fixRefUji") =>
+    jadwalPublik.reduce((n, r) => n + r[k], 0);
 
   // Optimistic: bintang langsung berubah, dibalikkan kalau request gagal.
   const togglePrioritas = async (noJadwal: string, isHot: boolean) => {
@@ -262,7 +268,7 @@ export default function KalenderTraining() {
                 {BULAN_NAMES[activeBulan - 1]} {activeTahun}
               </button>
               {showFilter && (
-                <div className="absolute right-0 top-8 z-20 bg-white border border-zinc-200 rounded-xl shadow-lg p-3 flex gap-3 min-w-[220px]">
+                <div className="absolute right-0 top-8 z-30 bg-white border border-zinc-200 rounded-xl shadow-lg p-3 flex gap-3 min-w-[220px]">
                   <div className="flex flex-col gap-1 flex-1">
                     <span className="text-[10px] text-zinc-400 font-medium">
                       Bulan
@@ -309,14 +315,14 @@ export default function KalenderTraining() {
             {/* Total peserta di jadwal yang tampil */}
             <div
               className="flex items-center gap-2 px-3 py-1.5 text-xs border border-zinc-200 rounded-lg text-zinc-500 whitespace-nowrap"
-              title="Total peserta dari jadwal yang tampil di tabel"
+              title="Peserta training + refreshment dari jadwal yang tampil. In-house dan uji tidak dihitung."
             >
               <span>
-                Ten <span className={angkaCls(totalTen)}>{totalTen}</span>
+                Ten <SelPeserta total={jumlah("ten")} refUji={jumlah("tenRefUji")} />
               </span>
               <span className="text-zinc-300">·</span>
               <span>
-                Fix <span className={angkaCls(totalFix)}>{totalFix}</span>
+                Fix <SelPeserta total={jumlah("fix")} refUji={jumlah("fixRefUji")} />
               </span>
             </div>
             {/* Search */}
