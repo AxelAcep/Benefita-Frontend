@@ -7,6 +7,7 @@
  * asesor, tanggal) dan hasil uji (K/BK berikut nomor sertifikat). Keduanya
  * menyimpan ke endpoint berbeda, jadi keadaan menyimpannya juga terpisah.
  */
+import { tanggalInputWib } from "@/lib/utils";
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -28,9 +29,6 @@ interface Notif {
   type: "success" | "error";
   key: number;
 }
-
-/** ISO date jadi YYYY-MM-DD, satu-satunya format yang diterima input date. */
-const keTanggalInput = (iso: string | null) => (iso ? iso.split("T")[0] : "");
 
 export function usePesertaUjiDetailManage() {
   const params = useParams<{ id: string }>();
@@ -65,11 +63,11 @@ export function usePesertaUjiDetailManage() {
   const isiFormulir = useCallback((data: PesertaUji) => {
     setTukId(data.tukId ? String(data.tukId) : "");
     setAsesorId(data.asesorId ? String(data.asesorId) : "");
-    setTglUji(keTanggalInput(data.tglUji));
+    setTglUji(tanggalInputWib(data.tglUji));
     setStatusHasil((data.statusHasil as "K" | "BK") ?? "");
     setNoReg(data.noReg ?? "");
     setNoSerBNSP(data.noSerBNSP ?? "");
-    setTglTerbit(keTanggalInput(data.tglTerbit));
+    setTglTerbit(tanggalInputWib(data.tglTerbit));
   }, []);
 
   const muat = useCallback(async () => {

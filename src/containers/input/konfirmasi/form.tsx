@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { angkaRibuan, hanyaDigit } from "@/lib/utils";
+import { angkaRibuan, hanyaDigit, tanggalInputWib } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { SelectInput, TextInput, TextArea } from "@/components/base/form-field";
@@ -42,7 +42,7 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
       lokasiTraining: konfirmasi ? konfirmasi.lokasiTraining ?? "" : lokasiJadwal.toLowerCase() === kotaJadwal.toLowerCase() ? "" : lokasiJadwal,
       alamatLokasi: konfirmasi?.alamatLokasi ?? "",
       kotaTraining: konfirmasi ? konfirmasi.kotaTraining ?? "" : kotaJadwal,
-      tanggalPelatihan: (konfirmasi?.tanggalPelatihan ?? peserta.jadwalTraining.tglMulai)?.split("T")[0] ?? "",
+      tanggalPelatihan: tanggalInputWib(konfirmasi?.tanggalPelatihan ?? peserta.jadwalTraining.tglMulai),
       kepada: konfirmasi?.kepada ?? "Pimpinan",
       jabatan: konfirmasi?.jabatan ?? peserta.jabatan ?? "",
       kontak: konfirmasi?.kontak ?? peserta.noTelp ?? "",

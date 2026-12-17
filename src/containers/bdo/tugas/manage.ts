@@ -1,5 +1,6 @@
 "use client";
 
+import { tanggalInputWib } from "@/lib/utils";
 import { useMemo, useState } from "react";
 import { useResource } from "@/hooks/use-resource";
 import { tugasService } from "@/lib/services/bdo.service";
@@ -27,7 +28,7 @@ export function useTugasManage(pageSize: number) {
       status: editTarget.selesai ? "Selesai" : "Berjalan",
       picId: editTarget.picId ?? "",
       // Input type=date hanya menerima yyyy-mm-dd.
-      dueDate: editTarget.dueDate ? editTarget.dueDate.slice(0, 10) : "",
+      dueDate: tanggalInputWib(editTarget.dueDate),
       penerimaId: editTarget.penerimaId ?? "",
       kegiatan: editTarget.kegiatan,
     };

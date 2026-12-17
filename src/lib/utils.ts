@@ -16,3 +16,13 @@ export const angkaRibuan = (v: string | number | null | undefined) => {
   const d = hanyaDigit(s);
   return d ? Number(d).toLocaleString("id-ID") : "";
 };
+
+/**
+ * ISO dari API jadi "yyyy-mm-dd" kalender WIB untuk <input type="date">.
+ * Jangan pakai iso.split("T")[0]: tanggal tersimpan tengah malam WIB (17:00 UTC
+ * hari sebelumnya), sehingga hasilnya mundur sehari dan ikut tersimpan.
+ */
+export const tanggalInputWib = (iso: string | null | undefined) =>
+  iso
+    ? new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta" }).format(new Date(iso))
+    : "";

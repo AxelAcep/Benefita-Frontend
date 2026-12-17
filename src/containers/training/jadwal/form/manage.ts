@@ -9,6 +9,7 @@
  * dengan row.noJadwal, dan backend memang mencari dengan
  * where: { noJadwal }.
  */
+import { tanggalInputWib } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -29,8 +30,6 @@ interface Notif {
   type: "success" | "error";
   key: number;
 }
-
-const keTanggalInput = (iso: string | null) => (iso ? iso.split("T")[0] : "");
 
 /** Ambil angka dari teks biaya yang mungkin berisi titik atau spasi. */
 const keAngka = (v: string | undefined) => {
@@ -67,8 +66,8 @@ export function useJadwalFormManage(noJadwalAsli: string | null) {
     setNilaiAwal({
       noJadwal: detail.noJadwal,
       kodePelatihan: detail.kodePelatihan,
-      tglMulai: keTanggalInput(detail.tglMulai),
-      tglSelesai: keTanggalInput(detail.tglSelesai),
+      tglMulai: tanggalInputWib(detail.tglMulai),
+      tglSelesai: tanggalInputWib(detail.tglSelesai),
       judulLengkap: detail.judulLengkap ?? "",
       judulPendek: detail.judulPendek ?? "",
       metode: detail.metode ?? "",

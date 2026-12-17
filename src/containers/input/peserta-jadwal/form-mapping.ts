@@ -1,3 +1,4 @@
+import { tanggalInputWib } from "@/lib/utils";
 import type { CreatePesertaTrainingRequest, PesertaTraining } from "@/lib/types/input-peserta";
 import type { TambahPesertaFormData } from "./components/modal-tambah-peserta";
 
@@ -66,9 +67,7 @@ export function toForm(detailPeserta: PesertaTraining): Partial<TambahPesertaFor
     bayar: detailPeserta.bayar?.toString() ?? "",
     infoPembayaran: detailPeserta.infoPembayaran ?? "",
     infoPenagihan: detailPeserta.infoPenagihan ?? "",
-    tanggalBayar: detailPeserta.tglBayar
-      ? detailPeserta.tglBayar.split("T")[0]
-      : "",
+    tanggalBayar: tanggalInputWib(detailPeserta.tglBayar),
     noInvoice: detailPeserta.noInvoice ?? "",
     noKwitansi: detailPeserta.noKwitansi ?? "",
     noInvUjian: detailPeserta.noInvUjian ?? "",

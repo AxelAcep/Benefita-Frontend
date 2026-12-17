@@ -1,3 +1,4 @@
+import { tanggalInputWib } from "@/lib/utils";
 import type React from "react";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
@@ -48,7 +49,7 @@ export function useBiodataManage() {
     setForm({
       nama: data.nama ?? "",
       tempatLahir: data.tempatLahir ?? "",
-      tanggalLahir: data.tanggalLahir ? data.tanggalLahir.split("T")[0] : "",
+      tanggalLahir: tanggalInputWib(data.tanggalLahir),
       jenisKelamin: data.jenisKelamin ?? "",
       // Sengaja kosong: peserta menuliskan sendiri tempat ia bekerja, yang
       // sering berbeda dari penulisan AE. Tidak menimpa perusahaan di database.
