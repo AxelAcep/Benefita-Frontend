@@ -27,7 +27,8 @@ const fmt = (iso: string | null) =>
         day: "2-digit",
         month: "long",
         year: "numeric",
-        timeZone: "UTC",
+        // Tersimpan sebagai tengah malam WIB (17.00 UTC sehari sebelumnya).
+        timeZone: "Asia/Jakarta",
       })
     : "-";
 

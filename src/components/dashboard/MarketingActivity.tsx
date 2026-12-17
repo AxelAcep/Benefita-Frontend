@@ -4,6 +4,24 @@ import { useState } from "react";
 import { generatePastelBg, generatePastelText } from "@/lib/pastelColor";
 import StatusKehadiranCard from "./StatusKehadiran";
 import { useMarketingActivity, useKehadiran } from "@/hooks/use-dashboard";
+import { useCan } from "@/hooks/use-can";
+import RincianAEModal, { type RincianTarget } from "./rincian-ae-modal";
+
+/** Angka yang membuka rinciannya. Nol, atau tanpa izin, tetap teks biasa. */
+function Angka({ nilai, judul, onClick }: { nilai: number; judul: string; onClick?: () => void }) {
+  if (!nilai || !onClick) return <>{nilai}</>;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={judul}
+      aria-label={`${judul}: ${nilai}`}
+      className="cursor-pointer font-semibold text-emerald-700 underline decoration-dotted underline-offset-2 hover:text-emerald-800"
+    >
+      {nilai}
+    </button>
+  );
+}
 
 function totalDaily(row: {
   senin: number;
@@ -17,6 +35,8 @@ function totalDaily(row: {
 
 export default function MarketingActivityTable() {
   const { data: aeData, loading: loadingAE } = useMarketingActivity();
+  const [rincian, setRincian] = useState<RincianTarget | null>(null);
+  const bolehDaily = useCan("rekap_daily", "read");
   const {
     attendanceData,
     pieData,
@@ -144,6 +164,9 @@ export default function MarketingActivityTable() {
               ) : (
                 aeData.map((row) => {
                   const total = totalDaily(row);
+                  const ae = { pegawaiId: row.pegawaiId, nama: row.name };
+                  const bukaDaily = (dari: string, sampai: string) =>
+                    bolehDaily ? () => setRincian({ ...ae, jenis: "daily", dari, sampai }) : undefined;
                   return (
                     <tr
                       key={row.name}
@@ -179,21 +202,37 @@ export default function MarketingActivityTable() {
                           key={i}
                           className="text-center py-2.5 px-2 text-zinc-600 border-l border-zinc-100 tabular-nums"
                         >
-                          {v}
+                          <Angka
+                            nilai={v}
+                            judul={`Lihat daily ${row.name}`}
+                            onClick={bukaDaily(row.tanggalHarian[i], row.tanggalHarian[i])}
+                          />
                         </td>
                       ))}
 
                       {/* Total Daily */}
                       <td className="text-center py-2.5 px-3 font-bold text-emerald-600 bg-emerald-50 border-l border-zinc-100 tabular-nums">
-                        {total}
+                        <Angka
+                          nilai={total}
+                          judul={`Lihat daily ${row.name} minggu ini`}
+                          onClick={bukaDaily(row.tanggalHarian[0], row.tanggalHarian[4])}
+                        />
                       </td>
 
                       {/* FIX & TEN */}
                       <td className="text-center py-2.5 px-2 text-zinc-600 border-l border-zinc-100 tabular-nums">
-                        {row.fix}
+                        <Angka
+                          nilai={row.fix}
+                          judul={`Lihat peserta Fix ${row.name}`}
+                          onClick={() => setRincian({ ...ae, jenis: "peserta", status: "FIX" })}
+                        />
                       </td>
                       <td className="text-center py-2.5 px-2 text-zinc-600 border-l border-zinc-100 tabular-nums">
-                        {row.ten}
+                        <Angka
+                          nilai={row.ten}
+                          judul={`Lihat peserta Ten ${row.name}`}
+                          onClick={() => setRincian({ ...ae, jenis: "peserta", status: "TENTATIF" })}
+                        />
                       </td>
 
                       {/* Training Category */}
@@ -218,6 +257,8 @@ export default function MarketingActivityTable() {
           </table>
         </div>
       </div>
+
+      <RincianAEModal target={rincian} onClose={() => setRincian(null)} />
 
       {/* ── Status Kehadiran ── */}
       <div className="w-full lg:w-72 shrink-0">

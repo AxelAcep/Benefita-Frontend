@@ -5,6 +5,9 @@ import { apiGetResponse } from "@/lib/api/client";
 // ─── Types ───
 
 export interface AERow {
+  pegawaiId: string;
+  /** Tanggal WIB Senin–Jumat yang dihitung, "YYYY-MM-DD". */
+  tanggalHarian: string[];
   initial: string;
   name: string;
   senin: number;
@@ -43,6 +46,52 @@ export const getMarketingActivityLengkap = () =>
     undefined,
     "Gagal mengambil data marketing activity",
   );
+
+interface PerusahaanRef {
+  noInduk: string;
+  company: string | null;
+  jenisInstansi: string;
+}
+
+export interface PesertaAE {
+  id: number;
+  nama: string;
+  /** Null bila instansinya tidak ada di master; pakai `instansi`. */
+  perusahaan: PerusahaanRef | null;
+  instansi: string | null;
+  noJadwal: string;
+  kodePelatihan: string | null;
+  tglMulai: string | null;
+  tglSelesai: string | null;
+}
+
+export interface DailyAE {
+  id: string;
+  createdAt: string;
+  nama: string | null;
+  kontak: string | null;
+  kategori: string | null;
+  keterangan: string | null;
+  perusahaanId: string;
+  perusahaan: string | null;
+  tabPerusahaan: PerusahaanRef | null;
+}
+
+/** Peserta di balik angka Fix/Ten satu AE, bulan berjalan. */
+export const getPesertaAE = (pegawaiId: string, status: "FIX" | "TENTATIF") =>
+  apiGetResponse<{ data: PesertaAE[] }>(
+    "/api/dashboard/marketing-activity/peserta",
+    { pegawaiId, status },
+    "Gagal mengambil rincian peserta.",
+  ).then((r) => r.data);
+
+/** Daily di balik angka Aktivitas Harian satu AE. Butuh izin rekap_daily. */
+export const getDailyAE = (pegawaiId: string, dari: string, sampai: string) =>
+  apiGetResponse<{ data: DailyAE[] }>(
+    "/api/dashboard/marketing-activity/daily",
+    { pegawaiId, dari, sampai },
+    "Gagal mengambil rincian daily.",
+  ).then((r) => r.data);
 
 export interface AttendanceItem {
   initial: string;
