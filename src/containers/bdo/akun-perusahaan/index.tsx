@@ -6,7 +6,7 @@ import PerusahaanLink from "@/components/base/perusahaan-link";
 import { DataTable, type ColumnDef } from "@/components/base/data-table";
 import { SelectInput } from "@/components/base/form-field";
 import type { AkunPerusahaan } from "./data";
-import { AKUN, JENIS_INSTANSI, KATEGORI_AKUN, useAkunPerusahaanManage } from "./manage";
+import { AKUN, BATAS_HARI, JENIS_INSTANSI, KATEGORI_AKUN, useAkunPerusahaanManage } from "./manage";
 import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const JUDUL = "Akun Perusahaan (BDO)";
@@ -39,7 +39,16 @@ const columnsAkun = KATEGORI_AKUN.flatMap((kategori): ColumnDef<AkunPerusahaan>[
       render: (_value, row) => <Pemilik nama={row[pemilik]} status={row[status]} />,
     },
     { key: kontak, label: `Kontak Terakhir ${kategori}`, className: "text-center" },
-    { key: jumlah, label: `Hari ${kategori}`, className: "text-center" },
+    {
+      key: jumlah,
+      label: `Hari ${kategori}`,
+      className: "text-center",
+      render: (_value, row) => {
+        const hari = row[jumlah];
+        if (hari === null) return "–";
+        return <span className={hari > BATAS_HARI ? "font-semibold text-red-600" : undefined}>{hari}/{BATAS_HARI}</span>;
+      },
+    },
   ];
 });
 
@@ -83,7 +92,7 @@ export default function AkunPerusahaanContainer() {
     <AppLayout breadcrumbs={[{ label: "BDO" }, { label: JUDUL }]}>
       <div className="mb-4">
         <h1 className="text-lg font-semibold">{JUDUL}</h1>
-        <p className="text-sm text-zinc-500">Diurutkan dari kontak terakhir paling baru pada kategori akun terpilih. Hari dihitung sejak kontak terakhir per bidang; kosong berarti belum ada aktivitas kontak tercatat.</p>
+        <p className="text-sm text-zinc-500">Diurutkan dari kontak terakhir paling baru pada kategori akun terpilih. Hari menghitung berapa lama pemegang akun tidak membuat daily, dari batas {BATAS_HARI} hari. Kembali ke 0 saat pemegang membuat daily atau surat konfirmasi, baru memegang akun, atau data perusahaan baru diinput.</p>
       </div>
       {m.optionsError && <p role="alert" className="mb-3 text-sm text-red-600">{m.optionsError}</p>}
       {m.error && <p role="alert" className="mb-3 text-sm text-red-600">{m.error}</p>}

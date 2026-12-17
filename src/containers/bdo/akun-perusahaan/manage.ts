@@ -12,6 +12,9 @@ export const AKUN = {
   EPM: { pemilik: "accEpm", status: "statusEpm", kontak: "diKontakTerakhirEpm", jumlah: "epm", label: "EPM" },
 } as const;
 
+/** Sama dengan ATURAN_HARI di backend, src/lib/hak-akses-basi.js. */
+export const BATAS_HARI = 190;
+
 type Kategori = keyof typeof AKUN;
 
 export const JENIS_INSTANSI = [
