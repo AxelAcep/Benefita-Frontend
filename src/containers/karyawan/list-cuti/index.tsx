@@ -9,7 +9,7 @@ import { useListCutiManage } from "./manage";
 import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const JUDUL = "Konfirmasi Cuti/Sakit";
-const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 const tanggal = (value: string) => format.format(new Date(value));
 
 export default function ListCutiContainer() {

@@ -14,7 +14,7 @@ const STATUS = {
   DITOLAK: { label: "Ditolak", warna: "bg-red-100 text-red-800" },
 };
 
-const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 const tanggal = (value: string | null) => value ? format.format(new Date(value)) : "–";
 
 interface RiwayatPegawaiProps {

@@ -10,7 +10,7 @@ import { useKaryawanCutiManage, useRiwayatIzinManage } from "./manage";
 import { usePrefixPegawai } from "@/hooks/use-prefix-pegawai";
 
 const JUDUL = "Riwayat Cuti/Sakit";
-const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const format = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
 const tanggal = (value: string) => format.format(new Date(value));
 const status = { PENDING: "Menunggu", DISETUJUI: "Disetujui", DITOLAK: "Ditolak" };
 
