@@ -106,10 +106,11 @@ export interface PieItem {
   color: string;
 }
 
-/** Cuti yang sudah disetujui dan belum lewat, termasuk yang belum mulai. */
+/** Cuti/izin/sakit yang sudah disetujui dan belum lewat, termasuk yang belum mulai. */
 export interface CutiMendatang {
   id: string;
   nama: string;
+  jenis: "CUTI" | "IZIN" | "SAKIT";
   tanggalMulai: string;
   tanggalSelesai: string;
 }

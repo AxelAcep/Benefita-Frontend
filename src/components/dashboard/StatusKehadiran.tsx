@@ -148,15 +148,18 @@ export default function StatusKehadiranCard({
         {/* Cuti yang sudah disetujui, termasuk yang belum mulai */}
         <div className="px-4 pt-3 mt-2 border-t border-zinc-100">
             <p className="text-[10px] text-zinc-400 font-medium mb-2 uppercase tracking-wide">
-              Jadwal Cuti
+              Jadwal Cuti / Izin
             </p>
             {cutiMendatang.length === 0 && (
-              <p className="text-xs text-zinc-400">Belum ada cuti terjadwal.</p>
+              <p className="text-xs text-zinc-400">Belum ada cuti/izin terjadwal.</p>
             )}
             <ul className="space-y-1.5 max-h-40 overflow-y-auto">
               {cutiMendatang.map((c) => (
                 <li key={c.id} className="flex items-center justify-between gap-2 text-xs">
-                  <span className="text-zinc-700 font-medium truncate">{c.nama}</span>
+                  <span className="text-zinc-700 font-medium truncate">
+                    {c.nama}
+                    <span className="ml-1 text-[10px] font-normal text-zinc-400">{c.jenis.charAt(0) + c.jenis.slice(1).toLowerCase()}</span>
+                  </span>
                   <span className="shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
                     {rentang(c)}
                   </span>
