@@ -62,6 +62,8 @@ export interface CreateKonfirmasiRequest {
   diskon?: number;
   cashback?: number;
   file?: File;
+  /** Peserta lain yang ikut satu surat (nomor dan berkas sama). Hanya saat membuat. */
+  pesertaLainIds?: number[];
 }
 
 export type UpdateKonfirmasiRequest = Omit<

@@ -90,6 +90,7 @@ export default function JadwalFIXChart() {
           attendanceData={kehadiran.attendanceData}
           pieData={kehadiran.pieData}
           total={kehadiran.total}
+          cutiMendatang={kehadiran.cutiMendatang}
         />
       </div>
 

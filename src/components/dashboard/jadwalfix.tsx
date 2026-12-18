@@ -3,8 +3,48 @@
 import { Icons } from "@/assets";
 import { useState } from "react";
 import { useJadwalFix } from "@/hooks/use-dashboard";
-import { Download } from "lucide-react";
+import { Download, Loader2 } from "lucide-react";
+import { toast } from "sonner";
+import { fetchWithAuth } from "@/lib/services/login.service";
+import { unduhBlob } from "@/lib/unduh";
 import FlyerJadwalModal from "./flyer-jadwal-modal";
+
+/**
+ * Template jadwal tahunan yang diunggah admin (Pengaturan → Jadwal & Flyer),
+ * dengan WA dan nama pengunduh di blok kontaknya. Belum ada template:
+ * pakai halaman /jadwal-tahunan seperti sebelumnya.
+ */
+function UnduhJadwalTahunan() {
+  const [loading, setLoading] = useState(false);
+  async function unduh() {
+    setLoading(true);
+    try {
+      const res = await fetchWithAuth(`${process.env.NEXT_PUBLIC_API_URL}/api/materi/jadwal-tahunan/unduh`);
+      if (res.status === 404) {
+        window.open("/jadwal-tahunan", "_blank", "noopener");
+        return;
+      }
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.message || "Gagal mengunduh jadwal tahunan.");
+      const blob = await res.blob();
+      unduhBlob(blob, blob.type === "application/pdf" ? "Jadwal Training PT Benefita Indonesia.pdf" : "Jadwal Training PT Benefita Indonesia");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Gagal mengunduh jadwal tahunan.");
+    } finally {
+      setLoading(false);
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={unduh}
+      disabled={loading}
+      className="mr-2 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-emerald-500 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors whitespace-nowrap disabled:opacity-50"
+    >
+      {loading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
+      Jadwal Tahunan
+    </button>
+  );
+}
 
 type Quarter = "Q1" | "Q2" | "Q3" | "Q4";
 
@@ -37,15 +77,7 @@ export default function JadwalFix() {
             <Download className="w-3.5 h-3.5" />
             Download Flyer Jadwal Training
           </button>
-          <a
-            href="/jadwal-tahunan"
-            target="_blank"
-            rel="noopener"
-            className="mr-2 flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-emerald-500 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors whitespace-nowrap no-underline"
-          >
-            <Download className="w-3.5 h-3.5" />
-            Jadwal Tahunan
-          </a>
+          <UnduhJadwalTahunan />
           {/* ponytail: file statis di public/, ganti file-nya saat company profile diperbarui. */}
           <a
             href="/company-profile/Company Profile Benefita.pdf"

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { SelectInput, TextInput, TextArea } from "@/components/base/form-field";
 import type { PesertaTraining } from "@/lib/services/input.service";
 import { UnduhSuratKonfirmasi } from "./surat-konfirmasi";
+import { PilihPesertaLain } from "../components/pilih-peserta-lain";
 import type { Konfirmasi, UpdateKonfirmasiRequest } from "@/lib/types/konfirmasi";
 
 const schema = z.object({
@@ -31,6 +32,7 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
   simpan: (values: UpdateKonfirmasiRequest) => Promise<void>;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [pesertaLainIds, setPesertaLainIds] = useState<number[]>([]);
   const metode = konfirmasi?.metode || peserta.metode || peserta.jadwalTraining.metode || "Offline";
   const pilihan = [...new Set(["Offline", "Online", metode])];
   const lokasiJadwal = peserta.jadwalTraining.lokasiDetail?.trim() || "";
@@ -71,6 +73,7 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
         diskon: values.diskon === "" ? undefined : Number(values.diskon),
         cashback: values.cashback === "" ? undefined : Number(values.cashback),
         file: file?.[0],
+        pesertaLainIds: konfirmasi ? undefined : pesertaLainIds,
       });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal menyimpan konfirmasi.");
@@ -110,6 +113,16 @@ export function KonfirmasiForm({ peserta, konfirmasi, simpan }: {
         </div>
         <p className="mt-2 text-xs text-zinc-500">Diisi AE. Biaya dan diskon otomatis dipakai saat Finance membuat invoice peserta ini.</p>
       </fieldset>
+      {!konfirmasi && (
+        <PilihPesertaLain
+          noJadwal={peserta.jadwalTraining.noJadwal}
+          utamaId={peserta.id}
+          value={pesertaLainIds}
+          onChange={(ids) => setPesertaLainIds(ids)}
+          disabled={isSubmitting}
+          alasanTerkunci={(p) => (p.pegawaiKonfirmasi || p.konfirmasiOleh ? "Sudah dikonfirmasi." : null)}
+        />
+      )}
       {fileUrl && <a href={fileUrl} target="_blank" rel="noreferrer" className="block text-sm font-medium text-emerald-700 underline">Lihat lampiran tersimpan</a>}
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       <div className="flex flex-wrap items-center gap-2">

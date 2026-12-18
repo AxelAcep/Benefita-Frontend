@@ -12,5 +12,9 @@ export interface IsianDokumen {
 }
 export interface DokumenPembayaranData {
   dokumen:{id:number;nomor:string;versi:number}|null;
+  /** Peserta lain dalam dokumen bersama ini (nomor dan berkas satu). */
+  pesertaLainIds:number[];
+  /** Terisi bila dokumen ini salinan milik peserta lain; ubah lewat peserta utama. */
+  grupUtama:number|null;
   isian:IsianDokumen;
 }

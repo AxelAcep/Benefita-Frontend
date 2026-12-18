@@ -38,6 +38,7 @@ export function useKehadiran() {
     attendanceData: [],
     pieData: [],
     total: 0,
+    cutiMendatang: [],
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

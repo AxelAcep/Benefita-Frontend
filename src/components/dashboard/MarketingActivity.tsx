@@ -41,6 +41,7 @@ export default function MarketingActivityTable() {
     attendanceData,
     pieData,
     total,
+    cutiMendatang,
     loading: loadingKehadiran,
   } = useKehadiran();
 
@@ -271,6 +272,7 @@ export default function MarketingActivityTable() {
             attendanceData={attendanceData}
             pieData={pieData}
             total={total}
+            cutiMendatang={cutiMendatang}
           />
         )}
       </div>

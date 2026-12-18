@@ -4,6 +4,7 @@ import { useState } from "react";
 import { TextInput } from "@/components/base/form-field";
 import { useCan } from "@/hooks/use-can";
 import { saveDokumenPembayaran } from "@/lib/services/dokumen-pembayaran.service";
+import { PilihPesertaLain } from "../components/pilih-peserta-lain";
 import type { JenisDokumen, IsianDokumen, DokumenPembayaranData } from "@/lib/types/dokumen-pembayaran";
 export type { JenisDokumen };
 
@@ -168,7 +169,11 @@ function CetakKwitansi({ paper }: { paper: IsianDokumen }) {
 export function DraftDokumenForm({ data, jenis, noJadwal, idPeserta }: { data: DokumenPembayaranData; jenis: JenisDokumen; noJadwal: string; idPeserta: string }) {
   const [isian, setIsian] = useState(data.isian), [saved, setSaved] = useState(data);
   const [saving, setSaving] = useState(false), [error, setError] = useState<string | null>(null), [message, setMessage] = useState<string | null>(null);
-  const editable = useCan("input", "update"), dirty = JSON.stringify(isian) !== JSON.stringify(saved.isian);
+  const [lainIds, setLainIds] = useState(data.pesertaLainIds);
+  // Salinan milik dokumen bersama: dicetak saja, diubah lewat peserta utamanya.
+  const editable = useCan("input", "update") && !saved.grupUtama;
+  const dirty = JSON.stringify(isian) !== JSON.stringify(saved.isian)
+    || JSON.stringify([...lainIds].sort()) !== JSON.stringify([...saved.pesertaLainIds].sort());
   const invoice = jenis === "invoice";
   const title = invoice ? "Invoice" : "Kwitansi";
 
@@ -208,8 +213,8 @@ export function DraftDokumenForm({ data, jenis, noJadwal, idPeserta }: { data: D
     if (saving) return;
     setSaving(true); setError(null); setMessage(null);
     try {
-      const result = await saveDokumenPembayaran(noJadwal, idPeserta, jenis, isian, saved.dokumen?.versi ?? 0);
-      setSaved(result); setIsian(result.isian);
+      const result = await saveDokumenPembayaran(noJadwal, idPeserta, jenis, isian, saved.dokumen?.versi ?? 0, lainIds);
+      setSaved(result); setIsian(result.isian); setLainIds(result.pesertaLainIds);
       setMessage(`${title} tersimpan: ${result.dokumen?.nomor}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Gagal menyimpan dokumen.");
@@ -237,6 +242,33 @@ export function DraftDokumenForm({ data, jenis, noJadwal, idPeserta }: { data: D
             ? "Pembayaran saat Penyimpanan = Biaya × Jumlah Peserta − Diskon. PPh 23 terisi 2% otomatis dan boleh diubah (isi 0 bila tidak dipotong). Total Tagihan = Pembayaran saat Penyimpanan − PPh 23."
             : "Nilai tagihan mengikuti invoice. Uang Diterima terisi total tagihan; ubah bila jumlah yang benar-benar diterima berbeda."}
         </p></section>
+      {saved.grupUtama ? (
+        <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+          Peserta ini bagian dari {title.toLowerCase()} bersama. Ubah lewat{" "}
+          <a className="font-medium underline" href={`/input/${encodeURIComponent(noJadwal)}/${jenis}/${saved.grupUtama}`}>peserta utamanya</a>.
+        </p>
+      ) : (
+        <PilihPesertaLain
+          noJadwal={noJadwal}
+          utamaId={Number(idPeserta)}
+          value={lainIds}
+          disabled={!editable || saving}
+          onChange={(ids, nama) => {
+            setLainIds(ids);
+            setIsian((v) => {
+              const next = { ...v, namaPeserta: nama.join(", ") || v.namaPeserta };
+              // Invoice bersama: jumlah peserta mengikuti pilihan (server juga memaksanya).
+              return invoice ? { ...next, jumlahPeserta: String(1 + ids.length), ...hitung({ ...next, jumlahPeserta: String(1 + ids.length) }) } : next;
+            });
+            setError(null); setMessage(null);
+          }}
+          alasanTerkunci={(p) => {
+            if (!(p.pegawaiKonfirmasi || p.konfirmasiOleh)) return "Belum dikonfirmasi.";
+            const punya = invoice ? p.noInvoice : p.noKwitansi;
+            return punya && punya !== saved.dokumen?.nomor ? `Sudah punya ${title.toLowerCase()} ${punya}.` : null;
+          }}
+        />
+      )}
       <section className="rounded-xl border border-zinc-200 bg-white p-5"><h2 className="mb-3 font-semibold">Petugas Dokumen</h2>
         <div className="grid gap-3 sm:grid-cols-2">{fields([["administrasi", "Nama Administrasi"], ["jabatan", "Jabatan"]])}</div></section>
       {error && <p role="alert" className="text-sm text-red-600">{error}</p>}{message && <p role="status" className="text-sm text-emerald-700">{message}</p>}

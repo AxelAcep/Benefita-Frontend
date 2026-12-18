@@ -4,6 +4,14 @@ import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from "recharts";
 import { Icons } from "@/assets";
 import { generatePastelBg, generatePastelText } from "@/lib/pastelColor";
 import DetailKehadiranModal from "./kehadiranModal";
+import type { CutiMendatang } from "@/lib/services/dashboard.service";
+
+const tglPendek = (iso: string) =>
+  new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" });
+const rentang = (c: CutiMendatang) => {
+  const [a, b] = [tglPendek(c.tanggalMulai), tglPendek(c.tanggalSelesai)];
+  return a === b ? a : `${a} – ${b}`;
+};
 
 interface AttendanceItem {
   name: string;
@@ -22,6 +30,7 @@ interface Props {
   attendanceData: AttendanceItem[];
   pieData: PieItem[];
   total: number;
+  cutiMendatang?: CutiMendatang[];
 }
 
 const statusStyle: Record<string, string> = {
@@ -34,6 +43,7 @@ export default function StatusKehadiranCard({
   attendanceData,
   pieData,
   total,
+  cutiMendatang = [],
 }: Props) {
   const [showModal, setShowModal] = useState(false);
 
@@ -134,6 +144,25 @@ export default function StatusKehadiranCard({
             )}
           </div>
         </div>
+
+        {/* Cuti yang sudah disetujui, termasuk yang belum mulai */}
+        {cutiMendatang.length > 0 && (
+          <div className="px-4 pt-3 mt-2 border-t border-zinc-100">
+            <p className="text-[10px] text-zinc-400 font-medium mb-2 uppercase tracking-wide">
+              Jadwal Cuti
+            </p>
+            <ul className="space-y-1.5 max-h-40 overflow-y-auto">
+              {cutiMendatang.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-2 text-xs">
+                  <span className="text-zinc-700 font-medium truncate">{c.nama}</span>
+                  <span className="shrink-0 text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                    {rentang(c)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {/* Lihat Detail */}
         <div className="px-4 py-3 border-t border-zinc-100 mt-2">

@@ -10,6 +10,8 @@ export interface PesertaTrainingListItem {
   ujian: string | null;
   konfirmasiOleh: string | null;
   konTgl: string | null;
+  noInvoice?: string | null;
+  noKwitansi?: string | null;
   statusFinal: boolean;
   finalTgl: string | null;
   hargaTotal: number | null;
